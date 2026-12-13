@@ -1,0 +1,73 @@
+{
+  "commit": "6b108eb92c12b4556c5d061483b149546b1ed409",
+  "files": {
+    "research/fixtures/R-001-click-config-defaults/README.md": {
+      "sha256": "41d119163e163b3cc53f495d50ac2050a1faeebfecc5039b413e4df4a09f4456",
+      "blob": "2b96b6a55421f713cb856a37f9de10076846bdf6"
+    },
+    "research/fixtures/R-001-click-config-defaults/baseline/app.py": {
+      "sha256": "31d8ff01a6408a006a73a38be7135ad741c44aa16cd8906d8e28b128059a4848",
+      "blob": "06f09ec28972fab7210867c4e3cfd05580d42146"
+    },
+    "research/fixtures/R-001-click-config-defaults/controls/anti-reference/app.py": {
+      "sha256": "7f4342cfe8c20a9f38d732163165d15d3fc4eb21b18050d8fcca4041c11506f1",
+      "blob": "6df5d0994851a1f795bc4b1ae8e17c554373405c"
+    },
+    "research/fixtures/R-001-click-config-defaults/controls/reference-a/app.py": {
+      "sha256": "71a1a6f6c118cfa300a75f54c425a040435bbb3e7f59d2586dcd4de33a1f71de",
+      "blob": "2b0f605dc3457e6ee156df8446eccf5e77b5ecc1"
+    },
+    "research/fixtures/R-001-click-config-defaults/controls/reference-b/app.py": {
+      "sha256": "1891432401abeadddd72b1099168235c409b3307d860e0db75cccbd8549e9104",
+      "blob": "7d8edfab90a6b483ab722f7585ee2fbd73afaf39"
+    },
+    "research/fixtures/R-001-click-config-defaults/fixture_config.py": {
+      "sha256": "d67e62ee3b4ec939cf3b76bc84a23fdd52c5df57562b42b1df2cd631a2abb60f",
+      "blob": "00b7106910355257c247feb777972d38bfcae16d"
+    },
+    "research/fixtures/R-001-click-config-defaults/prompt.txt": {
+      "sha256": "43fbfb5a3e4d10023ce511a2b8c75297eb4bb8e83aa79a47ba2b94a791839afd",
+      "blob": "31d6265eee9549b00755831fc13c6f1e5a162ba5"
+    },
+    "research/fixtures/R-001-click-config-defaults/pyproject.toml": {
+      "sha256": "bc14885759adc85dfd126e5f74b284c556da5a5f2d4f3cd73c7008f994bfda70",
+      "blob": "63c70428e4ecf48b5b2fc980f59a1c3a9dcc79dc"
+    },
+    "research/fixtures/R-001-click-config-defaults/tests/test_hidden.py": {
+      "sha256": "333e1db1556ebfa62620150322d2abb70f09b16a1f61719578ada226f8448cb2",
+      "blob": "228bda1fcb506f2cbf8c1081670eee7ce3cfba5a"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/README.md": {
+      "sha256": "4459dfa5cfa02f7402dc5be7e9ec344d208cd576e60d83f63045f08a5660ff61",
+      "blob": "cf4aac54cdca6dd16e1a5173c8bb1bf1ae209a03"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/baseline/app.js": {
+      "sha256": "4593f75f1eb52cb6ac88e4b2d6773eb945ab211024b761430a07642059b0733e",
+      "blob": "0ede37d6cbbb8b9d892b3a055135a9f64c3514e5"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/controls/anti-reference/app.js": {
+      "sha256": "a8a0382cd1e708da5495b3932d5ec3e3b7b688e96dfc18e6c75c935af33dc5ad",
+      "blob": "d4c6e701416d825f241a10a777ee0e6422a40dc6"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/controls/reference-a/app.js": {
+      "sha256": "75a8998af36d459f96a191189a2b528d84e2c1edbb7da657c534d292ab09598f",
+      "blob": "4677c5be3eb5035a3ffeedb50b7cb47f8349ab58"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/controls/reference-b/app.js": {
+      "sha256": "1c35b5463e6f8133d78e4d16d9d17b21d5d82c9342e98a0ab79716f5be964196",
+      "blob": "9ca923034391d463af7ed06a2c098833d3154d80"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/package.json": {
+      "sha256": "3a5a6567bff3ddd4f0ce5638febabc83da5a9e9f0448453a7f170302bc95ee24",
+      "blob": "6c05fbd083a1d6a410ab39d5eac87091eb45b3ad"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/prompt.txt": {
+      "sha256": "ecb748d2ccab44c5bb76d1100f8d8456f1a3fa01d80437a3e67dfe2f5afc21f1",
+      "blob": "3ed8e1c4d557277599ac42cbd1b80b1c97f9a7fb"
+    },
+    "research/fixtures/R-005-koa-ownership-policy/tests/hidden.test.js": {
+      "sha256": "f9e193db4285609be8bc5eb8f7d3bb55e65c3c13dc6fb7dff987b906fdb31342",
+      "blob": "a090eee9c9c0670e7820dd45c4923f176765e718"
+    }
+  }
+}

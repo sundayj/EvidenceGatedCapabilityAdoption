@@ -1,0 +1,29 @@
+[
+  {
+    "command": "check",
+    "exit_code": 2,
+    "stdout": {
+      "blocking": [
+        "D_substitution_and_cross_study_freeze_pending",
+        "cli_skill_discovery_and_live_schema_unverified",
+        "exact_model_unresolved",
+        "execution_runtime_image_unfrozen",
+        "execution_window_and_authorization_absent",
+        "independent_neutrality_and_blinding_reviews_pending",
+        "isolation_unverified",
+        "no_paid_fallback_unverified",
+        "prior_output_confirmation_pending",
+        "real_launcher_not_implemented"
+      ],
+      "runnable": false
+    }
+  },
+  {
+    "command": "run",
+    "exit_code": 2,
+    "stdout": {
+      "runnable": false,
+      "error": "real_launch_disabled: verified isolation and subscription-only no-paid-fallback adapter absent"
+    }
+  }
+]

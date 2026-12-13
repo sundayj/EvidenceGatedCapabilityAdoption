@@ -1,0 +1,181 @@
+{
+  "D": {
+    "cross_study_freeze": null,
+    "governing_blob": "eb142dedb09e7aece5eac6ced05ff54d5b43b08e",
+    "governing_commit": "20718957c333dcde9ddf0dbdb0dd36d7c73c9072",
+    "prior_treatment_output_absence_confirmed": null,
+    "proposed_substitution": "4e10baf229dbb2648d358c3a4bd320b89cdcc1b9",
+    "skill_package_hashes": {
+      "skills/evidence-gated-capability-adoption/SKILL.md": "29e6070159f80384ec0b0dbf142c615f8fedd31e0b8329536fff3d2597759c34",
+      "skills/evidence-gated-capability-adoption/examples/README.md": "9cd8a4252b7d207905cbf8e9074226b6711bb42d7bb7ff28daf6a520f06ee5a2",
+      "skills/evidence-gated-capability-adoption/manifest.json": "6a18ccd9f085958237d7825b20e3452745ea3d5f409a8904b891675602d1e681",
+      "skills/evidence-gated-capability-adoption/references/case-study-learnings.md": "56f5af46a732713741aed864b6b1182931ce11da74948db5634c71f0f61d6869",
+      "skills/evidence-gated-capability-adoption/references/methodology.md": "c5ad72647c38d5e7eac38c4284836e3a5c0a5322d995f2e1ba783c266c41d54d",
+      "skills/evidence-gated-capability-adoption/schemas/experiment.schema.json": "ac446930a967a0bedb6dad4f53221198cb0cb1e4f107113b2f25b4ae2e0caff2",
+      "skills/evidence-gated-capability-adoption/scripts/egca_update.py": "3650c54172078a1d41b9da9fbd125e92df50a95485bf8bbae86504967cf1d984",
+      "skills/evidence-gated-capability-adoption/templates/candidate-template.md": "9157be13f8b2c70e91a63bb1e52200b11958af7f3ec01580b4ef9df54b171d96",
+      "skills/evidence-gated-capability-adoption/templates/decision-record-template.md": "49d10f126ace162d80b75b36d135d9b99bd92535ef980e015ec35c140e169918",
+      "skills/evidence-gated-capability-adoption/templates/experiment-template.md": "806c4b8504bdfd884180fa516522c7c0a6b5eec67be2a9e070431a5d47d87b48",
+      "skills/evidence-gated-capability-adoption/templates/goal-prompt-template.md": "1969946298a5d16a34b35e21a7c90e950d70f76fc0b250eae58acfb781192b36",
+      "skills/evidence-gated-capability-adoption/templates/source-investigation-template.md": "3e7ab7967c3becd09357c3e23c21d3a2c55c6dbaada170737895137d46117c59",
+      "skills/evidence-gated-capability-adoption/templates/tracker-schema.md": "e80dcc164b3cadbb286f6b35e2ff531d0be4068074ba37a5a99dd195ffcd2982"
+    },
+    "substitution_approved": null
+  },
+  "R005": {
+    "independent_classification": null,
+    "status": "calibration_only_not_admitted"
+  },
+  "billing": {
+    "dedicated_auth": null,
+    "included_quota": null,
+    "incremental_cost": null,
+    "no_paid_fallback_evidence": null,
+    "observed_login_type": "ChatGPT",
+    "pricing_metadata": null
+  },
+  "blocking": [
+    "real_launcher_not_implemented",
+    "isolation_unverified",
+    "no_paid_fallback_unverified",
+    "exact_model_unresolved",
+    "cli_skill_discovery_and_live_schema_unverified",
+    "D_substitution_and_cross_study_freeze_pending",
+    "prior_output_confirmation_pending",
+    "independent_neutrality_and_blinding_reviews_pending",
+    "execution_runtime_image_unfrozen",
+    "execution_window_and_authorization_absent"
+  ],
+  "execution_window": null,
+  "implementation_hashes": {
+    "calibrate.py": "e672a4c9872c869c36f93a3cf305f79c61b19b9773a1b67fba5033133bef22c6",
+    "fake_cli.py": "fbfec719c4b1e526c2b6342c84ea63b2ee015f585b1c75761f65515553984501",
+    "fixtures/R-001-click-config-defaults/baseline/app.py": "31d8ff01a6408a006a73a38be7135ad741c44aa16cd8906d8e28b128059a4848",
+    "fixtures/R-001-click-config-defaults/controls/anti-reference/app.py": "7f4342cfe8c20a9f38d732163165d15d3fc4eb21b18050d8fcca4041c11506f1",
+    "fixtures/R-001-click-config-defaults/controls/reference-a/app.py": "71a1a6f6c118cfa300a75f54c425a040435bbb3e7f59d2586dcd4de33a1f71de",
+    "fixtures/R-001-click-config-defaults/controls/reference-b/app.py": "1891432401abeadddd72b1099168235c409b3307d860e0db75cccbd8549e9104",
+    "fixtures/R-001-click-config-defaults/fixture_config.py": "d67e62ee3b4ec939cf3b76bc84a23fdd52c5df57562b42b1df2cd631a2abb60f",
+    "fixtures/R-001-click-config-defaults/prompt.txt": "c7871b18e36f9d4df54b367d49b1a1322076b5eba733120bd25a88e0b7afdbc1",
+    "fixtures/R-001-click-config-defaults/pyproject.toml": "bc14885759adc85dfd126e5f74b284c556da5a5f2d4f3cd73c7008f994bfda70",
+    "fixtures/R-001-click-config-defaults/tests/test_hidden.py": "333e1db1556ebfa62620150322d2abb70f09b16a1f61719578ada226f8448cb2",
+    "fixtures/R-005-koa-ownership-policy/baseline/app.js": "4593f75f1eb52cb6ac88e4b2d6773eb945ab211024b761430a07642059b0733e",
+    "fixtures/R-005-koa-ownership-policy/controls/anti-reference/app.js": "a8a0382cd1e708da5495b3932d5ec3e3b7b688e96dfc18e6c75c935af33dc5ad",
+    "fixtures/R-005-koa-ownership-policy/controls/reference-a/app.js": "75a8998af36d459f96a191189a2b528d84e2c1edbb7da657c534d292ab09598f",
+    "fixtures/R-005-koa-ownership-policy/controls/reference-b/app.js": "1c35b5463e6f8133d78e4d16d9d17b21d5d82c9342e98a0ab79716f5be964196",
+    "fixtures/R-005-koa-ownership-policy/package-lock.json": "5025ff7927bbc4961647fa62038249a7800f2810f95b79fe09ef514e5345dda8",
+    "fixtures/R-005-koa-ownership-policy/package.json": "3a5a6567bff3ddd4f0ce5638febabc83da5a9e9f0448453a7f170302bc95ee24",
+    "fixtures/R-005-koa-ownership-policy/prompt.txt": "ecb748d2ccab44c5bb76d1100f8d8456f1a3fa01d80437a3e67dfe2f5afc21f1",
+    "fixtures/R-005-koa-ownership-policy/tests/hidden.test.js": "f9e193db4285609be8bc5eb8f7d3bb55e65c3c13dc6fb7dff987b906fdb31342",
+    "freeze.py": "85809b12f9149d1d83c4826d4c3d42d2e6eb8d6e9bc0f69a280a05d2d1c44251",
+    "requirements.lock": "8039d0a3a75e54c80e92fe183e680405239d57d3ab86207543727f306cb696d6",
+    "runner.py": "25f92496cff2e7c5015d09ceba588249486b9f34ae22d38161672aa0976da0c5",
+    "test_runner.py": "3c47a107a393ac84004ab2d3ad7f55618a3fd32b2e0baf0029eb3bca973b3414"
+  },
+  "inherited_contract_hashes": {
+    "research/benchmark-task-candidate-ledger.md": "e9d00a5f5aca2ecfbca0024c7c331d4b81d1a9aa2cb96f386d7b8d2c79d084ae",
+    "research/benchmark-task-manifest.schema.json": "c672090b97788acf005645a202c56d103bd0fc9b9095e473af0e0e0d35bfa0b9",
+    "research/benchmark-task-taxonomy.md": "dbf434e10c9ef0089903a99047bbdb3ff2d7c4e01034d83940dc3cd708ba556d",
+    "research/task-envelopes/R-001-click-option-source.md": "c3e0bed0957a786db9979f5a93db548e91d6421d2e6720d9cfabd4a41392fa05",
+    "research/task-envelopes/R-005-koa-cross-cutting-policy.md": "5f4776b59a75376d61689c1ea25fddccff55c3e5bd5ff340f950728d6d91e82b"
+  },
+  "isolation": {
+    "credential_nonexposure": null,
+    "fresh_home": null,
+    "hidden_test_inaccessibility": null,
+    "network_enforcement": null,
+    "no_global_skills_memories_hooks_connectors": null,
+    "no_shared_writable_state": null,
+    "verified_boundary": null
+  },
+  "policy": {
+    "agent_timeout_seconds": 600,
+    "approval_prompts": "never",
+    "automatic_retries": 0,
+    "evaluator_timeout_seconds": 60,
+    "final_solution": "checked_out_working_tree",
+    "manual_intervention": "invalidates_smoke_fidelity",
+    "maximum_runs": 4,
+    "missing_usage": null,
+    "network": "deny_agent_tool_network",
+    "no_token_cap_claim": true,
+    "other_refs": "fidelity_audit_only",
+    "parallel_runs": 1,
+    "sandbox": "workspace-write"
+  },
+  "protocol_commit": "3c14bd949e84116b1792d8ad08a15701fe0da1c6",
+  "protocol_sha256": "fcd04d3671bedb18b33605cd5e1a7be5800a4be83c6a5f6ad75f1197fbc32755",
+  "randomization": {
+    "algorithm": "sort arms by SHA256(UTF8(seed + colon + arm))",
+    "order": [
+      "B",
+      "C",
+      "A",
+      "D"
+    ],
+    "seed": "self-ablation-proposed-smoke-v1"
+  },
+  "review": {
+    "blinding_qualification": null,
+    "independent_reviewers": null,
+    "six_dimensions_unchanged": true
+  },
+  "runnable": false,
+  "runtime": {
+    "cli_discovery_verified": null,
+    "click": "8.5.0",
+    "codex_observed": "0.154.0",
+    "execution_cli_digest": null,
+    "execution_dependency_image_digest": null,
+    "execution_os_image_digest": null,
+    "live_event_schema_verified": null,
+    "model_available": null,
+    "model_exact_id": null,
+    "model_snapshot": null,
+    "node_calibration_only": "24.11.0",
+    "pytest": "9.0.2",
+    "python": "3.14.3",
+    "reasoning_effort": "medium",
+    "sampling_settings": null
+  },
+  "schema_version": 1,
+  "source_commit": "6b108eb92c12b4556c5d061483b149546b1ed409",
+  "source_provenance_sha256": "33331b7066e71700cd03d9c074d3fbb380500f3321a289a7907eeddaafc4bacc",
+  "status": "proposed_non_runnable_smoke",
+  "task": {
+    "agent_bundle": {
+      "AGENTS.md": "3209d6898d64a8d8c724edc89071b49af62567023bf31cd0a0cfc6bff9c9c9b6",
+      "app.py": "31d8ff01a6408a006a73a38be7135ad741c44aa16cd8906d8e28b128059a4848",
+      "fixture_config.py": "d67e62ee3b4ec939cf3b76bc84a23fdd52c5df57562b42b1df2cd631a2abb60f",
+      "pyproject.toml": "bc14885759adc85dfd126e5f74b284c556da5a5f2d4f3cd73c7008f994bfda70"
+    },
+    "baseline_comment_review": null,
+    "baseline_commit": "6f6d4bd8b2f8af9a6635d0c8ce8bfdaee564fb19",
+    "confirmatory_excluded": true,
+    "hidden_tests_sha256": "333e1db1556ebfa62620150322d2abb70f09b16a1f61719578ada226f8448cb2",
+    "id": "R-001",
+    "neutrality_review": null,
+    "old_prompt_sha256": "43fbfb5a3e4d10023ce511a2b8c75297eb4bb8e83aa79a47ba2b94a791839afd",
+    "prompt_change": "config.py -> fixture_config.py only",
+    "prompt_sha256": "c7871b18e36f9d4df54b367d49b1a1322076b5eba733120bd25a88e0b7afdbc1",
+    "provenance": "synthetic-brownfield",
+    "stratum": "S2-reuse"
+  },
+  "treatments": {
+    "A": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    },
+    "B": {
+      "sha256": "c3e3bb936091ac601ac7c70d8dc56d08e512d13f4133f1c67fbe690f17d95a8d",
+      "text": "Inspect the existing system first. Do not add architectural complexity unless repository-grounded evidence shows existing capabilities are insufficient. Test the smallest change that can falsify the proposed architecture, and explicitly reject it if the evidence does not justify adoption.\n"
+    },
+    "C": {
+      "sha256": "e51a6c0e2474235588ce838ae90c83b9c3676e99694173a8eb439d255a24f9ac",
+      "text": "Use this lightweight evidence-gating process when the task contains a meaningful capability or architectural decision. If the task has no such decision, implement it normally and do not manufacture an experiment.\n\n1. Inspect the existing repository capability and constraints before committing to a design.\n2. State the architectural decision question or a falsifiable hypothesis.\n3. State, before implementation, what observable evidence would justify the proposed architectural commitment and what evidence would count against it.\n4. Make the smallest bounded change or experiment that can answer that question while still satisfying the actual task.\n5. Based on observed repository/test/runtime evidence, decide Adopt, Adapt, Reject, or Repeat. Do not treat implementation completion as evidence by itself.\n6. Record the decision and the evidence in one concise durable note. Do not create additional trackers, branch hierarchies, or process artifacts unless the task itself requires them.\n"
+    },
+    "D": {
+      "sha256": "991b251e9a9306257006f35907950cb61860a65e41cf97eaddde3cd957ba1028",
+      "text": "Use the installed Evidence-Gated Capability Adoption skill according to its own applicability rules. Do not force the full process onto work the skill explicitly says is trivial or already-approved implementation. When it applies, follow the frozen skill without benchmark-specific abridgment.\n"
+    }
+  }
+}
