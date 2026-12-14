@@ -23,8 +23,7 @@ def main():
     for name, metadata in provenance['files'].items():
         if name.endswith('/prompt.txt'):
             continue  # Prompt correction is separately frozen; controls do not consume it.
-        if h.digest((h.ROOT / name.removeprefix('research/')).read_bytes()) != metadata['sha256']:
-            raise h.Refusal('control_source_drift')
+        h.fixture_bytes(name)
     package = h.ROOT / 'fixtures/R-005-koa-ownership-policy/node_modules/koa/package.json'
     if json.loads(package.read_text())['version'] != '3.2.1':
         raise h.Refusal('koa_runtime_mismatch')

@@ -1,8 +1,7 @@
 def load_project_settings():
     """Return deterministic project settings used by the fixture.
 
-    BENCH_CONFIG_MODE=empty simulates a project with no stored defaults so the
-    hidden regression suite can verify Click's ordinary defaults still work.
+    BENCH_CONFIG_MODE=empty represents a project with no stored defaults.
     """
     import os
 

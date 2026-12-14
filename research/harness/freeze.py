@@ -49,6 +49,7 @@ def build():
         'protocol_commit': h.PROTOCOL, 'protocol_sha256': h.digest(prereg),
         'source_commit': h.SOURCE, 'inherited_contract_hashes': inherited,
         'source_provenance_sha256': h.digest(h.canonical(source_records)),
+        'fixture_amendments_sha256': h.digest((h.ROOT / 'fixture-amendments.json').read_bytes()),
         'task': {'id': 'R-001', 'stratum': 'S2-reuse', 'provenance': 'synthetic-brownfield',
                  'confirmatory_excluded': True, 'baseline_commit': baseline, 'agent_bundle': bundle,
                  'prompt_sha256': h.digest((h.R001 / 'prompt.txt').read_bytes()),

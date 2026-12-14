@@ -1,0 +1,19 @@
+{
+  "base_implementation_commit": "59c9a90a942ef87de2df88c4e05021a988d39083",
+  "files": {
+    "research/fixtures/R-001-click-config-defaults/baseline/app.py": {
+      "modified_sha256": "7245900925be2f7dd68e98026e7c36782b859e4ff0c2a802aa024b02ee23120e",
+      "new_text": "    \"\"\"Build using resolved options.\"\"\"",
+      "old_text": "    \"\"\"Build using resolved options.\n\n    The baseline intentionally reads no project defaults yet.\n    \"\"\"",
+      "original_sha256": "31d8ff01a6408a006a73a38be7135ad741c44aa16cd8906d8e28b128059a4848"
+    },
+    "research/fixtures/R-001-click-config-defaults/fixture_config.py": {
+      "modified_sha256": "ae37e02ef6e201e8b19f90db86b980c8429fff198e5fcb7e06f570cb7537ab35",
+      "new_text": "    BENCH_CONFIG_MODE=empty represents a project with no stored defaults.",
+      "old_text": "    BENCH_CONFIG_MODE=empty simulates a project with no stored defaults so the\n    hidden regression suite can verify Click's ordinary defaults still work.",
+      "original_sha256": "d67e62ee3b4ec939cf3b76bc84a23fdd52c5df57562b42b1df2cd631a2abb60f"
+    }
+  },
+  "reason": "Independent neutrality review requested removal of two leading R-001 docstring cues; no behavior or gating change.",
+  "source_commit": "6b108eb92c12b4556c5d061483b149546b1ed409"
+}

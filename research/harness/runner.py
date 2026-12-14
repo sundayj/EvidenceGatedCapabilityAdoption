@@ -247,6 +247,24 @@ def git(repo, *args, env=None):
     return result.stdout
 
 
+def fixture_bytes(name):
+    """Verify original provenance and explicitly recorded neutral text amendments."""
+    provenance = json.loads((ROOT / 'source-provenance.json').read_text())
+    amendments = json.loads((ROOT / 'fixture-amendments.json').read_text())['files']
+    original_hash = provenance['files'][name]['sha256']
+    data = (ROOT / name.removeprefix('research/')).read_bytes()
+    amendment = amendments.get(name)
+    if amendment:
+        old, new = amendment['old_text'].encode(), amendment['new_text'].encode()
+        if (amendment['original_sha256'] != original_hash or data.count(new) != 1
+                or digest(data) != amendment['modified_sha256']
+                or digest(data.replace(new, old)) != original_hash):
+            raise Refusal('fixture_amendment_drift')
+    elif digest(data) != original_hash:
+        raise Refusal('fixture_source_drift')
+    return data
+
+
 def stage_r001(destination, scratch):
     """Allowlisted export; hidden controls, research instructions and Git history excluded."""
     destination = Path(destination)
@@ -254,13 +272,10 @@ def stage_r001(destination, scratch):
         raise Refusal('destination_exists')
     destination.mkdir(parents=True)
     env = clean_env(scratch)
-    provenance = json.loads((ROOT / 'source-provenance.json').read_text())
     for source, name in [('baseline/app.py', 'app.py'), ('fixture_config.py', 'fixture_config.py'),
                          ('pyproject.toml', 'pyproject.toml')]:
-        data = (R001 / source).read_bytes()
         key = 'research/fixtures/R-001-click-config-defaults/' + source
-        if digest(data) != provenance['files'][key]['sha256']:
-            raise Refusal('fixture_source_drift')
+        data = fixture_bytes(key)
         write_new(destination / name, data)
     write_new(destination / 'AGENTS.md', b'Implement the requested behavior and preserve existing behavior.\n')
     git(destination, 'init', '--initial-branch=main', env=env)

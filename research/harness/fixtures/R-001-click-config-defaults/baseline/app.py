@@ -17,10 +17,7 @@ def tool():
 @click.option("--diagnostics", is_flag=True)
 @click.pass_context
 def build(ctx, profile, jobs, tag, diagnostics):
-    """Build using resolved options.
-
-    The baseline intentionally reads no project defaults yet.
-    """
+    """Build using resolved options."""
     payload = {"profile": profile, "jobs": jobs, "tag": list(tag)}
     if diagnostics:
         payload["sources"] = {

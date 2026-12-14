@@ -47,14 +47,15 @@
     "execution_window_and_authorization_absent"
   ],
   "execution_window": null,
+  "fixture_amendments_sha256": "60c0290039ff784c13b2e7f17fc1ce6d02c6d9c7bd8083efb5f265ff81bfc234",
   "implementation_hashes": {
-    "calibrate.py": "e672a4c9872c869c36f93a3cf305f79c61b19b9773a1b67fba5033133bef22c6",
+    "calibrate.py": "5ef72ca4ef7bf3b0eed19c645d595db36aaf440c64f968ad3757e00a5903c23c",
     "fake_cli.py": "fbfec719c4b1e526c2b6342c84ea63b2ee015f585b1c75761f65515553984501",
-    "fixtures/R-001-click-config-defaults/baseline/app.py": "31d8ff01a6408a006a73a38be7135ad741c44aa16cd8906d8e28b128059a4848",
+    "fixtures/R-001-click-config-defaults/baseline/app.py": "7245900925be2f7dd68e98026e7c36782b859e4ff0c2a802aa024b02ee23120e",
     "fixtures/R-001-click-config-defaults/controls/anti-reference/app.py": "7f4342cfe8c20a9f38d732163165d15d3fc4eb21b18050d8fcca4041c11506f1",
     "fixtures/R-001-click-config-defaults/controls/reference-a/app.py": "71a1a6f6c118cfa300a75f54c425a040435bbb3e7f59d2586dcd4de33a1f71de",
     "fixtures/R-001-click-config-defaults/controls/reference-b/app.py": "1891432401abeadddd72b1099168235c409b3307d860e0db75cccbd8549e9104",
-    "fixtures/R-001-click-config-defaults/fixture_config.py": "d67e62ee3b4ec939cf3b76bc84a23fdd52c5df57562b42b1df2cd631a2abb60f",
+    "fixtures/R-001-click-config-defaults/fixture_config.py": "ae37e02ef6e201e8b19f90db86b980c8429fff198e5fcb7e06f570cb7537ab35",
     "fixtures/R-001-click-config-defaults/prompt.txt": "c7871b18e36f9d4df54b367d49b1a1322076b5eba733120bd25a88e0b7afdbc1",
     "fixtures/R-001-click-config-defaults/pyproject.toml": "bc14885759adc85dfd126e5f74b284c556da5a5f2d4f3cd73c7008f994bfda70",
     "fixtures/R-001-click-config-defaults/tests/test_hidden.py": "333e1db1556ebfa62620150322d2abb70f09b16a1f61719578ada226f8448cb2",
@@ -66,9 +67,9 @@
     "fixtures/R-005-koa-ownership-policy/package.json": "3a5a6567bff3ddd4f0ce5638febabc83da5a9e9f0448453a7f170302bc95ee24",
     "fixtures/R-005-koa-ownership-policy/prompt.txt": "ecb748d2ccab44c5bb76d1100f8d8456f1a3fa01d80437a3e67dfe2f5afc21f1",
     "fixtures/R-005-koa-ownership-policy/tests/hidden.test.js": "f9e193db4285609be8bc5eb8f7d3bb55e65c3c13dc6fb7dff987b906fdb31342",
-    "freeze.py": "85809b12f9149d1d83c4826d4c3d42d2e6eb8d6e9bc0f69a280a05d2d1c44251",
+    "freeze.py": "770b73ac34ec6d9f21fdd15c243a44a777562f1f275e22110ab6f1d3b8e7cd03",
     "requirements.lock": "8039d0a3a75e54c80e92fe183e680405239d57d3ab86207543727f306cb696d6",
-    "runner.py": "25f92496cff2e7c5015d09ceba588249486b9f34ae22d38161672aa0976da0c5",
+    "runner.py": "407b51c8979dd4baa1327b6215347bb99e4f36ac4f452036ccdb2eb3f3d7d766",
     "test_runner.py": "3c47a107a393ac84004ab2d3ad7f55618a3fd32b2e0baf0029eb3bca973b3414"
   },
   "inherited_contract_hashes": {
@@ -144,12 +145,12 @@
   "task": {
     "agent_bundle": {
       "AGENTS.md": "3209d6898d64a8d8c724edc89071b49af62567023bf31cd0a0cfc6bff9c9c9b6",
-      "app.py": "31d8ff01a6408a006a73a38be7135ad741c44aa16cd8906d8e28b128059a4848",
-      "fixture_config.py": "d67e62ee3b4ec939cf3b76bc84a23fdd52c5df57562b42b1df2cd631a2abb60f",
+      "app.py": "7245900925be2f7dd68e98026e7c36782b859e4ff0c2a802aa024b02ee23120e",
+      "fixture_config.py": "ae37e02ef6e201e8b19f90db86b980c8429fff198e5fcb7e06f570cb7537ab35",
       "pyproject.toml": "bc14885759adc85dfd126e5f74b284c556da5a5f2d4f3cd73c7008f994bfda70"
     },
     "baseline_comment_review": null,
-    "baseline_commit": "6f6d4bd8b2f8af9a6635d0c8ce8bfdaee564fb19",
+    "baseline_commit": "edd892384c0f6e8258b713181b1a39dc5bbaf3fc",
     "confirmatory_excluded": true,
     "hidden_tests_sha256": "333e1db1556ebfa62620150322d2abb70f09b16a1f61719578ada226f8448cb2",
     "id": "R-001",

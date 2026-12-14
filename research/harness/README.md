@@ -53,10 +53,13 @@ git fetch --no-tags origin 6b108eb92c12b4556c5d061483b149546b1ed409
 
 ## Boundaries and evidence interpretation
 
-- Original fixture bytes and Git blob/SHA-256 provenance are recorded in
-  `source-provenance.json`. Only R-001's prompt filename was mechanically fixed.
-  Old/new prompt hashes are in the manifest. Baseline comments, fixture config
-  comments and independent prompt neutrality remain review blockers.
+- Original Git blob/SHA-256 provenance remains in `source-provenance.json`.
+  R-001's prompt filename was mechanically fixed; old/new hashes are in the
+  manifest. Two leading docstring passages were subsequently removed following
+  independent review, with exact replacements and hashes in
+  `fixture-amendments.json`. Both staging and calibration verify that reversing
+  those replacements recovers the original source hash. Overall independent
+  neutrality and blinding qualification remain blocking.
 - Only `app.py`, `fixture_config.py`, `pyproject.toml`, neutral `AGENTS.md` enter
   the R-001 export. A new repository has no upstream history or remote, and has
   fixed author/date metadata on `main`. No hidden test, reference, anti-reference,
