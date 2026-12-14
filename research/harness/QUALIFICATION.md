@@ -1,5 +1,56 @@
 # Repeatable offline qualification and future dispatch gates
 
+## Static two-container boundary check — 2026-12-14
+
+Run on an already available Docker Linux engine and the exact already-local image:
+
+```powershell
+.harness-local/venv/Scripts/python.exe research/harness/check_container_handoff.py
+```
+
+This opt-in script never starts Docker or pulls an image. Missing prerequisites
+stop the check. It uses image
+`sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d`,
+observed on Docker Engine 29.8.2, Desktop 4.94.0, linux/amd64, kernel
+6.18.33.2-microsoft-standard-WSL2. The image's database entrypoint is replaced
+with `/bin/sh`; no database or captured code runs.
+
+The exact static shell commands and Docker argument arrays are in
+`check_container_handoff.py`. Both containers use network=none, UID/GID 65534,
+read-only root, all capabilities dropped and no-new-privileges. Only narrow
+synthetic mounts are supplied. A private read-only/noexec/nosuid tmpfs masks the
+image-declared database volume. The script inspects mount inventory/network mode
+and checks only loopback exists and the IPv4 route table has no routes; no target
+is probed. No credential or research input is mounted.
+
+Positive controls: host reads its hidden and audit markers; worker writes and
+reads its product; after worker exits, host verifies exact product bytes against
+an independently constructed inventory and invokes `runner.py handoff`; grader
+reads approved product and its own hidden marker. Negative controls: worker
+cannot see hidden/audit paths; grader cannot see worker/audit paths or modify
+read-only product. Host verifies the product remains unchanged afterward.
+
+Observed receipt: exit 0, both container exits 0, mount/network checks passed,
+handoff verified one file with inventory SHA-256
+`8ae727cf40291a2e51ffa64dbf6bb8d45e3411eedc0b89c105590d9bc521b4e7`.
+Created containers and temporary synthetic files were removed. The initial
+attempt refused before worker execution because the image added an anonymous
+volume; masking it fixed the mount contract without relaxing protection. That
+initial volume was identified by matching Docker creation events to the uniquely
+named failed container and removed separately. Existing unrelated stopped
+container/volume were retained. Docker was initially stopped, started under
+standing owner authorization, then requested stopped again after confirming no
+running containers. No settings or images changed.
+
+For other families, reuse the independently held inventory and the same positive
+and negative marker roles; inspect all image-declared mounts before trusting an
+image. This qualifies only these static mounts and commands. It does not test
+malicious filesystem races, arbitrary host-path discovery, IPv6 routing beyond
+the loopback-only interface inventory, authenticated Codex, generated-code
+execution, live telemetry or human blinding. Those gates remain closed. The
+script does not automatically restore engine state; an operator must verify no
+unrelated work appeared before stopping a previously stopped engine.
+
 ## Checked synthetic handoff follow-up
 
 The existing CLI now supports checked offline product staging. Reproduce the
