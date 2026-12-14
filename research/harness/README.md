@@ -1,5 +1,10 @@
 # Engineering-only self-ablation harness
 
+For the family-neutral steps, tested offline preflight commands, expected receipts,
+and the bounded Codex/Windows-WSL example, see [qualification walkthrough](QUALIFICATION.md).
+The offline checker never authorizes dispatch. The existing proposal/checksum are
+historical frozen bytes; do not regenerate them to absorb new offline code.
+
 **Real execution is disabled in code.** This implements local instrumentation and
 trusted fixture calibration, not an experimentally isolated agent/evaluator host.
 `runner.py run` always returns 2, including for forged readiness booleans. No command
@@ -29,7 +34,7 @@ uv pip sync research/harness/requirements.lock --python .harness-local/venv/Scri
 npm ci --ignore-scripts --no-audit --no-fund --prefix research/harness/fixtures/R-005-koa-ownership-policy
 .harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_runner.py -v
 .harness-local/venv/Scripts/python.exe research/harness/calibrate.py .harness-local/calibration-new
-.harness-local/venv/Scripts/python.exe research/harness/freeze.py --check
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_preflight.py -v
 .harness-local/venv/Scripts/python.exe research/harness/runner.py simulate success --output .harness-local/synthetic-new
 .harness-local/venv/Scripts/python.exe research/harness/runner.py check research/harness/proposed-smoke.json
 .harness-local/venv/Scripts/python.exe research/harness/runner.py run research/harness/proposed-smoke.json
@@ -42,8 +47,12 @@ It exports a neutral baseline, runs the fixed fake producer, captures results an
 writes an attempt record. It accepts no executable or prompt from a manifest.
 The tests invoke this CLI as a separate process, independently of the Codex app.
 
-`freeze.py` regenerates the deterministic **proposal**, never an execution-ready
-manifest. Review changes and commit the proposal and checksum together. It needs
+`freeze.py` is the historical deterministic proposal generator, never an
+execution-ready manifest generator. Its `--check` recomputes implementation
+hashes and will report drift after offline code additions; do not regenerate the
+frozen proposal to conceal that difference. The preflight test suite instead
+checks its immutable bytes and checksum. Any future proposal revision requires
+explicit prospective review. The historical generator needs
 the governing Git objects plus the pinned Ponytail-source commit, which is a
 branch history in this same repository (not a separate Ponytail repository):
 

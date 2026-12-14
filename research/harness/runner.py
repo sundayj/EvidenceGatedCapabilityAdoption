@@ -388,11 +388,16 @@ def simulate(mode, output):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['check', 'run', 'parse', 'simulate'])
+    parser.add_argument('command', choices=['check', 'run', 'parse', 'simulate', 'preflight'])
     parser.add_argument('input', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == 'preflight':
+            from preflight import load_record, qualify
+            report = qualify(load_record(args.input.read_bytes()))
+            print(json.dumps(report, sort_keys=True))
+            return 0 if report['synthetic_policy_pass'] else 2
         if args.command == 'simulate':
             if args.output is None:
                 raise Refusal('simulation_output_required')
@@ -415,7 +420,7 @@ def main(argv=None):
         reasons.extend(manifest.get('blocking', []))
         print(json.dumps({'runnable': False, 'blocking': sorted(set(reasons))}, sort_keys=True))
         return 2
-    except (Refusal, OSError, ValueError) as exc:
+    except (Refusal, OSError, ValueError, RecursionError, OverflowError) as exc:
         # Do not echo exception text from OS errors, which may disclose host paths.
         print(json.dumps({'runnable': False, 'error': str(exc) if isinstance(exc, Refusal) else 'invalid_input'}))
         return 2

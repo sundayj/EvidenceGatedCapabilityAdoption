@@ -1,0 +1,79 @@
+{
+  "commit": "20718957c333dcde9ddf0dbdb0dd36d7c73c9072",
+  "files": {
+    "skills/evidence-gated-capability-adoption/SKILL.md": {
+      "git_blob": "eb142dedb09e7aece5eac6ced05ff54d5b43b08e",
+      "sha256": "29e6070159f80384ec0b0dbf142c615f8fedd31e0b8329536fff3d2597759c34",
+      "size": 11894
+    },
+    "skills/evidence-gated-capability-adoption/examples/README.md": {
+      "git_blob": "61d2c761762fee662015607debccbb3e56aaf0c7",
+      "sha256": "9cd8a4252b7d207905cbf8e9074226b6711bb42d7bb7ff28daf6a520f06ee5a2",
+      "size": 1507
+    },
+    "skills/evidence-gated-capability-adoption/manifest.json": {
+      "git_blob": "d902670b43dc623d9c3a9b3057ceb1fd749ecd12",
+      "sha256": "6a18ccd9f085958237d7825b20e3452745ea3d5f409a8904b891675602d1e681",
+      "size": 311
+    },
+    "skills/evidence-gated-capability-adoption/references/case-study-learnings.md": {
+      "git_blob": "ca95390155215ae61b7c5ff0a7863cfba36f79b0",
+      "sha256": "56f5af46a732713741aed864b6b1182931ce11da74948db5634c71f0f61d6869",
+      "size": 3382
+    },
+    "skills/evidence-gated-capability-adoption/references/methodology.md": {
+      "git_blob": "80353a9761eff8be5550a4850a19c1e861907bbe",
+      "sha256": "c5ad72647c38d5e7eac38c4284836e3a5c0a5322d995f2e1ba783c266c41d54d",
+      "size": 11212
+    },
+    "skills/evidence-gated-capability-adoption/schemas/experiment.schema.json": {
+      "git_blob": "87a13728a4c39463d381e1cd5649b479e3195eab",
+      "sha256": "ac446930a967a0bedb6dad4f53221198cb0cb1e4f107113b2f25b4ae2e0caff2",
+      "size": 2366
+    },
+    "skills/evidence-gated-capability-adoption/scripts/egca_update.py": {
+      "git_blob": "f3f802fccc23b0317d0e985e075d7eb98f417d05",
+      "sha256": "3650c54172078a1d41b9da9fbd125e92df50a95485bf8bbae86504967cf1d984",
+      "size": 9439
+    },
+    "skills/evidence-gated-capability-adoption/templates/candidate-template.md": {
+      "git_blob": "5d9a847a5f8c41b691672a3ac29b7bed4d64811e",
+      "sha256": "9157be13f8b2c70e91a63bb1e52200b11958af7f3ec01580b4ef9df54b171d96",
+      "size": 878
+    },
+    "skills/evidence-gated-capability-adoption/templates/decision-record-template.md": {
+      "git_blob": "ceaf9ce66d25d9d65a7057c3e628e71e3380c5fc",
+      "sha256": "49d10f126ace162d80b75b36d135d9b99bd92535ef980e015ec35c140e169918",
+      "size": 736
+    },
+    "skills/evidence-gated-capability-adoption/templates/experiment-template.md": {
+      "git_blob": "ac167c96b890b2440f71c55a0fc3e63e74f1701b",
+      "sha256": "806c4b8504bdfd884180fa516522c7c0a6b5eec67be2a9e070431a5d47d87b48",
+      "size": 1351
+    },
+    "skills/evidence-gated-capability-adoption/templates/goal-prompt-template.md": {
+      "git_blob": "2b66e094de258e25d524257e64bdc9d5b8b49fad",
+      "sha256": "1969946298a5d16a34b35e21a7c90e950d70f76fc0b250eae58acfb781192b36",
+      "size": 4047
+    },
+    "skills/evidence-gated-capability-adoption/templates/source-investigation-template.md": {
+      "git_blob": "fe85a726cfe3d1fbf132ffebf28cad14a4989dd5",
+      "sha256": "3e7ab7967c3becd09357c3e23c21d3a2c55c6dbaada170737895137d46117c59",
+      "size": 1015
+    },
+    "skills/evidence-gated-capability-adoption/templates/tracker-schema.md": {
+      "git_blob": "ad98166bd8f1de288351bfa83801424605be1ce2",
+      "sha256": "e80dcc164b3cadbb286f6b35e2ff531d0be4068074ba37a5a99dd195ffcd2982",
+      "size": 4577
+    }
+  },
+  "line_endings": {
+    "crlf_transform_sha256": "2feec5403518846a52f7caad355c48dfc8508df8a2473b7c6ff6b41ae437f89e",
+    "raw_git_blob": "LF",
+    "raw_git_sha256": "29e6070159f80384ec0b0dbf142c615f8fedd31e0b8329536fff3d2597759c34",
+    "reported_guest_hash_matches_crlf_transform": true
+  },
+  "method": "git --no-replace-objects show; SHA-256 of raw Git blob bytes and independent Git blob identity",
+  "reported_guest_skill_sha256": "2feec5403518846a52f7caad355c48dfc8508df8a2473b7c6ff6b41ae437f89e",
+  "status": "reported_guest_hash_explained_by_CRLF_transform; exact future staged bytes still require verification"
+}

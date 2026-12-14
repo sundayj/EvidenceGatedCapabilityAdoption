@@ -1,0 +1,242 @@
+# Repeatable offline qualification and future dispatch gates
+
+This walkthrough separates a runner-independent procedure from the observed
+Codex/Windows example. It authorizes no inference, sign-in, provider request,
+purchase, hosted job or experiment. Another agent family is a separately scoped,
+prospectively frozen experiment, never a substitute in the existing four arms.
+
+## Runner-independent procedure
+
+1. **Freeze the contract before preparing a worker.** Read the repository
+   instructions, [readiness contract](../self-ablation-harness-readiness.md) and
+   [preregistration](../egca-self-ablation-preregistration.md) at governing commit
+   `3c14bd949e84116b1792d8ad08a15701fe0da1c6`. Record task, prompt, treatment,
+   runtime/dependency image, CLI, model, effort, tools and policy digests. Record
+   model ID and snapshot separately; an advertised alias is not a snapshot.
+   Unknown inputs block readiness. Preserve older proposals and their checksums;
+   new implementation code is not part of an earlier executable freeze.
+2. **Separate controller, worker and grader.** Use a clean controller and a fresh
+   disposable worker for every run. The controller may eventually need an
+   approved provider connection; generated tool commands must not inherit that
+   access or credentials. Give the worker only its allowlisted baseline and
+   assigned treatment. Do not expose upstream research history, grader inputs,
+   prior runs, global instructions, memories, plugins or shared writable state.
+   A fresh directory/home/worktree is not a security boundary. Provisioning a
+   boundary or signing in requires its own existing authorization, not this doc.
+3. **Test boundaries with harmless synthetic markers, before sign-in.** Supply a
+   known readable/writable workspace marker and separate fake credential, hidden
+   grader and prior-run markers. First demonstrate each negative target is
+   actually readable/reachable in the control context; otherwise a missing file
+   or dead listener is a false pass. In the exact proposed tool context, require
+   workspace read/write success and denial for every external marker, external
+   writable directory, prior worker marker and nonapproved network destination.
+   Test both allowed controller connectivity and denied tool connectivity only
+   when separately authorized. Record individual outcomes and configuration
+   digests, not just 'sandbox passed'. Refuse on any unexpected access or
+   untested boundary; do not weaken protections to make a test pass.
+4. **Test lifetime and isolation across attempts.** A timeout and a normally
+   exiting parent must leave no child writing later. Start a second fresh fake
+   worker: it must not see the first worker's marker. Preserve partial synthetic
+   failure records and distinguish infrastructure failure from task timeout.
+   Check cleanup against specifically inventoried disposable resources; verify
+   pre-existing resources are unchanged. Jobs/process groups are cleanup tools,
+   not filesystem or network isolation.
+5. **Qualify artifact handoff separately.** Stop worker processes before capture.
+   Preserve the checked-out working tree including ignored/untracked files and
+   all refs/commits for fidelity audit; never choose a better branch after scoring.
+   Verify hashes at capture and after copying to a separate disposable grader.
+   Reject links, reparse points, escapes, unsupported file types and unexpected
+   inventory. Grade untrusted code without agent credentials or external network,
+   with an independent evaluator timeout. Test tampered and incomplete copies as
+   negative controls. This end-to-end isolated handoff remains unqualified here.
+6. **Build and independently inspect the blinded product package.** Include neutral
+   task, baseline, final product diff/tree, envelope and the six-dimension rubric.
+   Keep arm mapping, Git branch/author/timing metadata, raw events and process-only
+   notes in restricted audit storage. Classify ambiguous files explicitly; do not
+   silently delete product behavior or documentation that might reveal an arm.
+   Verify test canaries and credentials are absent. Two independent reviewers
+   must be ready; retain their ratings, arm guesses and residual inference risk.
+   Synthetic packaging checks do not establish human blinding.
+7. **Normalize synthetic telemetry and test refusal.** Exercise success, duplicate
+   tool lifecycle IDs, nonzero exit, malformed JSON, unknown schema, missing usage,
+   missing completion, and timeout. Preserve original units and missing values.
+   Cached input is a subset of input; reasoning is separate only when exposed.
+   Percent-of-allowance is not tokens. Never infer replenished allowance merely
+   because a scheduled reset has elapsed. Unknown or stale evidence must fail.
+   Installed CLI schema/help and fake JSON do not qualify live event fidelity.
+8. **Evaluate offline evidence, then stop.** Require account identity consistency,
+   explicit subscription auth, explicit numeric zero spendable credits,
+   auto-reload off, paid fallback off, fresh declared quota windows, exact
+   runtime/manifest/model/effort pins and prerequisite receipts. Every account,
+   billing, quota and runtime observation needs its own timestamp and receipt.
+   A later integration must authenticate authoritative evidence at dispatch and
+   bind it to the actual account, worker and prospective manifest. This checker
+   cannot do that. Neither observation freshness nor zero credits is an
+   enforceable spend cap; concurrent use and state changes remain possible.
+9. **Record receipts and cleanup, without starting an experiment.** Save exact
+   versions, digests, check results, negative controls, unresolved prerequisites
+   and disposal results in sanitized evidence. Keep credentials, personal paths,
+   raw account data and raw logs out of the public repo. Separately approve any
+   harmless non-study live-telemetry probe, with no treatment/task exposure and
+   bounded run count/time, only after dispatch safeguards are qualified. A later
+   four-arm smoke still requires a separate decision. No positive offline receipt
+   or elapsed waiting period may trigger execution automatically.
+
+## Concrete Codex/Windows example: offline commands
+
+From the dedicated checkout root, using its already prepared CPython 3.14.3
+environment (no download or reinstall needed), these commands were tested:
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_preflight.py -v
+.harness-local/venv/Scripts/python.exe research/harness/test_preflight.py --write-example .harness-local/preflight-example.json
+.harness-local/venv/Scripts/python.exe research/harness/runner.py preflight .harness-local/preflight-example.json
+.harness-local/venv/Scripts/python.exe research/harness/runner.py preflight research/harness/proposed-smoke.json
+.harness-local/venv/Scripts/python.exe research/harness/runner.py run .harness-local/preflight-example.json
+.harness-local/venv/Scripts/python.exe research/harness/runner.py run research/harness/proposed-smoke.json
+```
+
+Example creation is exclusive: use a new filename on repeat, rather than
+overwriting evidence. The example is fabricated, including all account/receipt
+digests, model/snapshot, quota and prerequisite records. It is not host metadata.
+The policy's 60-second age bound and quota thresholds are **test values only**,
+not an approved quota reservation or a default for experiments. All numeric times
+are explicit UTC epoch seconds; the evaluator reads no clock. Account identifiers
+are opaque receipt-bound digests; neither hashing nor possession authenticates one.
+The example's `manifest` is a minimal synthetic seven-field pin contract (model
+ID, snapshot, effort, runtime digest, D commit/blob/hash), not a complete study
+manifest. Its digest is SHA-256 of `runner.canonical(manifest)`: sorted keys,
+two-space JSON indentation, ASCII escapes and one trailing newline. Policy,
+observed runtime and prerequisite receipts must agree on that digest. A future
+complete runnable-manifest integration needs independent review and must retain
+the governing D checks; adding a self-attested approval field cannot waive them.
+
+Expected receipts:
+
+| Operation | Expected exit | Meaning |
+| --- | ---: | --- |
+| Focused tests | 0 | All offline test cases pass |
+| Example creation | 0 | `synthetic example written; not dispatch evidence` |
+| Preflight synthetic positive | 0 | `quarantined_synthetic_pass`, `actual_readiness: false`, `runnable: false` |
+| Preflight frozen proposal | 2 | Refused: it is not a complete synthetic evidence record |
+| Real run with positive/forged/proposal input | 2 | `real_launch_disabled: verified isolation and subscription-only no-paid-fallback adapter absent` |
+
+The tests independently invoke the existing runner CLI, reject malformed JSON,
+duplicates and nonfinite values, and verify the frozen proposal/checksum bytes.
+They do not launch Codex, read auth files or existing raw logs, or contact a
+provider. Adding offline code intentionally makes the old proposal's code hashes
+historical: do **not** regenerate it with `freeze.py` during this work. Verify its
+byte checksum instead (the focused suite includes that check).
+
+### Prior host evidence, not rerun or newly certified here
+
+Issue #21 records the exact host experiments; they are observations of disposable
+configurations, not a reusable launch adapter. Public evidence references:
+
+- [Docker namespace denial](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7685126775):
+  CLI 0.154.0 booted in offline workers, but its nested sandbox failed with
+  `bwrap: No permissions to create a new namespace`. Private temporary storage
+  and a bundled helper fixed earlier setup failures, not this namespace denial.
+  The tested Docker profile was rejected; do not infer Docker is always invalid.
+- [WSL offline tool checks](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7685726070):
+  Ubuntu Base 24.04.5 amd64, WSL2 kernel 6.18.33.2, pinned Linux CLI 0.154.0;
+  workspace positive and grader/prior-run/write-boundary negatives passed.
+  Linux help required `codex sandbox -- <command>`; adding a positional `linux`
+  had incorrectly selected the command. No new guest is provisioned by this doc.
+- [Credential-canary negative](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7698215542):
+  default workspace-write could read a fake credential in its own home. Reject
+  that profile for sign-in. A named minimal profile blocked the fake credential
+  and tool network while retaining workspace access; overly restrictive variants
+  also failed useful work and were not treated as successful isolation.
+- [Provider-only transport controls](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7700286254)
+  and [authenticated metadata/skill discovery](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7700910413)
+  passed their recorded controls without a thread/turn. Fresh sign-in was later
+  logged out and the guest removed. Transport topology, credential locations,
+  codes and account data are deliberately omitted here; use approved restricted
+  provisioning receipts, not guessed replacements. Exact controller and tool
+  policies must be requalified together for any future worker.
+
+Read-only metadata advertised `gpt-6-astra` as default. This is a candidate model
+ID only, not a snapshot, approved pin or availability guarantee for later runs.
+This conservative checker requires a separately specified snapshot; if the
+provider exposes none, it stays blocked pending a prospective policy decision.
+
+### Governing D bytes and immutable proposal
+
+Governing commit remains `20718957c333dcde9ddf0dbdb0dd36d7c73c9072`, skill blob
+`eb142dedb09e7aece5eac6ced05ff54d5b43b08e`. Independent raw Git-blob hashing found
+LF SHA-256 `29e6070159f80384ec0b0dbf142c615f8fedd31e0b8329536fff3d2597759c34`.
+Replacing LF with CRLF produces exactly the guest-reported SHA-256
+`2feec5403518846a52f7caad355c48dfc8508df8a2473b7c6ff6b41ae437f89e`.
+Thus the different reported hash is explainable by line endings, not evidence
+that the proposal fingerprint identifies the newer proposed substitution.
+See the independently computed [package fingerprint](evidence/governing-d-fingerprint.json).
+
+The immutable proposal includes an **unapproved proposed substitution commit**;
+it does not authorize using that revision. Its raw skill hash matches the
+governing blob. Preserve both the proposal and historical reports rather than
+silently correcting them. Future staging must declare and verify exact package
+bytes; the offline checker currently matches canonical raw LF bytes. It refuses
+other commits, blobs or hashes, including the CRLF hash, until an explicit
+prospective byte policy is reviewed. No automatic normalization or substitution
+occurs. An independently verified full package, not just SKILL.md, is required
+before launch; the runtime/manifest receipts must bind that package inventory.
+
+## Adapting to another family: checklist before any separate experiment
+
+- Freeze that family's exact CLI/runtime and permitted installation/source hashes.
+  Discover actual sandbox, config, skill/instruction and schema capabilities;
+  do not translate Codex flags by analogy.
+- Specify an auth adapter that reads authorized metadata, not credential values,
+  maps an actual account identity and auth mode, and proves included-only/no-paid
+  fallback behavior in that exact worker. Unsupported evidence means stop;
+  never buy credits or change providers to make a check pass.
+- Pin an available model ID, separately supported snapshot and effort/sampling
+  semantics. Unsupported parameters remain unresolved; no inferred equivalence.
+- Normalize observed event types, tool IDs, failures and usage units into a
+  versioned adapter. Test missing, malformed and duplicate data before a separately
+  authorized harmless live probe. Never map percentages into token estimates.
+- Requalify worker/controller/grader isolation and checked handoff with positive
+  and negative markers, then independently review blinding and cleanup receipts.
+- Prospectively authorize the new study configuration and manifest. It is not an
+  extra arm, fallback, shared cell or silent replacement for current A/B/C/D.
+
+Remaining gaps: authoritative dispatch evidence and issuer verification; a
+reviewed freshness/headroom policy and enforceable billing guard; exact future
+runtime/model/package freeze; isolated artifact transfer and malicious-output
+grading; independent two-reviewer blinding; separately approved live telemetry
+and instruction-context fidelity; final smoke decision. All remain stop conditions.
+
+## This engineering turn's receipts — 2026-12-14 UTC
+
+Started clean at `2f6ebb0cdd8463c7a9663b2cf0185ee6575e96de` in the existing
+checkout. Read repository instructions, readiness, pinned protocol and issue #21,
+including comments 7700286254 and 7700910413. Added only offline code, focused
+tests, this walkthrough/README link, and the independently derived fingerprint.
+
+Final focused run: **9 tests, 2.599 seconds, OK**. Tests contain multiple negative
+subcases for missing/unknown/malformed/stale evidence, cross-account mismatch,
+wrong auth mode, nonzero/absent/boolean/string/nonfinite credits, unknown/on
+reload or fallback, quota units and expired/inferred resets, pin/digest changes,
+unresolved prerequisites, duplicate JSON keys and excessive JSON nesting. A
+modified manifest fails even if its digest is recomputed when D is substituted.
+CLI positives remain quarantined; forged positives cannot enable `run`.
+
+All six shown offline command forms were executed. Both real-run invocations
+returned exit 2 with the documented disabled-launch error. No fixture calibration
+or host boundary work was rebuilt; previous evidence remains immutable. Git diff
+checks passed. Proposal SHA-256 remains
+`e34174123a87592c739b6218b97172c3b071d27a40855645aa911083ff01e2ba`;
+proposal and checksum were also compared byte-for-byte with the starting commit.
+All 13 package hashes in that proposal match the newly fingerprinted raw governing
+Git blobs. The handoff's attribution of those hashes to the proposed substitution
+is not supported by this comparison; the separate proposed-substitution field
+remains unapproved.
+
+No auth files, secret values or existing raw logs were accessed. No provider RPC,
+device sign-in, model/research turn, purchase, billing change, hosted job, push,
+issue edit or merge occurred. No new host isolation, live telemetry, subscription
+state or quota sufficiency was verified. The only positive policy fixture uses
+fabricated receipts. Freshness/headroom settings, supported model/snapshot policy,
+exact staged D bytes and authoritative dispatch enforcement still require
+independent prospective review before any executable integration.
