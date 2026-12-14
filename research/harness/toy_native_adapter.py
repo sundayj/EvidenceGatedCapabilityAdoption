@@ -100,11 +100,15 @@ def validate(events, thread, turn, receipt):
 
 
 def validate_combined_proposal(events, thread, turn, *, synthetic_opt_in=False):
-    """Unapproved toy-only alternative; never satisfies separate-stream criterion."""
+    """Owner-approved toy-only evidence policy; explicit synthetic opt-in only.
+
+    Historical function name retained. Never satisfies separate-stream criterion.
+    """
     if synthetic_opt_in is not True:
         raise Refusal('combined_output_proposal_disabled')
     usage, tool_id = _validate_native(events, thread, turn)
     return {'runnable':False, 'approved':False, 'usage':usage, 'tool_id':tool_id,
+            'evidence_policy':'toy_combined_output_v1', 'evidence_policy_approved':True,
             'combined_output':'TELEMETRY_OK', 'stdout':None, 'stderr':None,
             'independent_tool_stream_proof':False}
 

@@ -1,5 +1,81 @@
 # Authenticated preflight and one-attempt controller review
 
+## Native no-turn startup and prospective toy evidence decision
+
+Starting at `44973a42b90500c341da7213636199df81defccc`, the owner selected
+**Use combined output for the toy check**. This supersedes the unapproved status
+in the historical checkpoint below, solely for the unrelated toy. The accepted
+criterion remains exact native command/cwd/IDs, zero integer exit code, combined
+TELEMETRY_OK, final DONE and complete consistent native usage. Separate stdout,
+stderr and independent model-output stream proof remain unknown. Independent OS
+watchdog/cleanup evidence is separate. No study evidence criterion changed.
+
+The historically named `validate_combined_proposal` now identifies the approved
+`toy_combined_output_v1` evidence policy, while still requiring explicit synthetic
+opt-in and returning runnable=false and approved=false (dispatch is not approved
+by a validator). The default separate-stream validator is unchanged. No live
+entry point or model submission was enabled.
+
+`rehearse_supervision.py check-native` starts the exact pinned binary under the
+existing bounded supervisor with a new empty HOME/CODEX_HOME and an isolated
+network/PID namespace. It checks that only loopback exists, supplies no proxy or
+credential environment, and creates no provider relay. It uses stdio JSON lines.
+The only native messages permitted by `send_frame(..., real=True)` are the exact
+initialize, initialized, account/read(refreshToken=false), config/read frames.
+Any thread/start, turn/start, login or modified frame calls the unconditional
+`dispatch_live` refusal before writing bytes. This is the concrete review point
+for future activation; no runtime flag or synthetic approval opens it.
+
+Observed: binary SHA-256
+`3188814c35471432d4123203e0eb38e5bddc60226e3d7ddf0e59e649ea140022`,
+initialize version 0.154.0, signed_out=true, config_read=true,
+remote_control_disabled=true, two notifications (one configWarning),
+native_clean_exit=true, descendants_absent=true, thread_or_turn_sent=false,
+live_gate_open=false. Outer elapsed time including cleanup: 1.971454982 seconds.
+The 15-second no-turn watchdog was not reached. No identities or warning text
+were published. Temporary captures and temporary home are removed after cleanup;
+the existing signed-in guest store and final probe config are untouched.
+
+Negative findings preserved: an absent temporary CODEX_HOME initially caused EOF;
+creating the empty directory fixed setup. Strict framing then rejected native
+`emittedAtMs` and the remote-control status notification. The reader now validates
+the nonnegative integer transport timestamp, removes it from normalized events,
+and explicitly accepts the two observed no-turn notification types. Remote control
+must report disabled. Unknown notifications, server requests, error responses,
+wrong IDs, malformed JSON and EOF still refuse. The config warning is recorded,
+not interpreted as approval: configuration_qualified remains false. This empty
+profile is not the authenticated final-config qualification.
+
+The same response reader handles the fake server's initialized handshake and an
+item/started notification arriving before turn/start response. All thread/turn
+traffic stays in that known fake process; native tool-event compatibility is not
+observed without a turn. Fake post/pre billing remains synthetic. Native startup
+does not prove authenticated integration inventory, route operation, actual model
+events, model context or usage fidelity. No live dispatch adapter is claimed.
+
+After staging the files with the commands below, the additional tested entry point is:
+
+```powershell
+wsl -d EGCA-Telemetry-20261214 -u root -- python3 /controller/rehearsal/rehearse_supervision.py check-native
+```
+
+Activation handoff: review the closed `send_frame`/`dispatch_live` boundary and
+explicitly integrate the approved authenticated runtime, fixed reservation and
+independent 60-second supervisor before any future send. Preserve the one-turn,
+no controller replay and built-in-recovery-only restrictions. Immediately refresh
+runtime/config, isolation and authenticated metadata as in the checklist below.
+Owner reload-off evidence is a **fresh read-only owner UI observation**, not a
+mechanically established fact or an inference from zero balance. Record its
+observation time and binding to the intended account/runtime alongside fresh zero
+credits and allowance/headroom fields; absence or staleness refuses. Refresh the
+post-observations too. Do not change billing settings. These evidence and live
+integration checks remain outstanding; the combined-output decision is resolved.
+Final verification: 15 focused toy tests passed in 4.554s; all eight fake-process
+cases passed with the new initialize/notification framing (timeout including
+cleanup 0.852398689 seconds). The guest was terminated and the running-guest list
+was empty. Whitespace checks passed and proposal/checksum, preregistration and
+study runner remained byte-identical to the starting commit.
+
 ## Joined fake-process checkpoint (after ac62a04)
 
 The existing rehearsal now calls the native adapter's exact request builders and

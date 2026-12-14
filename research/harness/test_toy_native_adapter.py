@@ -75,10 +75,11 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(h.Refusal):a.dispatch_live(runnable=True)
         with self.assertRaises(h.Refusal):a.review_attempt(object(),None,None,None,None,None,None,None)
 
-    def test_unapproved_combined_alternative(self):
+    def test_approved_toy_evidence_does_not_enable_dispatch(self):
         with self.assertRaises(h.Refusal):a.validate_combined_proposal(native(),'fake-thread','fake-turn')
         result=a.validate_combined_proposal(native(),'fake-thread','fake-turn',synthetic_opt_in=True)
         self.assertIsNone(result['stdout']);self.assertIsNone(result['stderr'])
+        self.assertTrue(result['evidence_policy_approved'])
         self.assertFalse(result['approved'] or result['runnable'] or result['independent_tool_stream_proof'])
         for index,key,value in [(0,'command','other'),(1,'exitCode',1),
                                 (1,'aggregatedOutput','other'),(2,'text','other')]:
