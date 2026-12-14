@@ -15,6 +15,7 @@ import runner as h
 import toy_native_adapter as adapter
 from toy_controller import fresh, reserve
 from rehearse_supervision import INITIALIZE, INITIALIZED, decode_frame, response
+from phase_journal import PhaseJournal, mark
 
 BASE = Path('/opt/egca-toy')
 ATTEMPT = Path('/controller/toy-attempt')
@@ -31,7 +32,7 @@ BWRAP_WARNING = {'summary':
     'Codex will use the bundled bubblewrap in the meantime.', 'details':None}
 FILES = ('toy_dispatch.py','toy_route.sh','runner.py','toy_controller.py',
          'toy_native_adapter.py','rehearse_supervision.py','preflight.py',
-         'test_toy_controller.py','test_toy_native_adapter.py')
+         'test_toy_controller.py','test_toy_native_adapter.py','phase_journal.py')
 
 
 def binding(runtime):
@@ -103,7 +104,15 @@ def startup_response(stream, identity, warning_state, methods=(), *, allow_warni
     return value,[e for e in observed if e['method'] not in ('remoteControl/status/changed','configWarning')]
 
 
-def protocol(proc, record, exact_run, clock=time.time):
+def protocol(proc, record, exact_run, clock=time.time, journal=None):
+    try:
+        return _protocol(proc,record,exact_run,clock,journal)
+    except Exception:
+        if journal is not None:journal.refuse()
+        raise
+
+
+def _protocol(proc, record, exact_run, clock, journal):
     """One connection, one submission. The caller must already own the reservation."""
     guard(record,exact_run,clock())
     def send(frame):
@@ -116,16 +125,22 @@ def protocol(proc, record, exact_run, clock=time.time):
     if '0.154.0' not in initialized.get('userAgent',''):raise h.Refusal('native_version')
     send(INITIALIZED)
     guard(record,exact_run,clock())
+    mark(journal,'thread_write_intent')
     send({'id':1,'method':'thread/start','params':adapter.requests()})
+    mark(journal,'thread_flushed')
     value,notices=receive(1,('thread/started',))
     thread=value['thread']['id']
     if not isinstance(thread,str) or not thread:raise h.Refusal('thread_identity')
     if any(n['params'].get('thread',{}).get('id')!=thread for n in notices):raise h.Refusal('thread_notice')
+    mark(journal,'thread_acknowledged')
     guard(record,exact_run,clock())
+    mark(journal,'turn_write_intent')
     send({'id':2,'method':'turn/start','params':adapter.requests(thread)})
+    mark(journal,'turn_flushed')
     value,events=receive(2,('item/started','turn/started'))
     turn=value['turn']['id']
     if not isinstance(turn,str) or not turn:raise h.Refusal('turn_identity')
+    mark(journal,'turn_acknowledged')
     for event in events:
         if event['method']=='turn/started' and (event['params'].get('threadId')!=thread or event['params'].get('turn',{}).get('id')!=turn):
             raise h.Refusal('turn_notice')
@@ -164,17 +179,56 @@ def protocol(proc, record, exact_run, clock=time.time):
         events.append(event)
         partial()  # Unknown actions/events refuse immediately, not after completion.
         if len(events)>32:raise h.Refusal('event_inventory_limit')
+    mark(journal,'terminal_observed')
     verdict=adapter.validate_combined_proposal(events,thread,turn,synthetic_opt_in=True)
     if tool_delta and tool_delta!='TELEMETRY_OK':raise h.Refusal('incomplete_tool_delta')
     if final_delta_id is not None:
         final=[e['params']['item'] for e in events if e['method']=='item/completed' and e['params']['item']['type']=='agentMessage'][0]
         if final_delta!='DONE' or final_delta_id!=final['id']:raise h.Refusal('incomplete_final_delta')
+    mark(journal,'telemetry_validated')
     # A whitelist of normalized fields only; no raw messages, IDs or diagnostics.
     return {k:verdict[k] for k in ('usage','combined_output','stdout','stderr',
                                   'independent_tool_stream_proof','evidence_policy')}
 
 
+def client_exchange(proc, record, exact, journal=None, clock=time.time):
+    """Existing client lifecycle with diagnostic hooks; cleanup never depends on logging."""
+    try:
+        mark(journal,'native_started')
+        result=protocol(proc,record,exact,clock,journal)
+        proc.stdin.close()
+        if proc.wait(timeout=3)!=0:raise h.Refusal('client_exit')
+        return result
+    except Exception:
+        if journal is not None:journal.refuse()
+        raise
+    finally:
+        try:mark(journal,'client_cleanup_started')
+        finally:
+            cleaned=False
+            try:
+                if proc.poll() is None:proc.kill();proc.wait(timeout=3)
+                cleaned=True
+            finally:mark(journal,'client_cleanup_complete' if cleaned else 'client_cleanup_failed')
+
+
 def worker():
+    raise h.Refusal('live_toy_closed_consumed_authorization')
+    # Prospective wiring below is deliberately unreachable pending new review.
+    _journaled_worker(PhaseJournal.inherited(4))
+
+
+def _journaled_worker(journal):
+    try:
+        mark(journal,'worker_entered')
+        return _worker(journal)
+    except Exception:
+        journal.refuse()
+        raise
+    finally:journal.close()
+
+
+def _worker(journal):
     # fd 3 is opened by the root route driver before privilege reduction.
     if os.getuid()!=65534 or socket.if_nameindex()!=[(1,'lo')]:
         raise h.Refusal('worker_boundary')
@@ -192,16 +246,13 @@ def worker():
     proc=subprocess.Popen([str(BINARY),'app-server','--strict-config','--listen','stdio://'],
                           stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                           text=True,close_fds=True,cwd='/work')
-    try:
-        result=protocol(proc,record,exact)
-        proc.stdin.close()
-        if proc.wait(timeout=3)!=0:raise h.Refusal('client_exit')
-        print(json.dumps(dict(result,status='awaiting_fresh_post_observations',runnable=False)),flush=True)
-    finally:
-        if proc.poll() is None:proc.kill();proc.wait()
+    result=client_exchange(proc,record,exact,journal)
+    print(json.dumps(dict(result,status='awaiting_fresh_post_observations',runnable=False)),flush=True)
 
 
 def dispatch(record, exact_run):
+    raise h.Refusal('live_toy_closed_consumed_authorization')
+    # Prospective wiring below is deliberately unreachable pending new review.
     bound=guard(record,exact_run,time.time())
     if sys.platform!='linux' or os.getuid()!=0 or Path('/mnt/c/Windows').exists():
         raise h.Refusal('dedicated_guest_controller_required')
@@ -216,15 +267,25 @@ def dispatch(record, exact_run):
     reserve(ATTEMPT,bound)  # Never cleared, even when startup fails or response is lost.
     evidence=ATTEMPT/'evidence.json'
     h.write_new(evidence,h.canonical(record));evidence.chmod(0o600)
+    journal=PhaseJournal.create(ATTEMPT/'phases.jsonl')
+    mark(journal,'controller_started')
     try:
         result=h.bounded_process(['unshare','--pid','--fork','--mount-proc','/bin/sh',str(BASE/'toy_route.sh')],
                                  ATTEMPT,{'PATH':CONTROLLER_PATH},60,ATTEMPT/'capture')
     finally:
-        if relay.exists():
-            if relay.is_symlink() or not relay.is_socket() or relay.stat().st_uid!=0:raise h.Refusal('relay_cleanup_identity')
-            relay.unlink()
-        listeners=subprocess.run(['ss','-H','-ltn','sport = :38491'],capture_output=True)
-        if listeners.returncode!=0 or listeners.stdout:raise h.Refusal('relay_cleanup_unverified')
+        try:
+            try:mark(journal,'cleanup_started')
+            finally:
+                cleaned=False
+                try:
+                    if relay.exists():
+                        if relay.is_symlink() or not relay.is_socket() or relay.stat().st_uid!=0:raise h.Refusal('relay_cleanup_identity')
+                        relay.unlink()
+                    listeners=subprocess.run(['ss','-H','-ltn','sport = :38491'],capture_output=True)
+                    if listeners.returncode!=0 or listeners.stdout:raise h.Refusal('relay_cleanup_unverified')
+                    cleaned=True
+                finally:mark(journal,'cleanup_complete' if cleaned else 'cleanup_failed')
+        finally:journal.close()
     if result['timeout'] or result['exit_code']!=0:
         return {'runnable':False,'status':'consumed_no_retry','timeout':result['timeout']}
     value=json.loads((ATTEMPT/'capture'/'stdout.raw').read_text())

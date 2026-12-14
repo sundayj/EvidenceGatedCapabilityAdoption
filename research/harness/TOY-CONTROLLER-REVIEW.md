@@ -1,5 +1,11 @@
 # Authenticated preflight and one-attempt controller review
 
+**Current status: the only authorized attempt is consumed. Both toy live entry
+points are closed.** The activation instructions below are historical, not an
+authorization to rerun. See the [sanitized postmortem and offline journal
+qualification](TOY-ATTEMPT-POSTMORTEM.md). No original reservation or receipt was
+changed by the diagnostics work.
+
 ## Final staging corrections: trusted PATH and exact bundled-helper warning
 
 The two verified staging failures are corrected without installing anything or

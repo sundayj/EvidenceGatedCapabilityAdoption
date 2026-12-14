@@ -37,5 +37,5 @@ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env -i \
  PATH=/usr/bin:/bin HOME=/session CODEX_HOME=/session/codex \
  https_proxy=http://127.0.0.1:38492 HTTPS_PROXY=http://127.0.0.1:38492 \
  HTTP_PROXY=http://127.0.0.1:38492 http_proxy=http://127.0.0.1:38492 NO_PROXY= no_proxy= \
- python3 /opt/egca-toy/toy_dispatch.py worker 3</controller/toy-attempt/evidence.json
+ python3 /opt/egca-toy/toy_dispatch.py worker 3</controller/toy-attempt/evidence.json 4<>/controller/toy-attempt/phases.jsonl
 NETNS
