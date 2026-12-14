@@ -1,5 +1,74 @@
 # Authenticated preflight and one-attempt controller review
 
+## Prospective retry decision and native adapter checkpoint
+
+Owner decision after `671fceeb5e0360727933a116ba2b5deb55a69457`: normal built-in
+connection recovery is permitted **inside one Codex turn and the same independent
+60-second wall-clock cap**. This supersedes the earlier requirement to disable
+built-in connection retries. It does not permit a second turn submission, controller
+reconnect/replay, another attempt, interactive escalation or paid usage. No provider
+override was installed; the previously documented override rejection remains evidence.
+
+`toy_native_adapter.py` now builds pinned native thread/start and turn/start request
+objects and checks native-shaped item, terminal and usage events. Explicit toy-only
+settings are gpt-6-astra, medium, serviceTierForTurn=default, ephemeral thread,
+named egca-guarded permissions and never/user approvals. No study-model decision
+is implied. No raw reasoning events are requested. It reuses the durable fixed
+reservation and fresh predicates. Lost thread or turn responses consume the local
+reservation and never replay. The model prompt is unchanged.
+
+The only implemented transport is an in-memory FakeTransport; live transport types
+are refused and dispatch_live unconditionally refuses pending coordinator review.
+No real thread/start or turn/start has been called. This separates review of native
+mapping from enabling a real subprocess/channel. Fake cleanup flags test controller
+obligations for both tree and relay; physical known-child cleanup is tested by the
+existing bounded helper. **A real independently supervised whole-tree/relay watchdog
+is still required in a reviewed live transport.** Passing a synthetic end timestamp
+does not implement or certify that watchdog. This checkpoint must not be called a
+live-ready adapter.
+
+Ten controller/native tests passed in 4.625s using:
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_toy*.py -v
+```
+
+Coverage includes one simulated submission, durable reservation across reentry,
+lost responses, wrong IDs/actions/outputs, missing terminal usage, unknown/stale
+billing refusal before submission, deadline refusal and cleanup obligations.
+The native validator deliberately refuses unrecognized events and repeated usage
+updates pending review; live stream compatibility is not yet demonstrated. Native
+command `aggregatedOutput` combines stdout and stderr per the pinned local schema.
+The adapter requires an independent bound stream receipt for separate stderr proof,
+rather than inventing it from aggregatedOutput. That evidence source remains to be
+qualified, or the receipt criterion must be prospectively resolved before dispatch.
+
+Authenticated metadata recheck at `2026-12-14T18:51:55.168563+00:00` privately
+compared the intended owner-provided address with account/read and returned
+**owner_account_match=true**. No address/identifier was printed or committed.
+ChatGPT personal-subscription auth, explicit numeric zero credits and backend
+ordinaryUsageAllowed=true were observed again. Primary percentage allowance had
+positive remaining headroom and a future reset; the proposed <=10% used threshold
+was not attested by this deliberately minimal receipt. Zero enabled skills and
+the authenticated credential/resource denial control passed. Auto-reload remains
+unknown: this metadata has no reload field. These observations must be refreshed
+immediately before dispatch, not reused as a launch receipt.
+
+Shortest trusted read-only handoff: in the intended account's already signed-in
+ChatGPT UI, use **Settings > Usage** to inspect included allowance/reset times,
+credit balance and any automatic-reload setting/detail available there. The
+[official usage/credits help](https://help.openai.com/en/articles/12642688)
+directs users there and explains automatic reload; it is not evidence of this
+account's setting. Record only a timestamped off/not-off/unknown result and
+allowance units, bound privately to the matched account. Do not change settings,
+purchase credits or open/collect payment details. If the setting is absent, it
+remains unknown; do not infer off from zero credits. No new login is requested.
+This UI handoff was identified, not performed by this agent.
+
+Guest was stopped after route cleanup; runtime/config hashes remained unchanged.
+The original proposal/checksum, preregistration and default study launch guard
+remain unchanged. This step issued metadata requests only, not a model request.
+
 ## Offline components added after this review
 
 `toy_controller.py` now supplies synthetic-only fresh predicates, a fixed-name
