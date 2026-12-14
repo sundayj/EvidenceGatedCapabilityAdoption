@@ -39,6 +39,20 @@ def transport(values):
 
 
 class DispatchTests(unittest.TestCase):
+    def test_exact_startup_warning_once_only(self):
+        warning={'method':'configWarning','params':copy.deepcopy(d.BWRAP_WARNING)}
+        reply={'id':0,'result':{'ok':True}}
+        def read(values,state=None,allow=True):
+            return d.startup_response(transport(values).stdout,0,[False] if state is None else state,allow_warning=allow)
+        self.assertEqual(read([warning,reply])[0],{'ok':True})
+        for changes in ({'summary':'different warning'},{'details':'extra'},{'path':None}):
+            bad=copy.deepcopy(warning);bad['params'].update(changes)
+            with self.assertRaises(h.Refusal):read([bad,reply])
+        with self.assertRaises(h.Refusal):read([warning,warning,reply])
+        with self.assertRaises(h.Refusal):read([warning,reply],state=[True])
+        with self.assertRaises(h.Refusal):read([warning,reply],allow=False)
+        self.assertEqual(d.CONTROLLER_PATH,'/usr/sbin:/usr/bin:/sbin:/bin')
+
     def test_exact_guard_and_ui(self):
         r=evidence();self.assertEqual(d.guard(r,h.digest(h.canonical(r)),100),d.binding(r['runtime']))
         for section,key,value in [('ui','reload_off',None),('ui','observed_at',69),

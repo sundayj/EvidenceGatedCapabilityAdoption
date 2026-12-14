@@ -1,5 +1,60 @@
 # Authenticated preflight and one-attempt controller review
 
+## Final staging corrections: trusted PATH and exact bundled-helper warning
+
+The two verified staging failures are corrected without installing anything or
+changing the worker profile. The controller now supplies the fixed trusted PATH
+`/usr/sbin:/usr/bin:/sbin:/bin`, which includes the existing squid/ip executables;
+the worker still receives its original minimal PATH. Native worker startup uses
+`--strict-config`. No host/profile PATH is inherited.
+
+The installed root-owned mode-0755 helper
+`/opt/codex/codex-resources/bwrap` has SHA-256
+`01fb705f067bd5365b63d8ad2323a61c8d007733ca5e649437e086f3fb9935d8`.
+It reports `bubblewrap built for Codex`. Its bytes exactly match the bwrap member
+of the retained `@openai/codex` version `0.154.0-linux-x64` package archive, SHA-256
+`e27c83a49e6031685ee7f956c12aad5f16484d3a80181dd3fea930fb96b3832b`.
+That same archive's native binary matches the already reviewed CLI pin. This is
+local retained-package provenance verification, not a new download or signature
+attestation. Both controller and worker now verify the helper's bytes, root owner,
+exact mode and absence of a symlink before accepting its use.
+
+The startup reader admits at most one exact `configWarning` body: the known
+missing-PATH-bubblewrap warning ending with "Codex will use the bundled bubblewrap
+in the meantime.", with details=null and no extra fields. The full constant is
+`BWRAP_WARNING` in toy_dispatch.py. Changed summaries/details, extra fields,
+duplicates and any warning after turn submission refuse. The variable native
+transport timestamp is normalized by the existing framing reader. No general
+warning suppression or privilege relaxation was introduced.
+
+Twenty-two focused tests passed, including the positive warning and all those
+negative cases. A no-reservation copy of the fixed route driver substituted the
+allowlisted no-turn checker for the worker invocation; route setup/namespace/
+privilege reduction/teardown were otherwise the same. It used the newly fixed
+controller PATH and the staged dispatch module's helper check and startup reader.
+Strict initialization and config/read passed with exactly one accepted warning.
+Separate known static native command/exec controls (no thread or turn) confirmed
+protected auth-file readability denied without reading its values, synthetic
+credential/grader/prior markers denied, host mount/relay hidden, scratch write
+denied and a positively reachable controller listener denied inside the tool
+sandbox. Owning-context synthetic-marker reads passed. Clean client exit, no
+listener/socket, unchanged scratch and empty root-only attempt directory were
+verified. The outer no-turn run including cleanup measured 1.068116916 seconds.
+
+The earlier attempted `sandbox linux --help` form was not supported by this pinned
+binary (it attempted to execute a command named linux); no model or configuration
+change resulted. Qualification used the previously supported standalone native
+command/exec path instead. No dispatch or reservation was performed.
+
+The next operational step is the coordinator's fresh matched Usage readback:
+record reload-off from the intended account's Settings > Usage, join it to fresh
+sanitized zero-credit/headroom metadata and the current staged runtime binding,
+review the exact evidence digest, then use the explicit dispatch invocation below.
+Do not reuse the prior staging binding after these code changes. The root-only
+assembler/template remains blocked with null observations until those facts are
+supplied. Post-observations, the 60-second cap, one-turn/no-controller-replay rule,
+unknown separate streams and unchanged study guard still apply.
+
 ## Exact-run toy dispatch integration (not executed)
 
 From `f331207d962b99009a5fb4e43701c5881496cfcd`, `toy_dispatch.py` adds a separate

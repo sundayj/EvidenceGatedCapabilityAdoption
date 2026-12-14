@@ -22,6 +22,13 @@ BINARY = Path('/opt/codex/bin/codex')
 CONFIG = Path('/session/codex/config.toml')
 BINARY_SHA = '3188814c35471432d4123203e0eb38e5bddc60226e3d7ddf0e59e649ea140022'
 CONFIG_SHA = 'cc17cdda3adcfb03b4db6035a8e8cfa3b7d6fb6f3420bfdd7f23382c346d1428'
+CONTROLLER_PATH = '/usr/sbin:/usr/bin:/sbin:/bin'
+BWRAP = Path('/opt/codex/codex-resources/bwrap')
+BWRAP_SHA = '01fb705f067bd5365b63d8ad2323a61c8d007733ca5e649437e086f3fb9935d8'
+BWRAP_WARNING = {'summary':
+    'Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. '
+    'See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. '
+    'Codex will use the bundled bubblewrap in the meantime.', 'details':None}
 FILES = ('toy_dispatch.py','toy_route.sh','runner.py','toy_controller.py',
          'toy_native_adapter.py','rehearse_supervision.py','preflight.py',
          'test_toy_controller.py','test_toy_native_adapter.py')
@@ -71,6 +78,29 @@ def runtime_check(record):
     paths.update({BASE/name:runtime['files'][name] for name in FILES})
     if any(path.is_symlink() or h.digest(path.read_bytes())!=sha for path,sha in paths.items()):
         raise h.Refusal('installed_runtime_mismatch')
+    bundled_helper_check()
+
+
+def bundled_helper_check():
+    import stat
+    if (BWRAP.is_symlink() or BWRAP.stat().st_uid!=0 or
+        stat.S_IMODE(BWRAP.stat().st_mode)!=0o755 or h.digest(BWRAP.read_bytes())!=BWRAP_SHA):
+        raise h.Refusal('bundled_helper_pin')
+
+
+def startup_response(stream, identity, warning_state, methods=(), *, allow_warning=True):
+    observed=[]
+    allowed=('remoteControl/status/changed',*methods)
+    if allow_warning:allowed=(*allowed,'configWarning')
+    value=response(stream,identity,observed,allowed)
+    for event in observed:
+        if event['method']=='remoteControl/status/changed' and event['params'].get('status')!='disabled':
+            raise h.Refusal('remote_control_not_disabled')
+        if event['method']=='configWarning':
+            if warning_state[0] or event['params']!=BWRAP_WARNING:
+                raise h.Refusal('unexpected_or_duplicate_startup_warning')
+            warning_state[0]=True
+    return value,[e for e in observed if e['method'] not in ('remoteControl/status/changed','configWarning')]
 
 
 def protocol(proc, record, exact_run, clock=time.time):
@@ -78,13 +108,9 @@ def protocol(proc, record, exact_run, clock=time.time):
     guard(record,exact_run,clock())
     def send(frame):
         proc.stdin.write(json.dumps(frame)+'\n');proc.stdin.flush()
+    warning_state=[False]
     def receive(identity, methods=()):
-        observed=[]
-        value=response(proc.stdout,identity,observed,('remoteControl/status/changed',*methods))
-        for event in observed:
-            if event['method']=='remoteControl/status/changed' and event['params'].get('status')!='disabled':
-                raise h.Refusal('remote_control_not_disabled')
-        return value,[e for e in observed if e['method']!='remoteControl/status/changed']
+        return startup_response(proc.stdout,identity,warning_state,methods,allow_warning=identity!=2)
     send(INITIALIZE)
     initialized,_=receive(0)
     if '0.154.0' not in initialized.get('userAgent',''):raise h.Refusal('native_version')
@@ -162,7 +188,8 @@ def worker():
     guard(record,exact,time.time())
     if h.digest(BINARY.read_bytes())!=BINARY_SHA or h.digest(CONFIG.read_bytes())!=CONFIG_SHA:
         raise h.Refusal('worker_runtime_pin')
-    proc=subprocess.Popen([str(BINARY),'app-server','--listen','stdio://'],
+    bundled_helper_check()
+    proc=subprocess.Popen([str(BINARY),'app-server','--strict-config','--listen','stdio://'],
                           stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                           text=True,close_fds=True,cwd='/work')
     try:
@@ -191,7 +218,7 @@ def dispatch(record, exact_run):
     h.write_new(evidence,h.canonical(record));evidence.chmod(0o600)
     try:
         result=h.bounded_process(['unshare','--pid','--fork','--mount-proc','/bin/sh',str(BASE/'toy_route.sh')],
-                                 ATTEMPT,{'PATH':'/usr/bin:/bin'},60,ATTEMPT/'capture')
+                                 ATTEMPT,{'PATH':CONTROLLER_PATH},60,ATTEMPT/'capture')
     finally:
         if relay.exists():
             if relay.is_symlink() or not relay.is_socket() or relay.stat().st_uid!=0:raise h.Refusal('relay_cleanup_identity')
