@@ -3,9 +3,9 @@
 # Reuses the previously qualified installed proxy config; does not rewrite settings.
 set -eu
 test ! -e /mnt/c/Windows
-test -f /controller/toy-attempt/attempt.reserved.json
-test -f /controller/toy-attempt/evidence.json
-mkdir -m 700 /controller/toy-attempt/route.claimed
+test -f /controller/toy-attempt-instrumented-01/attempt.reserved.json
+test -f /controller/toy-attempt-instrumented-01/evidence.json
+mkdir -m 700 /controller/toy-attempt-instrumented-01/route.claimed
 test ! -e /egca-relay/provider.sock
 test -z "$(ss -H -ltn 'sport = :38491')"
 umask 077
@@ -37,5 +37,5 @@ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env -i \
  PATH=/usr/bin:/bin HOME=/session CODEX_HOME=/session/codex \
  https_proxy=http://127.0.0.1:38492 HTTPS_PROXY=http://127.0.0.1:38492 \
  HTTP_PROXY=http://127.0.0.1:38492 http_proxy=http://127.0.0.1:38492 NO_PROXY= no_proxy= \
- python3 /opt/egca-toy/toy_dispatch.py worker 3</controller/toy-attempt/evidence.json 4<>/controller/toy-attempt/phases.jsonl
+ python3 /opt/egca-toy-instrumented/toy_dispatch.py worker-instrumented 3</controller/toy-attempt-instrumented-01/evidence.json 4<>/controller/toy-attempt-instrumented-01/phases.jsonl
 NETNS

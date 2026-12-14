@@ -17,8 +17,8 @@ from toy_controller import fresh, reserve
 from rehearse_supervision import INITIALIZE, INITIALIZED, decode_frame, response
 from phase_journal import PhaseJournal, mark
 
-BASE = Path('/opt/egca-toy')
-ATTEMPT = Path('/controller/toy-attempt')
+BASE = Path('/opt/egca-toy-instrumented')
+ATTEMPT = Path('/controller/toy-attempt-instrumented-01')
 BINARY = Path('/opt/codex/bin/codex')
 CONFIG = Path('/session/codex/config.toml')
 BINARY_SHA = '3188814c35471432d4123203e0eb38e5bddc60226e3d7ddf0e59e649ea140022'
@@ -209,12 +209,19 @@ def client_exchange(proc, record, exact, journal=None, clock=time.time):
             try:
                 if proc.poll() is None:proc.kill();proc.wait(timeout=3)
                 cleaned=True
-            finally:mark(journal,'client_cleanup_complete' if cleaned else 'client_cleanup_failed')
+            finally:
+                try:
+                    for stream in (proc.stdin,proc.stdout):stream.close()
+                finally:mark(journal,'client_cleanup_complete' if cleaned else 'client_cleanup_failed')
 
 
 def worker():
     raise h.Refusal('live_toy_closed_consumed_authorization')
-    # Prospective wiring below is deliberately unreachable pending new review.
+
+
+def instrumented_worker():
+    if os.readlink('/proc/self/fd/4')!=str(ATTEMPT/'phases.jsonl'):
+        raise h.Refusal('controller_journal_descriptor')
     _journaled_worker(PhaseJournal.inherited(4))
 
 
@@ -252,24 +259,31 @@ def _worker(journal):
 
 def dispatch(record, exact_run):
     raise h.Refusal('live_toy_closed_consumed_authorization')
-    # Prospective wiring below is deliberately unreachable pending new review.
-    bound=guard(record,exact_run,time.time())
+
+
+def controller_boundary():
     if sys.platform!='linux' or os.getuid()!=0 or Path('/mnt/c/Windows').exists():
         raise h.Refusal('dedicated_guest_controller_required')
-    runtime_check(record)
     import stat
     if (not ATTEMPT.is_dir() or ATTEMPT.is_symlink() or ATTEMPT.stat().st_uid!=0 or
         stat.S_IMODE(ATTEMPT.stat().st_mode)!=0o700):raise h.Refusal('fixed_controller_directory_required')
+
+
+def dispatch_instrumented(record, exact_run):
+    bound=guard(record,exact_run,time.time())
+    controller_boundary()
+    runtime_check(record)
     relay=Path('/egca-relay/provider.sock')
     listeners=subprocess.run(['ss','-H','-ltn','sport = :38491'],capture_output=True)
     if relay.exists() or relay.is_symlink() or listeners.returncode!=0 or listeners.stdout:
         raise h.Refusal('route_already_in_use')
+    if any(ATTEMPT.iterdir()):raise h.Refusal('fresh_attempt_directory_required')
     reserve(ATTEMPT,bound)  # Never cleared, even when startup fails or response is lost.
     evidence=ATTEMPT/'evidence.json'
     h.write_new(evidence,h.canonical(record));evidence.chmod(0o600)
     journal=PhaseJournal.create(ATTEMPT/'phases.jsonl')
-    mark(journal,'controller_started')
     try:
+        mark(journal,'controller_started')
         result=h.bounded_process(['unshare','--pid','--fork','--mount-proc','/bin/sh',str(BASE/'toy_route.sh')],
                                  ATTEMPT,{'PATH':CONTROLLER_PATH},60,ATTEMPT/'capture')
     finally:
@@ -288,11 +302,40 @@ def dispatch(record, exact_run):
         finally:journal.close()
     if result['timeout'] or result['exit_code']!=0:
         return {'runnable':False,'status':'consumed_no_retry','timeout':result['timeout']}
-    value=json.loads((ATTEMPT/'capture'/'stdout.raw').read_text())
-    if value.get('status')!='awaiting_fresh_post_observations':raise h.Refusal('worker_receipt')
-    outcome=dict(value,watchdog_elapsed_seconds=result['elapsed_seconds'],binding=bound,finished_at=time.time())
-    h.write_new(ATTEMPT/'outcome.json',h.canonical(outcome))
-    return value
+    # Reopen only the fixed controller-owned journal after process cleanup.
+    descriptor=os.open(ATTEMPT/'phases.jsonl',os.O_RDWR)
+    journal=None
+    try:
+        journal=PhaseJournal.inherited(descriptor)
+        phases=[row['phase'] for row in journal.records()]
+        expected=['controller_started','worker_entered','native_started','thread_write_intent',
+                  'thread_flushed','thread_acknowledged','turn_write_intent','turn_flushed',
+                  'turn_acknowledged','terminal_observed','telemetry_validated',
+                  'client_cleanup_started','client_cleanup_complete','cleanup_started','cleanup_complete']
+        if phases!=expected:raise h.Refusal('journal_success_inventory')
+        value=json.loads((ATTEMPT/'capture'/'stdout.raw').read_text())
+        validate_worker_receipt(value)
+        outcome=dict(value,watchdog_elapsed_seconds=result['elapsed_seconds'],binding=bound,finished_at=time.time())
+        h.write_new(ATTEMPT/'outcome.json',h.canonical(outcome))
+        return value
+    except Exception:
+        if journal is not None:journal.refuse()
+        raise
+    finally:os.close(descriptor)
+
+
+def validate_worker_receipt(value):
+    fixed={'combined_output':'TELEMETRY_OK','stdout':None,'stderr':None,
+           'independent_tool_stream_proof':False,'evidence_policy':'toy_combined_output_v1',
+           'status':'awaiting_fresh_post_observations','runnable':False}
+    if (not isinstance(value,dict) or set(value)!=set(fixed)|{'usage'} or
+        any(type(value[k]) is not type(v) or value[k]!=v for k,v in fixed.items())):
+        raise h.Refusal('worker_receipt')
+    u=value['usage'];fields={'inputTokens','outputTokens','cachedInputTokens','reasoningOutputTokens','totalTokens'}
+    if (not isinstance(u,dict) or not fields<=set(u) or set(u)-fields-{'cacheWriteInputTokens'} or
+        any(type(v) is not int or v<0 for v in u.values()) or
+        u['cachedInputTokens']>u['inputTokens'] or u['totalTokens']!=u['inputTokens']+u['outputTokens']):
+        raise h.Refusal('worker_usage')
 
 
 def finalize(record, exact_run):
@@ -308,15 +351,16 @@ def finalize(record, exact_run):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('command',choices=('dispatch','finalize','worker'))
+    parser.add_argument('command',choices=('dispatch','finalize','worker','dispatch-instrumented','worker-instrumented'))
     parser.add_argument('--evidence',type=Path)
     parser.add_argument('--reviewed-exact-run')
     args=parser.parse_args()
     try:
         if args.command=='worker':worker();return 0
+        if args.command=='worker-instrumented':instrumented_worker();return 0
         if args.evidence is None or args.reviewed_exact_run is None:
             raise h.Refusal('explicit_reviewed_invocation_required')
-        operation=dispatch if args.command=='dispatch' else finalize
+        operation={'dispatch':dispatch,'dispatch-instrumented':dispatch_instrumented,'finalize':finalize}[args.command]
         result=operation(json.loads(args.evidence.read_text()),args.reviewed_exact_run)
         print(json.dumps(result));return 2  # Post evidence always outstanding here.
     except Exception:
