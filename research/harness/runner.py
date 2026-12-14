@@ -388,12 +388,19 @@ def simulate(mode, output):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['check', 'run', 'parse', 'simulate', 'preflight', 'handoff'])
+    parser.add_argument('command', choices=['check', 'run', 'parse', 'simulate', 'preflight', 'handoff', 'review-packet'])
     parser.add_argument('input', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--inventory', type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == 'review-packet':
+            from reviewer_packet import build
+            from preflight import load_record
+            if args.output is None or args.inventory is None:
+                raise Refusal('review_output_and_contract_required')
+            print(json.dumps(build(args.input, args.output, load_record(args.inventory.read_bytes())), sort_keys=True))
+            return 0
         if args.command == 'handoff':
             from handoff import transfer
             from preflight import load_record

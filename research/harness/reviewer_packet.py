@@ -1,0 +1,48 @@
+"""Synthetic mechanical packet qualification; not proof of human blinding."""
+from pathlib import Path
+import re
+import runner as h
+from handoff import inventory
+
+
+def build(snapshot, destination, contract):
+    if not isinstance(contract, dict) or set(contract) != {'reviewer_id', 'files', 'forbidden'}:
+        raise h.Refusal('review_contract_schema')
+    if not isinstance(contract['reviewer_id'], str) or not re.fullmatch('[0-9a-f]{32}', contract['reviewer_id']):
+        raise h.Refusal('opaque_reviewer_id_required')
+    entries = contract['files']
+    if not isinstance(entries, dict) or not entries:
+        raise h.Refusal('explicit_classification_required')
+    expected = {}
+    roles = set()
+    for name, entry in entries.items():
+        if not isinstance(entry, dict) or set(entry) != {'role', 'sha256'}:
+            raise h.Refusal('explicit_classification_required')
+        role = entry['role']
+        if role not in ('task', 'baseline', 'product', 'envelope', 'rubric'):
+            raise h.Refusal('ambiguous_or_nonproduct_classification')
+        if not isinstance(name, str) or not name.startswith(role + '/'):
+            raise h.Refusal('role_path_mismatch')
+        if not isinstance(entry['sha256'], str) or not re.fullmatch('[0-9a-f]{64}',entry['sha256']):
+            raise h.Refusal('invalid_review_hash')
+        roles.add(role); expected[name] = entry['sha256']
+    if roles != {'task', 'baseline', 'product', 'envelope', 'rubric'}:
+        raise h.Refusal('required_review_material_missing')
+    forbidden = contract['forbidden']
+    if not isinstance(forbidden, list) or not forbidden or any(not isinstance(v,str) or not v for v in forbidden):
+        raise h.Refusal('controller_canaries_required')
+    files = inventory(Path(snapshot)/'tree')
+    h.assert_clean_bundle(files, expected, tuple(v.encode() for v in forbidden))
+    for name, source in {'task/task.txt': h.R001/'prompt.txt',
+                         'envelope/envelope.md':h.ROOT/'review-materials/envelope.md',
+                         'rubric/rubric.md':h.ROOT/'review-materials/rubric.md'}.items():
+        if files.get(name) != source.read_bytes():
+            raise h.Refusal('frozen_review_material_mismatch')
+    destination = Path(destination)
+    if destination.resolve().is_relative_to(Path(snapshot).resolve()):
+        raise h.Refusal('review_destination_not_separate')
+    h.review_bundle(snapshot, destination, list(expected), {}, tuple(v.encode() for v in forbidden))
+    h.assert_clean_bundle(inventory(destination), expected)
+    # ID stays in controller receipt, never in the reviewer-facing content tree.
+    return {'reviewer_id': contract['reviewer_id'], 'packet_sha256': h.digest(h.canonical(expected)),
+            'mechanical_pass': True, 'human_blinding_proven': False, 'runnable': False}

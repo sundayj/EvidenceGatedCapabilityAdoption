@@ -1,5 +1,69 @@
 # Repeatable offline qualification and future dispatch gates
 
+## Synthetic reviewer packet check — 2026-12-14
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_reviewer_packet.py -v
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_preflight.py -v
+```
+
+The first test invokes the normal CLI repeatedly:
+`runner.py review-packet SNAPSHOT --inventory CONTROLLER_CONTRACT --output FRESH_PACKET`.
+The contract has exactly `reviewer_id` (32 lowercase hex characters), `files`
+(relative path -> role and SHA-256), and nonempty `forbidden` synthetic canaries.
+Paths are prefixed by their explicit role: task, baseline, product, envelope or
+rubric. All five roles are required. The controller must independently approve
+the complete classification and content inventory; a digest supplied by the
+product author is not authority. Unknown/ambiguous or process-only classifications
+refuse; nothing is silently stripped from product documentation. Prepare the
+product-only snapshot separately from restricted capture metadata using the
+existing capture/review workflow. Never mount the audit tree for a reviewer.
+
+This bounded implementation is R-001 synthetic qualification only. Neutral task
+bytes must equal the existing fixture prompt. `review-materials/envelope.md` is
+the verbatim architectural-envelope section (through responsibility boundary)
+of pinned source `6b108eb92c12b4556c5d061483b149546b1ed409`; hidden-test design,
+reference/anti-reference guidance and screening metadata are excluded by explicit
+source-section selection. `review-materials/rubric.md` is the verbatim body of
+preregistration section 12.1 plus section 12.2 from governing
+`3c14bd949e84116b1792d8ad08a15701fe0da1c6`, preserving all six dimensions,
+1–5 anchors, unweighted composite, independent reviewers and S5 flag. Packet
+rubric/envelope bytes are checked against these sources even if a caller changes
+its contract hashes. Other fixtures require separately reviewed material; this
+is not a general automatic sanitizer.
+
+Expected positive: exit 0, mechanical_pass true, human_blinding_proven false,
+runnable false. Only product-facing role trees enter the packet. The opaque ID
+appears in the external controller receipt, not packet files. Two fake-arm audit
+records with identical products produce byte-identical packets and packet hashes.
+Product README is retained. Baseline/product include app, fixture config and
+dependency manifest. No captured code is executed and no quality score is assigned.
+
+Expected refusals (exit 2): missing role or file, extra artifact, incorrect bytes,
+updated-hash wrong rubric, nonopaque ID, ambiguous document classification, or
+dummy arm/author/time/tool/credential/hidden-check canaries. These tests do not
+prove arbitrary real secrets or indirect arm clues can be detected; controller
+content review is indispensable. They compare content paths and bytes, not host
+filesystem creation times; distributing a filesystem/archive would require a
+separately checked metadata-neutral transport. No packet was sent externally.
+
+Proposed repeatable human procedure, not performed: a nonreviewing controller
+freezes classification and neutral materials, records unresolved inference risk,
+assigns opaque external IDs, and keeps arm mapping restricted. Two reviewers
+independently inspect identical product materials in independently randomized
+order, score all six dimensions with the frozen anchors, and record arm guesses
+and confidence separately. Retain both raw ratings and disagreements; compute
+the preregistered unweighted composite and agreement measures without post-hoc
+discarding disagreement. Keep deterministic hard outcomes separate from process
+compliance. Product documentation that reveals method must be retained or flagged
+for explicit classification review, not removed to improve blinding. No recruiting,
+reviewer contact or human-blinding claim is authorized by this mechanical pass.
+
+Executed: reviewer CLI scenario test passed (multiple positive/refusal cases),
+and all nine offline preflight tests passed, including real-launch refusal and
+the unchanged proposal/checksum. No Docker restart, auth/provider action,
+inference, fixture-semantic change, preregistration edit or publication occurred.
+
 ## Static two-container boundary check — 2026-12-14
 
 Run on an already available Docker Linux engine and the exact already-local image:
