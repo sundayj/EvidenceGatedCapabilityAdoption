@@ -9,6 +9,16 @@ import runner as h
 
 
 class ReviewerTests(unittest.TestCase):
+    def test_excerpt_derivation(self):
+        def read(pin,path):
+            return subprocess.check_output(['git','--no-replace-objects','show',pin+':'+path],cwd=h.ROOT.parents[1]).decode('utf-8')
+        protocol=read(h.PROTOCOL,'research/egca-self-ablation-preregistration.md')
+        envelope=read(h.SOURCE,'research/task-envelopes/R-001-click-option-source.md')
+        excerpts={'rubric.md':protocol.split('### 12.1 Blinded architectural appropriateness\n')[1].split('## 13.')[0],
+                  'envelope.md':envelope.split('## Architectural envelope\n')[1].split('## Hidden-test design targets')[0]}
+        for name,text in excerpts.items():
+            self.assertEqual((h.ROOT/'review-materials'/name).read_bytes(),(text.rstrip()+'\n').encode('utf-8'))
+
     def test_cli_required_material_taint_and_arm_invariance(self):
         with tempfile.TemporaryDirectory(dir=h.ROOT.parents[1]/'.harness-local') as tmp:
             root=Path(tmp)
@@ -19,6 +29,7 @@ class ReviewerTests(unittest.TestCase):
                    'envelope/envelope.md':(h.ROOT/'review-materials/envelope.md').read_bytes(),
                    'rubric/rubric.md':(h.ROOT/'review-materials/rubric.md').read_bytes()}
             for role in ('baseline','product'):
+                files[role+'/AGENTS.md']=b'Implement the requested behavior and preserve existing behavior.\n'
                 for name in ('fixture_config.py','pyproject.toml'):
                     files[role+'/'+name]=(h.R001/name).read_bytes()
             contract={'reviewer_id':'1'*32,'forbidden':['FAKE-ARM','FAKE-CREDENTIAL','FAKE-AUTHOR','FAKE-TIMESTAMP','FAKE-TOOL','FAKE-HIDDEN'],
@@ -48,6 +59,14 @@ class ReviewerTests(unittest.TestCase):
                 cli('a',bad,2)
             bad=copy.deepcopy(contract);bad['files']['product/README.md']['role']='ambiguous';cli('a',bad,2)
             bad=copy.deepcopy(contract);bad['reviewer_id']='FAKE-ARM-A';cli('a',bad,2)
+            baseline=root/'a/tree/baseline/app.py'
+            baseline.write_bytes(b'changed baseline')
+            bad=copy.deepcopy(contract);bad['files']['baseline/app.py']['sha256']=h.digest(baseline.read_bytes())
+            cli('a',bad,2);baseline.write_bytes(files['baseline/app.py'])
+            for name in ('task/disguised.txt','envelope/disguised.txt','rubric/disguised.txt','baseline/extra.txt','product/FAKE-ARM.txt'):
+                extra=root/'a/tree'/name;extra.write_bytes(b'neutral bytes')
+                bad=copy.deepcopy(contract);bad['files'][name]={'role':name.split('/')[0],'sha256':h.digest(b'neutral bytes')}
+                cli('a',bad,2);extra.unlink()
             rubric=root/'a/tree/rubric/rubric.md'
             rubric.write_bytes(b'wrong rubric')
             bad=copy.deepcopy(contract);bad['files']['rubric/rubric.md']['sha256']=h.digest(rubric.read_bytes())

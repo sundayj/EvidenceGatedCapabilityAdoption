@@ -19,17 +19,32 @@ refuse; nothing is silently stripped from product documentation. Prepare the
 product-only snapshot separately from restricted capture metadata using the
 existing capture/review workflow. Never mount the audit tree for a reviewer.
 
+Follow-up guards pin the exact four-file staged neutral baseline: app.py,
+fixture_config.py, pyproject.toml and neutral AGENTS.md. The first three are
+verified with fixture_bytes including the recorded neutral amendments; the
+instruction bytes match stage_r001. Recomputed controller hashes cannot authorize
+a different baseline. Task, envelope and rubric each require their exact singleton
+path; extra files disguised under these roles refuse. Known controller canaries
+are checked case-insensitively in filenames as well as content, without claiming
+general secret detection.
+
 This bounded implementation is R-001 synthetic qualification only. Neutral task
 bytes must equal the existing fixture prompt. `review-materials/envelope.md` is
-the verbatim architectural-envelope section (through responsibility boundary)
+the checked-in architectural-envelope excerpt (through responsibility boundary)
 of pinned source `6b108eb92c12b4556c5d061483b149546b1ed409`; hidden-test design,
 reference/anti-reference guidance and screening metadata are excluded by explicit
-source-section selection. `review-materials/rubric.md` is the verbatim body of
+source-section selection. `review-materials/rubric.md` is the checked-in body of
 preregistration section 12.1 plus section 12.2 from governing
 `3c14bd949e84116b1792d8ad08a15701fe0da1c6`, preserving all six dimensions,
 1–5 anchors, unweighted composite, independent reviewers and S5 flag. Packet
-rubric/envelope bytes are checked against these sources even if a caller changes
-its contract hashes. Other fixtures require separately reviewed material; this
+rubric/envelope bytes are checked against these checked-in excerpts even if a
+caller changes its contract hashes. A separate test independently reads the two
+pinned Git sources with --no-replace-objects and reproduces both excerpts: take
+text after the named section heading and before the next stated section, remove
+trailing whitespace at EOF, then append exactly one LF. UTF-8 punctuation and
+internal whitespace are preserved; there is no punctuation substitution or
+internal line-ending conversion. EOF blank lines from the initial excerpts were
+trimmed. Other fixtures require separately reviewed material; this
 is not a general automatic sanitizer.
 
 Expected positive: exit 0, mechanical_pass true, human_blinding_proven false,

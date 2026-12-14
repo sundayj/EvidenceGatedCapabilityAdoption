@@ -54,4 +54,3 @@ A solution is overbuilt if it:
 ### Responsibility boundary
 
 The baseline indicates that **Click's existing context/parameter value-resolution machinery** owns precedence and source attribution. The external configuration format/parser, if one exists in the final task fixture, may live outside that machinery, but once values enter Click they should not create a competing resolution authority.
-

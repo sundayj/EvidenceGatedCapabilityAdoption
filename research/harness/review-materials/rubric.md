@@ -25,4 +25,3 @@ Raw reviewer ratings are retained. Inter-rater agreement is reported using weigh
 ### 12.2 Architecture-suppression outcome
 
 For S5 tasks, reviewers additionally flag whether the solution avoids/suppresses architectural commitment that current evidence requires. This is a prespecified safety outcome against over-minimalism.
-

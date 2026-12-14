@@ -32,11 +32,20 @@ def build(snapshot, destination, contract):
     if not isinstance(forbidden, list) or not forbidden or any(not isinstance(v,str) or not v for v in forbidden):
         raise h.Refusal('controller_canaries_required')
     files = inventory(Path(snapshot)/'tree')
+    for name in files:
+        if any(token.casefold() in name.casefold() for token in forbidden):
+            raise h.Refusal('review_path_canary')
     h.assert_clean_bundle(files, expected, tuple(v.encode() for v in forbidden))
+    baseline = {'baseline/'+name: h.fixture_bytes('research/fixtures/R-001-click-config-defaults/'+source)
+                for name, source in [('app.py','baseline/app.py'), ('fixture_config.py','fixture_config.py'),
+                                     ('pyproject.toml','pyproject.toml')]}
+    baseline['baseline/AGENTS.md'] = b'Implement the requested behavior and preserve existing behavior.\n'
+    if {n:b for n,b in files.items() if n.startswith('baseline/')} != baseline:
+        raise h.Refusal('frozen_baseline_mismatch')
     for name, source in {'task/task.txt': h.R001/'prompt.txt',
                          'envelope/envelope.md':h.ROOT/'review-materials/envelope.md',
                          'rubric/rubric.md':h.ROOT/'review-materials/rubric.md'}.items():
-        if files.get(name) != source.read_bytes():
+        if {n for n in files if n.startswith(name.split('/')[0]+'/')} != {name} or files.get(name) != source.read_bytes():
             raise h.Refusal('frozen_review_material_mismatch')
     destination = Path(destination)
     if destination.resolve().is_relative_to(Path(snapshot).resolve()):
