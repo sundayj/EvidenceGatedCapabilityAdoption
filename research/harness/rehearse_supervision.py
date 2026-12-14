@@ -82,7 +82,7 @@ def server(mode):
         with open('requests.jsonl','a') as log:
             log.write(json.dumps(message)+'\n');log.flush();os.fsync(log.fileno())
         if message['method']=='initialize':
-            emit({'id':0,'result':{'userAgent':'fake'}})
+            emit({'id':0,'result':{'userAgent':'fake-codex/0.154.0'}})
         elif message['method']=='initialized':continue
         elif message['method']=='thread/start':
             emit({'id':message['id'],'result':{'thread':{'id':'fake-thread'}}})
@@ -106,6 +106,8 @@ def server(mode):
 
 
 def controller(mode):
+    use_dispatch=mode.startswith('dispatch-')
+    if use_dispatch:mode=mode.removeprefix('dispatch-')
     record=example()  # Explicit synthetic observations, never account evidence.
     if mode=='unknown_reload':record['pre']['reload_off']=None
     if mode=='stale':record['pre']['observed_at']=0
@@ -125,6 +127,13 @@ def controller(mode):
     Path('relay-positive').write_text('reachable')
     proc=subprocess.Popen([sys.executable,SELF,'server',mode],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     try:
+        if use_dispatch:
+            import toy_dispatch
+            from test_toy_dispatch import evidence
+            record=evidence()
+            verdict=toy_dispatch.protocol(proc,record,h.digest(h.canonical(record)),lambda:100)
+            emit(dict(verdict,approved=False,runnable=False))
+            return
         send_frame(proc,INITIALIZE)
         response(proc.stdout,0,[])
         send_frame(proc,INITIALIZED)
@@ -147,12 +156,12 @@ def controller(mode):
     # Intentionally leave the relay: outer supervisor must clean it on normal exit.
 
 
-def check():
+def check(dispatch=False):
     assert sys.platform=='linux', 'requires disposable Linux controller'
     for mode in ('success','lost','malformed','mismatch','timeout','unknown_reload','stale','unknown_headroom'):
         with tempfile.TemporaryDirectory(prefix='egca-rehearsal-') as temporary:
             root=Path(temporary)
-            argv=['unshare','--pid','--fork','--mount-proc',sys.executable,SELF,'controller',mode]
+            argv=['unshare','--pid','--fork','--mount-proc',sys.executable,SELF,'controller',('dispatch-' if dispatch else '')+mode]
             result=h.bounded_process(argv,root,{'PATH':'/usr/bin:/bin'},.8 if mode=='timeout' else 5,root/'capture')
             if mode in ('unknown_reload','stale','unknown_headroom'):
                 assert result['exit_code']==6 and not result['timeout']
@@ -253,6 +262,7 @@ def check_native():
 if __name__=='__main__':
     action=sys.argv[1]
     if action=='check':check()
+    elif action=='check-dispatch':check(dispatch=True)
     elif action=='check-native':check_native()
     elif action=='native-no-turn':
         try:native_no_turn()

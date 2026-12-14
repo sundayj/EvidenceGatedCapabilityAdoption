@@ -1,5 +1,129 @@
 # Authenticated preflight and one-attempt controller review
 
+## Exact-run toy dispatch integration (not executed)
+
+From `f331207d962b99009a5fb4e43701c5881496cfcd`, `toy_dispatch.py` adds a separate
+explicit exact-run CLI; the study runner, ordinary adapter dispatch_live and
+no-turn sender remain closed. `toy_route.sh` reuses the installed proxy config,
+Unix relay, network namespace, privilege reduction and native worker profile. It
+does not rewrite settings or perform extra endpoint probes. The entire route,
+bridge, client and its descendants run inside the existing PID namespace and
+independent bounded_process watchdog, capped at 60 seconds including startup.
+The controller refuses an occupied route before reserving anything. Cleanup
+removes its socket and verifies the listener is gone; the PID namespace contains
+even descendants that create new process groups. Guest shutdown remains the final
+coordinator step. No live integration invocation was made in this checkpoint.
+The route also claims an exclusive root-only `route.claimed` directory before
+starting services, so directly repeating that route script refuses as well.
+
+Verification: 21 focused tests passed in 4.834s. The `check-dispatch` CLI passed
+eight physical fake-process cases using the new protocol loop, including success,
+lost/malformed response, wrong event, 0.8-second timeout, and three preflight
+refusals. Timeout including cleanup measured 0.8522191 seconds. Each submitted
+case checked exact request count, relay positive-then-negative control, descendant
+absence and durable reentry refusal. `sh -n toy_route.sh` passed; the new route
+driver itself was not executed. Default live-entry refusal and same-emitter output
+delta checks passed. The unchanged study CLI still returned real_launch_disabled.
+Proposal/checksum, preregistration and runner were unchanged; whitespace checks
+passed. Guest terminated and running-guest list empty.
+
+Offline reproduction after staging the reviewed harness sources in the disposable
+guest (including toy_dispatch.py and test_toy_dispatch.py) is:
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p 'test_toy*.py' -v
+wsl -d EGCA-Telemetry-20261214 -u root -- sh -n /controller/rehearsal/toy_route.sh
+wsl -d EGCA-Telemetry-20261214 -u root -- unshare --net python3 /controller/rehearsal/rehearse_supervision.py check-dispatch
+wsl --terminate EGCA-Telemetry-20261214
+```
+
+The exact-run digest covers the complete fresh evidence record. Runtime binding
+covers exact deployed file bytes, native binary, final config, installed proxy
+config, prompt, model/medium/default speed and cap. These hashes bind observations;
+they do not authenticate provider facts or manufacture owner approval. The trusted
+coordinator reviews the code and evidence, then deliberately supplies the digest.
+There is no default approval value, manifest enable bit or fallback provider.
+
+Before route startup the controller validates evidence, runtime bytes and the fixed
+controller directory, then creates the existing exclusive durable reservation.
+The worker receives only that root-owned 0600 evidence file through fd 3, which is
+closed before the native child inherits descriptors. Evidence is not model input.
+Freshness is checked again before thread/start and immediately before the sole
+turn/start. Expiry after reservation consumes the attempt without submission.
+There is no loop, reconnect or controller replay. Unknown frames/actions, config
+warnings, changed IDs, malformed or lost responses fail closed. Native built-in
+connection recovery remains allowed inside the same independent cap. The strict
+accepted stream is not a guarantee that an unseen real model turn will pass.
+
+Successful native telemetry returns only whitelisted usage/marker/policy fields,
+separate streams=null, and status=awaiting_fresh_post_observations. No raw events,
+identifiers, server diagnostics or exception strings are printed. A protected
+outcome records controller timing/binding. `finalize` requires fresh matched
+post-observations after cleanup and writes a new exclusive post receipt. It cannot
+submit or repeat a turn and never marks study readiness true. Failure, ambiguity
+or timeout leaves the reservation permanently consumed. Do not clear it to retry.
+
+### Review and activation handoff
+
+Do not run the following dispatch until independent review confirms every
+precondition. Install the reviewed files named by `toy_dispatch.FILES` into the
+fixed root-owned `/opt/egca-toy` directory, preserving reviewed LF bytes; prepare
+root-only `/controller/toy-attempt` without an existing reservation. Keep the
+existing signed-in store and final config unchanged. No arbitrary command, path
+or provider is accepted from evidence. The installed route script is executable
+only through the explicit controller action in this workflow.
+
+Build the restricted evidence JSON with these exact fields (unknowns must remain
+null/false and will refuse):
+
+- kind: `one_resource_bounded_toy`.
+- runtime: binary/config hashes equal the existing pinned constants; files maps
+  every `toy_dispatch.FILES` name to its installed SHA-256; proxy_config is the
+  reviewed installed proxy config SHA-256; prompt is SHA-256 of `adapter.PROMPT`
+  UTF-8 bytes; model=`gpt-6-astra`, effort=`medium`, speed=`default`, cap_seconds=60.
+- pre: the existing `toy_controller.fresh` schema, with binding equal to
+  `toy_dispatch.binding(runtime)`, numeric zero credits, ChatGPT-only and intended
+  owner-match booleans, reload_off=true, ordinary_usage_allowed=true, actual
+  applicable window percentages/resets and the sanitized source-evidence SHA-256.
+- ui: source=`owner_settings_usage`, observed_at=actual UTC Unix seconds,
+  binding=same runtime binding, matched_account=true, reload_off=true.
+- qualification: runtime, tool_isolation, controller_route, integrations,
+  session_separation and catalog, all explicitly verified true for this exact run.
+
+For the UI observation, have the owner view the already matched account's
+Settings > Usage read-only immediately before dispatch, confirm auto-reload is
+off, and record that actual observation time and runtime binding in `ui`. Do not
+infer reload from zero credits, use an old confirmation, capture card information,
+or change a setting. The coordinator joins this fresh observation to the separately
+fresh sanitized account/credits/headroom receipt. Both must be at most 30 seconds
+old at submission; each exposed usage percentage must be 0..10 with reset more
+than 60 seconds ahead. This is the existing conservative observation policy, not a
+spend cap or token conversion. No synthetic example is acceptable live evidence.
+
+In the disposable guest, compute the exact digest using
+`runner.digest(runner.canonical(json.load(...)))` over that reviewed JSON, then use
+the following explicit invocation (placeholders must be replaced by the coordinator;
+no activation values were generated here):
+
+```sh
+python3 /opt/egca-toy/toy_dispatch.py dispatch --evidence /controller/fresh-toy-evidence.json --reviewed-exact-run <CANONICAL_RECORD_SHA256>
+```
+
+After process/relay cleanup, obtain new matched read-only billing/UI observations,
+with the same runtime binding and observation times after the recorded finish.
+Use the same record schema and its new canonical digest for:
+
+```sh
+python3 /opt/egca-toy/toy_dispatch.py finalize --evidence /controller/post-toy-evidence.json --reviewed-exact-run <POST_RECORD_SHA256>
+```
+
+The CLI returns status JSON and exit 2 conservatively; do not interpret nonzero
+exit as permission to rerun. Stop the guest after checks. The exact activation
+code and route driver require independent review; they were not exercised with a
+real client/route here. Fake protocol tests and physical fake-process cleanup
+qualify the implemented branches, not real model event compatibility or fresh
+account state. No additional infrastructure or account action is needed for review.
+
 ## Native no-turn startup and prospective toy evidence decision
 
 Starting at `44973a42b90500c341da7213636199df81defccc`, the owner selected
