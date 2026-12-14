@@ -1,5 +1,68 @@
 # Authenticated preflight and one-attempt controller review
 
+## Physical fake-server rehearsal and remaining receipt decision
+
+From `cd949bd3de74fb7edc441d0e600625ce949f995e`,
+`rehearse_supervision.py` exercises the existing `runner.bounded_process` with
+real pipes, a static fake app-server, a dummy Unix relay and the disposable Linux
+PID namespace boundary. It never loads Codex or authenticates. A network namespace
+contains the whole rehearsal. This is a supervision qualification, not a native
+model transport qualification or a new live adapter. The fake protocol sends one
+thread/start and one turn/start only to the known local fake process.
+
+Reproduce from the repository in PowerShell, using the existing disposable guest:
+
+```powershell
+wsl -d EGCA-Telemetry-20261214 -u root -- install -d -m 700 /controller/rehearsal
+Get-Content -Raw research/harness/runner.py | wsl -d EGCA-Telemetry-20261214 -u root -- sh -c "tr -d '\r' > /controller/rehearsal/runner.py"
+Get-Content -Raw research/harness/rehearse_supervision.py | wsl -d EGCA-Telemetry-20261214 -u root -- sh -c "tr -d '\r' > /controller/rehearsal/rehearse_supervision.py"
+wsl -d EGCA-Telemetry-20261214 -u root -- unshare --net python3 /controller/rehearsal/rehearse_supervision.py check
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p 'test_toy*.py' -v
+wsl --terminate EGCA-Telemetry-20261214
+```
+
+Four cases passed: success (exit 0), lost response (exit 4, no replay), mismatched
+thread event (exit 5), and forced timeout (0.8 seconds rather than waiting 60).
+The ten focused toy controller/adapter tests also passed in 4.411s. Git diff
+whitespace checks passed; the historical proposal SHA-256 remained
+`e34174123a87592c739b6218b97172c3b071d27a40855645aa911083ff01e2ba`.
+Proposal/checksum, preregistration and runner had no changes from the starting commit.
+Every case positively connects to its dummy relay before checking refusal after
+cleanup. Timeout positively records creation of a descendant in a new session;
+the PID namespace prevents that process-group escape from surviving. An outer
+process-table check finds no matching server, relay or descendant after each case.
+Temporary synthetic captures are removed by TemporaryDirectory. This uses the same
+timeout helper as the proposed 60-second boundary, but does not measure a live
+60-second run or exercise the authenticated provider relay. The existing WSL
+unknown autoMemoryReclaim-key warning was observed; no setting was changed.
+
+The OS supervision/connection observations are independent of the fake server's
+JSON emitter. Request count and fake event contents are synthetic same-emitter
+evidence. Neither is independent proof of a native tool's separate output streams.
+The pinned local v2 schema states ItemCompletedNotification commandExecution
+aggregatedOutput is aggregated from stdout and stderr. Its
+CommandExecutionOutputDeltaNotification has delta/itemId/threadId/turnId and no
+stream label. CommandExecOutputDeltaNotification and CommandExecResponse do expose
+separate streams, but for controller-issued command/exec, not the model's native
+commandExecution item. Re-executing the marker there would not prove the model
+call's streams. App-server process stderr is diagnostic output, not tool stderr.
+Hashing native events establishes integrity only, not an independent receipt.
+
+Smallest proposed acceptance change, **not applied or approved here**: for this
+toy alone require the exact native command/cwd/IDs, zero exit, exact combined
+aggregatedOutput TELEMETRY_OK, final DONE and complete native usage; explicitly
+record separate tool stdout/stderr as unavailable. Keep independent OS timeout,
+tree/relay cleanup evidence distinct. This would qualify native event and usage
+capture, not independently observed tool streams. If separate streams remain a
+requirement, dispatch remains blocked; no proportionate existing source was found.
+The adapter's current receipt requirement and both live launch guards stay intact.
+
+No credentials, account metadata or provider routes were accessed in this
+rehearsal. Previously verified owner match need not be inferred again from login.
+Fresh reload-off, zero spendable credits and included-headroom observations must
+still be coordinated and rechecked immediately before any separately reviewed
+dispatch; this rehearsal supplies none of them. Guest stopped after checks.
+
 ## Prospective retry decision and native adapter checkpoint
 
 Owner decision after `671fceeb5e0360727933a116ba2b5deb55a69457`: normal built-in
