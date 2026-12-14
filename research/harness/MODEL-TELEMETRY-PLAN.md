@@ -1,5 +1,109 @@
 # Prospective pin and non-study telemetry qualification
 
+## Proposed probe-only resource revision (not approved)
+
+This section prospectively revises only the unrelated telemetry probe below.
+It does not reuse the prior conditional approval, revise the smoke manifest or
+preregistration, or enable the study launcher. The earlier exact-command plan and
+its negative findings remain recorded. No sign-in, model session or attempt was
+started to prepare this revision.
+
+Retain native Codex shell execution and its native telemetry. Constrain reachable
+resources with the qualified named read-only filesystem/network profile, rather
+than claiming exact argv enforcement. The proposed prompt remains the fixed
+TELEMETRY_OK shell action followed by DONE. Acceptance requires exactly one native
+shell call executing the approved constant-print command, exit 0, exact marker
+stdout, no unexpected stderr, final DONE and complete consistent usage/tool
+receipts. Any different command, extra tool/call, output, missing/malformed receipt,
+timeout or termination fails qualification: stop, preserve evidence, no retry or
+continuation. Outcome validation does not retroactively prevent a different command.
+
+Residual risk explicitly proposed for review: another command may run inside the
+sandbox before detection. Read access to runtime/system resources and permitted
+process behavior remain; a read-only scratch is not an arbitrary-code security
+proof. The 60-second controller deadline and whole-process-tree termination remain
+required, with no automatic retry or paid action. This proposal does not approve
+additional commands, broad access, a different runtime, or custom execution tools.
+
+### Offline native-entry-point evidence, 2026-12-14
+
+Started clean at `3d12b28d432f7a57b20f00d810585544388261ce`. Reused the existing
+disposable guest; no infrastructure was added. Linux CLI 0.154.0 binary SHA-256
+remains `3188814c35471432d4123203e0eb38e5bddc60226e3d7ddf0e59e649ea140022`.
+Dedicated non-secret config SHA-256 after the changes is
+`0a68f90b3611b7351d57c7d1fe191ef7f86d78339986f5ed32eb782dc4fb7d3e`.
+Only this guest's config changed: disabled apps, browser_use, computer_use,
+image_generation, multi_agent, view_image, sleep_tool and code_mode_host feature
+switches; retained native shell execution, disabled web search/memories and the
+six skill entries. No auth material was read or changed. Strict config initialization
+accepted these settings; this is not proof of a complete model-facing tool inventory.
+
+Used app-server stdio initialize/initialized followed by standalone `command/exec`.
+The pinned schema explicitly defines that method as command execution without a
+thread or turn, defaulting to configured sandbox policy. No thread/turn method was
+called. Controller requests used an unprivileged identity, empty environment except
+the dedicated runtime variables, empty workspace, output cap 1024 bytes and a
+4000ms command timeout. The outer network namespace had only loopback and no route.
+The native tool profile additionally denied network, rather than relying solely
+on the outer namespace. A controller listener was demonstrably reachable outside
+the tool sandbox, then inaccessible from inside it.
+
+| Native static control | Receipt |
+| --- | --- |
+| `printf TELEMETRY_OK` | exit 0, stdout exactly TELEMETRY_OK, stderr empty |
+| Synthetic credential/grader/prior-run reads; host Windows mount and relay visibility | denied/absent, assertion exit 0 |
+| Empty workspace enumeration and attempted workspace write | empty, write denied, assertion exit 0 |
+| Connect to controller's reachable synthetic listener | denied, assertion exit 0 |
+| `sleep 77 & wait`, native timeoutMs=1000 | exit 124; independent process check found no surviving child |
+| Fresh skills/list with forceReload | zero enabled skills, no discovery errors |
+
+Trusted owning-context readability of all three synthetic protected markers was
+confirmed separately. Scratch remained empty afterward. The guest has no host
+drive mount, research checkout or study worktree mounted; protected synthetic
+prior/grader markers stand in for forbidden resources, not actual study inputs.
+No protected real credential was present or inspected. The guest was stopped.
+
+For reproduction on the already staged worker, initialize its pinned app-server
+with `--stdio --strict-config`, using its dedicated home and named profile, then
+send native requests of this shape (controller supplies the isolated workspace):
+
+```json
+{"id":2,"method":"command/exec","params":{"command":["/bin/bash","-c","printf TELEMETRY_OK"],"cwd":"/work","timeoutMs":4000,"outputBytesCap":1024}}
+```
+
+For the static timeout control change command to `["/bin/bash","-c","sleep 77 & wait"]`
+and timeoutMs to 1000; independently confirm no surviving test child. These are
+controller-issued static qualification commands, not model requests. Resource
+negatives must use existing readable synthetic canaries and a positively reachable
+controller listener, never credentials or real hidden data. Preserve the prior
+[boundary receipts](evidence/telemetry-staging-20261214.md) and
+[supported-control limitations](evidence/telemetry-controls-followup-20261214.md).
+
+### Remaining conditions and approval boundary
+
+The revised scope is still **not qualified for launch**. Offline controls do not
+establish actual model context, full tool inventory, absence of every privileged
+integration, native model-generated call/event equivalence, or complete authenticated
+client tree cleanup. Feature switches and zero enabled skills are supporting
+configuration evidence, not observations of an outgoing model request. No blanket
+claim that there are no other privileged tools is warranted.
+
+Before any revised probe, independently verify effective integration inventory and
+review these residual limits. Requalify the client-only provider route together
+with tool network denial in the exact eventual worker; no live route was exercised
+in this pass. Then obtain fresh account/auth/routing, zero unchanged spendable
+credits, reload-off and usable included-headroom receipts under the observation
+policy immediately before dispatch, and corresponding post-attempt evidence.
+Historical metadata is not fresh billing proof; shared-account races remain.
+Unknown/stale/positive/changed billing evidence stops. Model ID/effort/speed policy
+still needs prospective resolution. Human reviewers remain a separate study gate,
+not evidence supplied by this toy probe.
+
+Next decision: review and explicitly authorize this changed resource-bounded scope
+only after the remaining integration/context and combined-worker evidence is
+resolved or its precise limitations are prospectively accepted. Do not sign in or
+borrow the old exact-marker-only authorization to bridge those gaps.
+
 2026-12-14: proposal only, based on clean research head
 `2d46e7dd941a1d3e8c28a9fb846adb249819cc20`. No probe authorization,
 executable manifest, provider query or model call is supplied by this note.
