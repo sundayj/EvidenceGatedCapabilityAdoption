@@ -1,5 +1,77 @@
 # Authenticated preflight and one-attempt controller review
 
+## Offline components added after this review
+
+`toy_controller.py` now supplies synthetic-only fresh predicates, a fixed-name
+exclusive reservation, strict normalized event/independent-receipt checks and a
+one-send simulation. Its only CLI command is `simulate`; there is no live adapter,
+provider/subprocess call or method capable of sending/queuing a model turn.
+Run its actual CLI/refusal/concurrency/cleanup checks from the repository root:
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_toy_controller.py -v
+```
+
+Five tests passed (4.861s). Cases include competing reservations (one winner),
+reopened or truncated marker refusal, ambiguous send without replay, malformed/
+missing/extra events, wrong action/result/receipt, invalid/stale/future data,
+missing postcheck, 60-second deadline boundary, and descendant cleanup using the
+existing known fake process helper. The physical timeout canary uses a shorter
+duration to test the same cleanup helper; no actual 60-second model process ran.
+The synthetic stream is intentionally normalized and is not a claimed native
+event adapter. Lifecycle mapping and live event fidelity remain unverified.
+
+Reservation writes and fsyncs an exclusive fixed marker before its simulated send;
+POSIX additionally fsyncs the directory. Storage failures retain any created
+marker and refuse. Caller must supply one controller-owned state directory per
+authorization: choosing a new directory cannot be prevented by this isolated
+component. Filesystem power-loss durability, hostile state-directory tampering and
+deployment into a future controller are not qualified by these process tests.
+No consumed marker is automatically deleted, including after ambiguous results.
+
+Proposed conservative headroom policy for review: freshly observed (at most 30
+seconds old), ordinary included usage explicitly allowed, each declared applicable
+percentage window at most 10% used and observed reset later than the entire
+60-second cap. Require an exact prospectively declared window inventory; the
+component checks pre/post inventory equality but cannot know omitted provider
+windows. The observed primary window is not proof that no other applicable limit
+exists. This is an intentionally conservative operational threshold, not a token
+conversion or proof the task fits. If guaranteed capacity is required, the missing
+metric is authoritative remaining included capacity for this model/task plus a
+bounded request/output allocation; current percentages do not supply it. No reset
+or earned credit is inferred. The new threshold is not retrospectively applied
+to historical observations or installed as an approved live policy.
+
+Minimum account handoff: owner compares the active account displayed in the
+protected login/account metadata against their intended subscription account;
+controller records only a verified-match boolean, timestamp and restricted receipt
+digest bound to the worker. Do not inspect host credentials or publish identifiers.
+Minimum reload handoff: owner opens the authoritative billing/credits settings for
+that same account and observes auto-reload explicitly off, without changing it;
+bind the timestamped observation to the same account/worker. Missing/ambiguous UI
+or inaccessible metadata stays unknown. Neither zero credits nor login implies
+reload off. Refresh these observations before dispatch; they remain point-in-time.
+
+Client retries are separate from the controller's single simulated send. The
+[official config schema](https://developers.openai.com/codex/config-schema.json)
+documents `model_providers.<id>.request_max_retries` as failed-HTTP-request retries
+and `stream_max_retries` as dropped-stream reconnect retries. Both accept zero.
+`stream_idle_timeout_ms` is an idle timeout, not a whole-attempt deadline. A bounded
+no-network, no-turn pinned 0.154.0 strict app-server check attempted temporary
+zero-retry overrides and `features.unbounded_connection_retries=false`. It failed
+before initialize: `model_providers contains reserved built-in provider IDs:
+openai. Built-in providers cannot be overridden.` Diagnostic exit was 1. No
+readback was obtained and no override persisted. The error suggests a custom
+provider, which was deliberately not substituted. Thus the documented fields do
+not establish control of the pinned built-in ChatGPT transport. A future integration must
+verify that the exact active ChatGPT provider honors the overrides and no other
+retry layer replays a request. Never assume a controller reservation alone disables
+client HTTP/stream retries, or silently replace the built-in provider to set them.
+
+Guest stopped after the offline schema/readback check. No account/provider request,
+sign-in, model turn, inference, study modification or purchase occurred in this
+component pass. Earlier unresolved authenticated observations remain unresolved.
+
 2026-12-14. Starting head `94d9f77a36af3661dd7987ef8b991888c0c21e6d`.
 **Blocked, non-executable controller specification for independent review.** No
 thread/model turn was started. The existing study runner remains hard-disabled.
