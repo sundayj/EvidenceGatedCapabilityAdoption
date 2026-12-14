@@ -1,5 +1,41 @@
 # Repeatable offline qualification and future dispatch gates
 
+## Checked synthetic handoff follow-up
+
+The existing CLI now supports checked offline product staging. Reproduce the
+positive and negative cases without executing product code:
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_handoff.py -v
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_preflight.py -v
+```
+
+The handoff test exports the known baseline, uses `capture` to retain restricted
+fidelity metadata, and invokes the actual CLI in subprocesses. The command form
+used by the test is `runner.py handoff SNAPSHOT --inventory CONTROLLER_INVENTORY
+--output FRESH_GRADER_DIRECTORY`. SNAPSHOT contains `tree/`; the separately held
+inventory is a JSON mapping of relative product paths to SHA-256 byte hashes,
+taken from capture's `files` field. Never trust a worker-supplied replacement
+inventory. Other families must implement the same receipt binding rather than
+guess a different file layout or execute captured files to inspect them.
+
+Expected positive: exit 0, `verified: true`, `kind: offline_checked_staging`,
+`os_isolation_qualified: false`, `code_executed: false`, `runnable: false`.
+Restricted refs, history bundle, patch and capture JSON are not copied. Expected
+negatives: exit 2 for modified bytes, a missing file, an unexpected file,
+unsupported `.git` path, escaping inventory, or an existing destination. A
+separate injected copy-corruption test verifies destination bytes again and
+requires refusal. No evaluator may consume a destination without the successful
+receipt; failed copies may remain quarantined for inspection. Tests remove their
+own temporary directories afterward.
+
+This is staging integrity, not a sandbox or an atomic hostile-filesystem transfer.
+Stop all producers first. Receipts are not authenticated by this helper. Concurrent
+malicious mutation, access-control enforcement, secure grader execution, semantic
+product/process classification and independent reviewer blinding remain gates.
+No generated code or evaluator runs; the fake evaluator is the static inventory
+comparison. The historical proposal/checksum and preregistration stay unchanged.
+
 This walkthrough separates a runner-independent procedure from the observed
 Codex/Windows example. It authorizes no inference, sign-in, provider request,
 purchase, hosted job or experiment. Another agent family is a separately scoped,

@@ -388,11 +388,20 @@ def simulate(mode, output):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['check', 'run', 'parse', 'simulate', 'preflight'])
+    parser.add_argument('command', choices=['check', 'run', 'parse', 'simulate', 'preflight', 'handoff'])
     parser.add_argument('input', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--inventory', type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == 'handoff':
+            from handoff import transfer
+            from preflight import load_record
+            if args.output is None or args.inventory is None:
+                raise Refusal('handoff_output_and_inventory_required')
+            report = transfer(args.input, args.output, load_record(args.inventory.read_bytes()))
+            print(json.dumps(report, sort_keys=True))
+            return 0
         if args.command == 'preflight':
             from preflight import load_record, qualify
             report = qualify(load_record(args.input.read_bytes()))
