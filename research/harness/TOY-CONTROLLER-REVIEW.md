@@ -1,5 +1,70 @@
 # Authenticated preflight and one-attempt controller review
 
+## Joined fake-process checkpoint (after ac62a04)
+
+The existing rehearsal now calls the native adapter's exact request builders and
+shared native event validator through real subprocess pipes under the existing
+bounded supervisor. It also calls the existing fresh predicates and durable
+reservation before creating the fake server or relay. No generalized transport,
+native app-server startup or live entry point was added. Known test fixtures supply
+all fake events and billing observations; the synthetic clocks are not fresh live
+evidence. This is deliberately a partial native protocol rehearsal, not proof of
+initialize/authentication, unsolicited-event compatibility or live connectivity.
+
+The optional `validate_combined_proposal(..., synthetic_opt_in=True)` checks the
+same exact native command, cwd, event IDs, exit, combined marker, final text and
+usage as the default validator. Its receipt explicitly says approved=false,
+runnable=false, stdout=null, stderr=null, independent_tool_stream_proof=false.
+Omitting the opt-in refuses. No caller of the existing default validator or
+`review_attempt` selects this alternative. `dispatch_live` still always refuses;
+the study launcher is unchanged. The alternative remains unapproved.
+
+Eight joined CLI cases passed. Success, lost response, malformed JSON, wrong
+thread event and timeout each recorded exactly one fake turn submission, verified
+exact request parameters, cleaned the relay/descendants and refused reentry
+without changing the request log. Unknown reload, stale observations and missing
+headroom refused before fake process creation or reservation. Timeout created a
+setsid descendant and expired at the 0.8-second test deadline; measured supervisor
+elapsed time including cleanup was 0.8522141 seconds. The other four measured
+durations were 0.4668804, 0.3654863, 0.3150897 and 0.3150009 seconds respectively.
+These timings come from the outer process supervisor, not fake events. They are
+not a separate tool-stream receipt. The cap triggers termination; reaping takes
+additional time. Eleven focused unit tests passed in 5.534s, including default
+alternative refusal and wrong command/output/exit/final/missing-usage negatives.
+
+### Future activation checklist (not activation authorization)
+
+1. Independently review this commit and decide the toy-only combined-output
+   proposal. Until separately accepted and a live integration reviewed, leave
+   both dispatch guards closed. Never replace the historical study manifest.
+2. Refresh exact binary/config digests, authenticated effective integrations,
+   isolation and approved toy settings against the existing final-config receipt.
+   Verify the existing controller route and protected tool boundary with harmless
+   controls. No host credentials or study context enter the worker.
+3. Obtain trustworthy current owner-match/ChatGPT-only, numeric zero credits,
+   reload-off and all applicable allowance-window evidence. Bind those observations
+   to the exact runtime/config/prompt and check immediately before reservation
+   and submission: age at most 30 seconds, each exposed used_percent integer 0..10,
+   reset beyond the 60-second cap, ordinary usage explicitly allowed. Unknown,
+   stale, positive or changed billing inputs refuse. This existing conservative
+   percentage predicate is not a token budget or enforceable spend guarantee;
+   applicability of all reported windows still requires review. Coordinate fresh
+   owner UI reload/headroom evidence separately; do not reuse these fake records.
+4. Before any future send, durably reserve the fixed authorization directory;
+   never clear it on error. Independently supervise the complete controller,
+   server and relay process tree with the approved 60-second cap. Submit at most
+   one turn; built-in connection recovery may occur inside it, but the controller
+   must not reconnect/replay or retry an ambiguous/lost/malformed response.
+5. Require exact accepted event/marker/usage criteria and fresh post-observations.
+   Stop on deviation; never reinterpret missing data as success. Preserve sanitized
+   refusal/ambiguity outcomes and reservation. End the relay and whole process
+   tree on success, refusal or timeout; verify no descendants/routes remain, then
+   stop the disposable guest. A cleanup failure blocks further action.
+
+The static rehearsal does not implement this authenticated live checklist. The
+remaining activation work must review native startup/event handling and wire real
+fresh evidence without weakening refusal. No inference or provider call was made.
+
 ## Physical fake-server rehearsal and remaining receipt decision
 
 From `cd949bd3de74fb7edc441d0e600625ce949f995e`,
@@ -14,8 +79,11 @@ Reproduce from the repository in PowerShell, using the existing disposable guest
 
 ```powershell
 wsl -d EGCA-Telemetry-20261214 -u root -- install -d -m 700 /controller/rehearsal
-Get-Content -Raw research/harness/runner.py | wsl -d EGCA-Telemetry-20261214 -u root -- sh -c "tr -d '\r' > /controller/rehearsal/runner.py"
-Get-Content -Raw research/harness/rehearse_supervision.py | wsl -d EGCA-Telemetry-20261214 -u root -- sh -c "tr -d '\r' > /controller/rehearsal/rehearse_supervision.py"
+$files = @('runner.py','preflight.py','toy_controller.py','toy_native_adapter.py','test_toy_controller.py','test_toy_native_adapter.py','rehearse_supervision.py')
+foreach ($file in $files) {
+    Get-Content -Raw (Join-Path research/harness $file) | wsl -d EGCA-Telemetry-20261214 -u root -- sh -c "tr -d '\r' > /controller/rehearsal/$file"
+    if ($LASTEXITCODE -ne 0) { throw 'staging failed' }
+}
 wsl -d EGCA-Telemetry-20261214 -u root -- unshare --net python3 /controller/rehearsal/rehearse_supervision.py check
 .harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p 'test_toy*.py' -v
 wsl --terminate EGCA-Telemetry-20261214

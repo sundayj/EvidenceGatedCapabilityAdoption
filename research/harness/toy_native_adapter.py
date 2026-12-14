@@ -36,7 +36,7 @@ def requests(thread_id=None):
             'approvalsReviewer':'user','input':[{'type':'text','text':PROMPT,'text_elements':[]}]}
 
 
-def validate(events, thread, turn, receipt):
+def _validate_native(events, thread, turn):
     started = ended = final = usage = terminal = None
     for event in events:
         if not isinstance(event,dict) or set(event) != {'method','params'}:
@@ -88,10 +88,25 @@ def validate(events, thread, turn, receipt):
             raise Refusal('unknown_native_event')
     if any(x is None for x in (started,ended,final,usage,terminal)):
         raise Refusal('incomplete_native_receipt')
+    return usage, started['id']
+
+
+def validate(events, thread, turn, receipt):
+    usage, tool_id = _validate_native(events, thread, turn)
     # Native aggregatedOutput combines streams; never invent separate stderr proof.
-    if receipt != {'events_sha256':digest(canonical(events)), 'stdout':'TELEMETRY_OK','stderr':'','tool_id':started['id']}:
+    if receipt != {'events_sha256':digest(canonical(events)), 'stdout':'TELEMETRY_OK','stderr':'','tool_id':tool_id}:
         raise Refusal('independent_stream_receipt_missing_or_mismatch')
     return usage
+
+
+def validate_combined_proposal(events, thread, turn, *, synthetic_opt_in=False):
+    """Unapproved toy-only alternative; never satisfies separate-stream criterion."""
+    if synthetic_opt_in is not True:
+        raise Refusal('combined_output_proposal_disabled')
+    usage, tool_id = _validate_native(events, thread, turn)
+    return {'runnable':False, 'approved':False, 'usage':usage, 'tool_id':tool_id,
+            'combined_output':'TELEMETRY_OK', 'stdout':None, 'stderr':None,
+            'independent_tool_stream_proof':False}
 
 
 def review_attempt(transport, directory, binding, pre, post, now, end, receipt):

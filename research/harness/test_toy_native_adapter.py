@@ -75,5 +75,18 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(h.Refusal):a.dispatch_live(runnable=True)
         with self.assertRaises(h.Refusal):a.review_attempt(object(),None,None,None,None,None,None,None)
 
+    def test_unapproved_combined_alternative(self):
+        with self.assertRaises(h.Refusal):a.validate_combined_proposal(native(),'fake-thread','fake-turn')
+        result=a.validate_combined_proposal(native(),'fake-thread','fake-turn',synthetic_opt_in=True)
+        self.assertIsNone(result['stdout']);self.assertIsNone(result['stderr'])
+        self.assertFalse(result['approved'] or result['runnable'] or result['independent_tool_stream_proof'])
+        for index,key,value in [(0,'command','other'),(1,'exitCode',1),
+                                (1,'aggregatedOutput','other'),(2,'text','other')]:
+            events=native();events[index]['params']['item'][key]=value
+            with self.assertRaises(h.Refusal):a.validate_combined_proposal(events,'fake-thread','fake-turn',synthetic_opt_in=True)
+        events=native();events.pop(3)
+        with self.assertRaises(h.Refusal):a.validate_combined_proposal(events,'fake-thread','fake-turn',synthetic_opt_in=True)
+        with self.assertRaises(h.Refusal):a.validate(native(),'fake-thread','fake-turn',None)
+
 
 if __name__=='__main__':unittest.main()
