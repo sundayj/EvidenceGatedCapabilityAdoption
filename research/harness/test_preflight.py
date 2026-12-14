@@ -40,6 +40,32 @@ def example():
 
 
 class PreflightTests(unittest.TestCase):
+    def test_operational_observation_policy_cli_and_refusals(self):
+        record=example()
+        record['policy']['billing_policy']='zero_credit_observation_v1'
+        record['facts']['billing'].update(paid_fallback='unavailable_unverified',
+            routing='chatgpt_only_no_api',credits_changed=False,included_allowance_verified=True)
+        self.assertTrue(p.qualify(record)['synthetic_policy_pass'])
+        for section in ('account','billing','quota','runtime'):
+            for key in record['facts'][section]:
+                bad=copy.deepcopy(record);del bad['facts'][section][key];self.refused(bad)
+            bad=copy.deepcopy(record);bad['facts'][section]['observed_at']=0;self.refused(bad)
+        for key,value in [('spendable_credits',1),('spendable_credits',None),('spendable_credits',float('inf')),
+                          ('auto_reload',None),('auto_reload',True),('paid_fallback',False),
+                          ('routing','api'),('credits_changed',True),('included_allowance_verified',False)]:
+            bad=copy.deepcopy(record);bad['facts']['billing'][key]=value;self.refused(bad)
+        bad=copy.deepcopy(record);bad['facts']['account']['auth_mode']='api_key';self.refused(bad)
+        bad=copy.deepcopy(record);bad['policy']['billing_policy']='unknown';self.refused(bad)
+        for name in p.PREREQUISITES:
+            bad=copy.deepcopy(record);bad['prerequisites'][name]['status']='unknown';self.refused(bad)
+        with tempfile.TemporaryDirectory(dir=h.ROOT.parents[1]/'.harness-local') as tmp:
+            path=Path(tmp)/'record.json';path.write_bytes(h.canonical(record))
+            for command,code in [('preflight',0),('run',2)]:
+                result=subprocess.run([sys.executable,str(h.ROOT/'runner.py'),command,str(path)],capture_output=True,text=True,timeout=5)
+                self.assertEqual(result.returncode,code,result.stdout+result.stderr)
+                self.assertFalse(json.loads(result.stdout)['runnable'])
+            self.assertFalse(p.qualify(record)['actual_readiness'])
+
     def refused(self, record):
         report = p.qualify(record)
         self.assertFalse(report['synthetic_policy_pass'])

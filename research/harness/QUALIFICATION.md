@@ -459,7 +459,48 @@ whether reviewers could infer assignments; this mechanical check cannot prove
 blinding. Another family requires a separate prospective experiment, not replacement
 of a current arm.
 
-### Single readiness decision checklist
+### Superseding billing decision: observation policy
+
+[Owner decision 7704479701](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7704479701)
+supersedes the billing-switch HOLD below. Absence of a provider-enforced per-run
+switch is not a standalone hold. Historical receipts and the proposal stay intact.
+The optional synthetic policy `billing_policy: zero_credit_observation_v1` requires
+fresh explicit numeric zero credits, auto-reload false, unchanged credits, verified
+included allowance, ChatGPT authentication and `routing: chatgpt_only_no_api`.
+It requires `paid_fallback: unavailable_unverified`, never falsely attested false.
+All existing quota, account, freshness, model and readiness checks still apply.
+Records without this policy retain the historical stricter fallback check.
+Both policies always return actual_readiness=false and runnable=false.
+
+For a future separately authorized runtime, capture a sanitized pre-attempt receipt
+bound to exact worker/account/runtime/manifest: observation times, explicit credits,
+reload state, actual auth/routing evidence, included windows and units/headroom,
+and unavailable fallback control. Compare with prior observations; changed, unknown,
+stale or positive credits stop. Repeat before every serial attempt. No automatic
+retry, paid action or purchase. Immediately afterward record account, credits,
+reload, allowance and usage with units and timestamps; missing or changed evidence
+stops subsequent attempts for review. Keep original receipts and their digests.
+This detects and refuses observed problems; shared-account changes between checks
+remain a residual race, not a zero-spend guarantee. Synthetic inputs authenticate
+neither the observer nor the provider and cannot authorize dispatch.
+
+Non-billing evidence review: static fixtures, checked staging, narrow static Docker
+markers and neutral packet bytes are verified only within their documented scope.
+They do not establish authenticated-worker isolation, live instruction/telemetry
+fidelity or two independent human reviewers. `gpt-6-astra` remains a candidate ID;
+precise runtime/model/effort selection is distinct from a provider immutable snapshot.
+No alias-to-snapshot inference is allowed. The current synthetic snapshot requirement
+is unchanged; any provider lacking such evidence needs an explicit prospective
+model-identity policy decision. Harmless live telemetry needs separate authorization;
+this engineering permission does not grant it. No actual human reviewers are ready
+on the strength of the fabricated form. Recommended next action: resolve and record
+the prospective model-identity policy against available read-only metadata, without
+inference, before requesting a separately bounded telemetry qualification.
+
+Reproduce the offline policy and disabled-launch checks:
+` .harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_preflight.py -v `.
+
+### Single readiness decision checklist (billing item superseded above)
 
 - **Verified offline:** calibrated static fixture controls, capture and checked
   staging, strict packet classification and baseline/material pins, deterministic

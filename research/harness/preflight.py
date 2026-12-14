@@ -72,9 +72,13 @@ def qualify(record):
     require(record.get('kind') == 'synthetic', 'synthetic_only_no_authoritative_adapter')
     now = record.get('now')
     require(finite(now) and now >= 0, 'invalid_now')
-    policy = obj(record.get('policy'), ('max_age_seconds', 'account_sha256', 'model_id',
+    supplied_policy = record.get('policy')
+    operational = isinstance(supplied_policy, dict) and 'billing_policy' in supplied_policy
+    policy = obj(supplied_policy, (*(['billing_policy'] if operational else []), 'max_age_seconds', 'account_sha256', 'model_id',
         'snapshot_id', 'effort', 'runtime_sha256', 'manifest_sha256', 'quota'), 'policy_schema')
     age = policy.get('max_age_seconds')
+    if operational:
+        require(policy.get('billing_policy') == 'zero_credit_observation_v1', 'unknown_billing_policy')
     require(finite(age) and age > 0, 'invalid_freshness_policy')
     for key in ('account_sha256', 'runtime_sha256', 'manifest_sha256'):
         require(sha(policy.get(key)), 'invalid_policy_' + key)
@@ -106,13 +110,20 @@ def qualify(record):
             account.get('account_sha256') == policy.get('account_sha256'), 'account_mismatch')
     require(account.get('auth_mode') == 'chatgpt', 'auth_mode_not_subscription')
     require(account.get('plan_kind') == 'personal_subscription', 'account_plan_unknown')
-    billing = fact('billing', ('account_sha256', 'spendable_credits', 'auto_reload', 'paid_fallback'))
+    billing = fact('billing', ('account_sha256', 'spendable_credits', 'auto_reload', 'paid_fallback',
+        *(['routing', 'credits_changed', 'included_allowance_verified'] if operational else [])))
     require(sha(billing.get('account_sha256')) and
             billing.get('account_sha256') == policy.get('account_sha256'), 'billing_account_mismatch')
     credit = billing.get('spendable_credits')
     require(finite(credit) and credit == 0, 'explicit_zero_spendable_credits_required')
     require(billing.get('auto_reload') is False, 'auto_reload_not_explicitly_off')
-    require(billing.get('paid_fallback') is False, 'paid_fallback_not_explicitly_off')
+    if operational:
+        require(billing.get('paid_fallback') == 'unavailable_unverified', 'fallback_control_must_be_honest')
+        require(billing.get('routing') == 'chatgpt_only_no_api', 'paid_or_unknown_routing')
+        require(billing.get('credits_changed') is False, 'credits_changed_or_unknown')
+        require(billing.get('included_allowance_verified') is True, 'included_allowance_unverified')
+    else:
+        require(billing.get('paid_fallback') is False, 'paid_fallback_not_explicitly_off')
 
     quota = fact('quota', ('account_sha256', 'windows'))
     require(sha(quota.get('account_sha256')) and
