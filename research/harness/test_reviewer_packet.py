@@ -1,5 +1,7 @@
 import copy
 import json
+import os
+import zipfile
 from pathlib import Path
 import subprocess
 import sys
@@ -46,10 +48,36 @@ class ReviewerTests(unittest.TestCase):
                 result=subprocess.run([sys.executable,str(h.ROOT/'runner.py'),'review-packet',str(root/arm),
                     '--inventory',str(control),'--output',str(output)],capture_output=True,text=True,timeout=10)
                 self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
+                zipped=output.with_suffix('.zip')
+                archived=subprocess.run([sys.executable,str(h.ROOT/'runner.py'),'review-archive',str(root/arm),
+                    '--inventory',str(control),'--output',str(zipped)],capture_output=True,text=True,timeout=10)
+                self.assertEqual(archived.returncode,expected,archived.stdout+archived.stderr)
+                if expected == 0:
+                    receipt=json.loads(archived.stdout)
+                    self.assertEqual(receipt['archive_sha256'],h.digest(zipped.read_bytes()))
+                    self.assertNotIn('reviewer_id',receipt)
+                    with zipfile.ZipFile(zipped) as archive:
+                        self.assertEqual(archive.namelist(),sorted(files))
+                        self.assertEqual(archive.comment,b'')
+                        for entry in archive.infolist():
+                            self.assertEqual(entry.date_time,(1980,1,1,0,0,0))
+                            self.assertEqual(entry.create_system,3)
+                            self.assertEqual(entry.external_attr,0o100644 << 16)
+                            self.assertEqual(entry.compress_type,zipfile.ZIP_STORED)
+                            self.assertEqual((entry.extra,entry.comment),(b'',b''))
+                            self.assertEqual(archive.read(entry.filename),files[entry.filename])
+                    repeated=subprocess.run([sys.executable,str(h.ROOT/'runner.py'),'review-archive',str(root/arm),
+                        '--inventory',str(control),'--output',str(zipped)],capture_output=True,text=True,timeout=10)
+                    self.assertEqual(repeated.returncode,2)
+                else:
+                    self.assertFalse(zipped.exists())
                 return output,json.loads(result.stdout)
             first,r1=cli('a',contract,0)
             second_contract=copy.deepcopy(contract);second_contract['reviewer_id']='2'*32
+            for path in (root/'b/tree').rglob('*'):
+                os.utime(path,(1000000000,1000000000))
             second,r2=cli('b',second_contract,0)
+            self.assertEqual(first.with_suffix('.zip').read_bytes(),second.with_suffix('.zip').read_bytes())
             self.assertEqual(h.safe_files(first),h.safe_files(second))
             self.assertEqual(r1['packet_sha256'],r2['packet_sha256'])
             self.assertNotEqual(r1['reviewer_id'],r2['reviewer_id'])

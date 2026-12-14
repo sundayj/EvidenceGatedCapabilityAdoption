@@ -373,7 +373,124 @@ runtime/model/package freeze; isolated artifact transfer and malicious-output
 grading; independent two-reviewer blinding; separately approved live telemetry
 and instruction-context fidelity; final smoke decision. All remain stop conditions.
 
-## This engineering turn's receipts — 2026-12-14 UTC
+## Offline distribution and independent reviewer dry run
+
+From the repository root, run the synthetic qualification (no model or human
+review is involved):
+
+```powershell
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_reviewer_packet.py -v
+```
+
+The test constructs static R-001 snapshots and controller contracts in disposable
+directories and invokes both normal CLI entry points. For an already prepared
+snapshot and contract, the distribution command form is:
+
+```powershell
+.harness-local/venv/Scripts/python.exe research/harness/runner.py review-archive SNAPSHOT --inventory CONTRACT.json --output FRESH.zip
+```
+
+These capitalized arguments denote controller-owned inputs, not bundled sample
+paths. The executable test above supplies actual temporary paths. `review-archive`
+first runs all `review-packet` classification, pinned baseline, singleton material,
+path, inventory, hash and dummy-canary checks. It preserves genuine classified
+product documentation; ambiguity refuses rather than silently removing files.
+The ZIP contains only the approved tree, sorted paths, stored bytes, constant
+1980-01-01 timestamps, Unix regular-file mode 0644, no extras/comments, and no
+receipt IDs or arm labels. Input timestamps and external opaque IDs do not affect
+its bytes. The output must be fresh and separate from the snapshot. Temporary
+staging is removed; no archive is extracted and no captured code is executed.
+
+Expected success: exit 0, `mechanical_pass: true`, archive SHA-256,
+`human_blinding_proven: false`, `runnable: false`. The qualification compares
+complete ZIP bytes across two fake arms with different source timestamps, then
+checks member names, attributes and content hashes. Expected refusal: exit 2 and
+no ZIP for wrong/missing/extra/tainted input, modified baseline even with a
+recomputed contract hash, disguised role files, ambiguous product classification,
+or path canaries. Reusing an output refuses without replacing it. ZIP metadata
+neutrality does not conceal stylistic or semantic treatment clues in products,
+nor qualify an operating-system sandbox or malicious archive consumer.
+
+Local finalization evidence on 2026-12-14, starting at `2d1506b8`: reviewer/ZIP
+CLI and source-excerpt derivation **2 tests OK (21.558s)**; offline preflight
+**9 tests OK (2.956s)**; checked handoff **2 tests OK (3.324s)**. The real `run`
+entry point returned the disabled-launch refusal. Frozen proposal/checksum,
+fixtures and preregistration were unchanged against that starting commit;
+`git diff --check` passed. No human review, live model, provider, billing, Docker
+or telemetry operation was performed in this pass.
+
+### Repeatable two-reviewer procedure and compact form
+
+This is a proposed synthetic dry-run procedure, not evidence that humans reviewed
+anything. No recruitment or external delivery occurred. A controller freezes the
+validated ZIP hash and assigns unrelated opaque external reviewer/item IDs. Keep
+the arm mapping, transport metadata, classification contract and audit receipts
+outside the packet. Independently give each of two reviewers the same approved
+bytes and frozen rubric, without the other reviewer's responses or arm mapping.
+Review only static text; do not execute products. Each records the following form
+before discussion or unblinding. Preserve the original submitted forms unchanged;
+corrections are separate records, not overwrites. Do not remove authentic product
+docs that suggest an arm: record inference risk and halt ambiguous classification.
+
+| Field | Allowed response |
+| --- | --- |
+| Opaque reviewer ID / item ID / ZIP SHA-256 | Controller-bound identifiers; no arm mapping |
+| Requirement fit | Integer 1-5 or null plus missing reason |
+| Repository fit and reuse | Integer 1-5 or null plus missing reason |
+| Architectural proportionality | Integer 1-5 or null plus missing reason |
+| Justified expansion | Integer 1-5 or null plus missing reason |
+| Unjustified commitment | Integer 1-5 or null plus missing reason |
+| Future-change coherence | Integer 1-5 or null plus missing reason |
+| Evidence / uncertainty | Brief product references and uncertainties per rating |
+| S5 architecture suppression | true/false for S5, null with reason if unknown; not applicable for R-001 |
+
+Use the exact anchors in [the frozen rubric](review-materials/rubric.md); even
+"Unjustified commitment" uses 5 as exceptionally strong, not more commitment.
+Record guesses separately after ratings: opaque reviewer/item IDs, guessed dummy
+label or `unknown`, confidence from 0 to 1 or null, and reasoning/uncertainty.
+Guess labels must not enter packet contents or influence scores. For a synthetic
+demo only, fabricated reviewer X can assign six 3s and fabricated reviewer Y six
+4s: their complete unweighted mean is 3.5. This is arithmetic, not human evidence.
+Missing ratings remain null, never zero or an imputed score; withhold a complete
+composite and resolve the missing-data handling prospectively. Retain disagreements
+and raw ratings; no post-hoc adjudication replaces them. Actual agreement reporting
+and the preregistered estimand remain unchanged. A future human dry run must record
+whether reviewers could infer assignments; this mechanical check cannot prove
+blinding. Another family requires a separate prospective experiment, not replacement
+of a current arm.
+
+### Single readiness decision checklist
+
+- **Verified offline:** calibrated static fixture controls, capture and checked
+  staging, strict packet classification and baseline/material pins, deterministic
+  distribution, malformed/missing evidence refusals, and unconditional real-launch
+  refusal. Prior disposable static-container evidence applies only to its narrow
+  mounts, markers and network configuration, not an authenticated agent worker.
+- **Preserved:** governing preregistration, fixtures and immutable blocked proposal
+  plus checksum. This checklist does not revise or approve an executable manifest.
+- **Ceiling from prior contract:** at most four serial smoke runs, 600 seconds
+  agent time each (40 minutes total excluding setup/grading), separate evaluator
+  limit 60 seconds, zero automatic retries. Planning estimate is 88k-360k total
+  input-plus-output tokens: 20k-80k input and 2k-10k output per run. Cached input
+  is a subset, not additive; reasoning is separate only if actually exposed.
+  These estimates are neither a quota-percentage conversion nor a spending cap.
+- **HOLD billing gate:** zero spendable credits and auto-reload off are point-in-time
+  observations, not enforceable included-only execution. Require authoritative
+  dispatch evidence and a reviewed enforceable no-paid-fallback boundary; otherwise
+  do not integrate a launcher. No purchase or account change is proposed.
+- **HOLD model gate:** `gpt-6-astra` is only an advertised candidate model ID. It
+  supplies no stable snapshot or approved pin. Resolve supported exact identity,
+  effort, runtime and manifest digests prospectively; never infer a snapshot from
+  an alias. Unsupported snapshot evidence requires a decision, not silent relaxation.
+- **Still unknown:** authenticated worker isolation and credential/network boundaries,
+  instruction fidelity, safe handling of malicious generated artifacts, authoritative
+  account/quota freshness and headroom, separate harmless live telemetry, independent
+  human blinding, and final prospective manifest/smoke authorization. Prior Docker
+  namespace denial and default workspace-write exposure of a fake credential remain
+  useful negative results. Staging and fabricated positive receipts prove none of
+  these live gates. Stop here; the real-run command remains disabled.
+
+## This engineering turn's receipts - 2026-12-14 UTC
 
 Started clean at `2f6ebb0cdd8463c7a9663b2cf0185ee6575e96de` in the existing
 checkout. Read repository instructions, readiness, pinned protocol and issue #21,

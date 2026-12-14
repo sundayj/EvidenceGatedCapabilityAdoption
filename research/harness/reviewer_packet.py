@@ -1,8 +1,41 @@
 """Synthetic mechanical packet qualification; not proof of human blinding."""
 from pathlib import Path
 import re
+import io
+import tempfile
+import zipfile
 import runner as h
 from handoff import inventory
+
+
+def archive(snapshot, destination, contract):
+    destination = Path(destination)
+    if destination.exists() or destination.resolve().is_relative_to(Path(snapshot).resolve()):
+        raise h.Refusal('archive_destination_not_fresh_or_separate')
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
+        packet = Path(temporary)/'packet'
+        build(snapshot, packet, contract)
+        files = inventory(packet)
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w', compression=zipfile.ZIP_STORED) as output:
+            for name in sorted(files):
+                entry = zipfile.ZipInfo(name, date_time=(1980,1,1,0,0,0))
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                entry.compress_type = zipfile.ZIP_STORED
+                output.writestr(entry, files[name])
+        payload = data.getvalue()
+        with zipfile.ZipFile(io.BytesIO(payload)) as check:
+            if check.namelist() != sorted(files) or check.comment:
+                raise h.Refusal('archive_inventory_mismatch')
+            for entry in check.infolist():
+                if (entry.date_time != (1980,1,1,0,0,0) or entry.create_system != 3
+                        or entry.external_attr != 0o100644 << 16 or entry.extra or entry.comment
+                        or check.read(entry.filename) != files[entry.filename]):
+                    raise h.Refusal('archive_content_or_metadata_mismatch')
+        h.write_new(destination, payload)
+    return {'archive_sha256':h.digest(payload), 'mechanical_pass':True,
+            'human_blinding_proven':False, 'runnable':False}
 
 
 def build(snapshot, destination, contract):
