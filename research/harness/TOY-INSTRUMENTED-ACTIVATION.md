@@ -1,5 +1,9 @@
 # One instrumented toy attempt: coordinator review handoff
 
+**CONSUMED — no retry or further activation.** The coordinator executed the
+42f6bd4 instrumented attempt once. All activation instructions below are historical.
+See [sanitized outcome](TOY-INSTRUMENTED-OUTCOME.md).
+
 Prospective owner decision: after the historical 12%-used hold under the 10%
 ceiling, the owner authorized proceeding at 20:16 Eastern on December 14, 2026.
 The pending instrumented toy now permits at most 15% used in **each** observed
