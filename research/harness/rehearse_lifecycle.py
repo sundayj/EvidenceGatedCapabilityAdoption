@@ -136,8 +136,72 @@ def check():
             if handles:wait_and_release()
         finally:h.WindowsJob=original
 
+def inert_relay():
+    import socket
+    with socket.socket(socket.AF_UNIX) as listener:
+        listener.bind('offline-relay.sock');listener.listen()
+        while True:
+            connection,_=listener.accept()
+            with connection:connection.sendall(b'OFFLINE_RELAY')
+
+def linux_controller(mode):
+    import socket
+    assert socket.if_nameindex()==[(1,'lo')],'network_namespace'
+    # A local fixed marker service, not a provider proxy or auth route.
+    subprocess.Popen([sys.executable,SELF,'inert-relay'],start_new_session=True)
+    deadline=time.monotonic()+2
+    while not Path('offline-relay.sock').exists():
+        if time.monotonic()>deadline:raise AssertionError('relay_start')
+        time.sleep(.01)
+    with socket.socket(socket.AF_UNIX) as connection:
+        connection.settimeout(1);connection.connect('offline-relay.sock')
+        assert connection.recv(32)==b'OFFLINE_RELAY'
+    Path('relay-positive').write_text('reachable')
+    controller(mode)
+    # Relay deliberately remains alive; PID namespace teardown owns cleanup.
+
+def check_linux():
+    import socket
+    if sys.platform!='linux' or socket.if_nameindex()!=[(1,'lo')]:
+        raise h.Refusal('requires_outer_offline_network_namespace')
+    for mode in MODES:
+        with tempfile.TemporaryDirectory(prefix='egca-linux-lifecycle-') as tmp:
+            root=Path(tmp)
+            argv=['/usr/bin/unshare','--net','--pid','--fork','--mount-proc',sys.executable,SELF,'linux-controller',mode]
+            result=h.bounded_process(argv,root,{'PATH':'/usr/bin:/bin','PYTHONDONTWRITEBYTECODE':'1'},2 if mode=='stall' else 5,root/'capture')
+            assert (root/'relay-positive').read_text()=='reachable'
+            assert (root/'submission-count').read_text().splitlines()==['thread','turn']
+            assert result['timeout']==(mode=='stall')
+            if mode=='stall':assert (root/'stalled-child-ready').read_text()=='ready'
+            else:
+                assert result['exit_code']==0
+                receipt=json.loads((root/'capture'/'stdout.raw').read_text())
+                assert receipt['request_bound']==(mode in ('response_first','event_first','after_ack','failed'))
+                assert receipt['candidate_observed_on_thread']==(mode=='missing')
+                assert receipt['recorder_refused']==(mode in ('malformed','foreign'))
+                assert receipt['explicit_rpc_rejection']==(mode=='rejected')
+                assert receipt['terminal_outcome']==('failed' if mode=='failed' else 'completed' if mode in ('response_first','event_first') else None)
+                assert not receipt['provider_admission_known'] and not receipt['runnable']
+            assert not (root/'client-stderr').read_bytes()
+            assert not (root/'capture'/'stderr.raw').read_bytes()
+            with socket.socket(socket.AF_UNIX) as connection:
+                connection.settimeout(.3)
+                try:connection.connect(str(root/'offline-relay.sock'))
+                except (ConnectionRefusedError,FileNotFoundError):pass
+                else:raise AssertionError('relay_survived')
+            # Exact staged script path is unique to this rehearsal; inspect only
+            # exit status, never publish process inventory or identifiers.
+            import re
+            survivor=subprocess.run(['/usr/bin/pgrep','-f',re.escape(SELF)+r' (linux-controller|server|inert-relay)'],capture_output=True)
+            assert survivor.returncode==1,'fake_process_survived_or_inventory_failed'
+            print(json.dumps({'mode':mode,'one_submission':True,'watchdog_timeout':result['timeout'],
+                'relay_positive_then_refused':True,'fake_processes_absent':True,
+                'provider_route_used':False,'runnable':False}),flush=True)
+
 if __name__=='__main__':
     if sys.argv[1:]==['check']:check()
-    elif len(sys.argv)==3 and sys.argv[2] in MODES and sys.argv[1] in ('controller','server'):
-        globals()[sys.argv[1]](sys.argv[2])
+    elif sys.argv[1:]==['check-linux']:check_linux()
+    elif sys.argv[1:]==['inert-relay']:inert_relay()
+    elif len(sys.argv)==3 and sys.argv[2] in MODES and sys.argv[1] in ('controller','server','linux-controller'):
+        globals()[sys.argv[1].replace('-','_')](sys.argv[2])
     else:raise SystemExit('fixed offline actions only')

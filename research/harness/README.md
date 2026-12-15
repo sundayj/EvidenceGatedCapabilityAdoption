@@ -106,3 +106,6 @@ separation, offline dependency image, exact available model, dedicated auth,
 included quota and enforceable no-paid-fallback evidence, D substitution decision,
 cross-study freeze and human review readiness are still blockers. No pilot,
 experimental smoke, power study, or methodology change is performed by this code.
+
+Current offline checkpoints: [lifecycle supervision](LIFECYCLE-RECORDER.md) and
+[prepared four-arm readiness package](FOUR-ARM-READINESS.md). Neither enables dispatch.

@@ -139,3 +139,81 @@ submission. Observer_error reports watchdog_timeout=null because the supervisor
 result did not return; it does not invent a returned timeout receipt. Injection
 qualifies exception cleanup, not an actual Windows API failure. The unchanged
 toy guard suite also passed all 33 tests. No guest or native runtime was started.
+
+## Linux guest offline seam qualification
+
+Starting at b6472c22d97d2d0945604655321cbbe1d83d3ee9, the existing disposable
+WSL2 guest was used with Python 3.12.3 and kernel
+6.18.33.2-microsoft-standard-WSL2. No native client, provider, credentials or
+consumed attempt was accessed. Initial sandboxed WSL inventory returned
+Wsl/E_ACCESSDENIED; the authorized elevated inventory worked. WSL also emitted an
+existing unknown autoMemoryReclaim setting warning; no setting was changed.
+
+The unchanged runner.bounded_process supervises unshare --net --pid --fork
+--mount-proc, running the fixed fake controller/server plus a new inert Unix
+socket marker service. The relay uses a separate session, so process-group cleanup
+alone is insufficient; PID-namespace teardown contains it. Both outer and inner
+network namespaces expose only loopback. The relay returns OFFLINE_RELAY and
+cannot forward requests. Native frames travel over subprocess pipes, NOT through
+the relay. This is an offline substitute testing co-lifecycle and containment,
+not the actual authenticated squid/socat route, reduced-UID worker, native sandbox
+or journal-FD privilege transition. The consumed production route is deliberately
+not invoked. No broader topology or provider-admission proof is claimed.
+
+Nine CLI cases passed: response_first, event_first, missing, after_ack, failed,
+malformed, foreign, rejected, stall. Each recorded exactly thread then turn, with
+no second submission. Early matching metadata binds only after the reply; missing
+reply remains an unbound candidate. Terminal failure stays failure. The real
+30-second child sleep was stopped by the two-second supervisor deadline. Every
+case checked a positive relay handshake before teardown, connection refusal after,
+and pgrep exit 1 for the exact temporary fake controller/server/relay path afterward.
+Only exit status is retained, not process inventory. This complements, rather
+than replaces, the Windows synchronization-handle proof. All code and per-case
+temporary files were removed; guest stopped was independently read back.
+
+### Reproduce without mounting a profile or research checkout
+
+1. Use an already authorized disposable Linux guest; do not install or start a
+   native app-server. Verify host-drive mounts absent and provider route down.
+2. Transfer ONLY the 13 Python source names in
+   [the LF hash inventory](evidence/linux-lifecycle-file-hashes.json) through the
+   existing controller stdin/file-copy mechanism into a fresh root-owned 0700
+   temporary directory. No fixtures, auth stores, logs, study products, histories,
+   graders or manifests cross. These helpers import existing definitions; no native
+   command branch or fixture evaluator is invoked. Compare every LF SHA-256 on
+   both ends and reject extra/missing files. For this run the canonical compact
+   sorted JSON hash-map SHA-256 was
+   ef21af66956e5d37a62d747087f9793dcb0ea0e78be54363fcfb848686152e41.
+3. The actual guest entry command, with only the fresh directory substituted, is:
+
+   ```sh
+   env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=3 45 unshare --net python3 /tmp/egca-offline-lifecycle-b6472c2/rehearse_lifecycle.py check-linux
+   ```
+
+   Expect nine JSON receipts, all one_submission=true,
+   relay_positive_then_refused=true, fake_processes_absent=true,
+   provider_route_used=false and runnable=false. Only stall has watchdog_timeout=true.
+   The enclosing 45-second cap is an engineering failsafe, not a study limit.
+4. Verify no matching fake processes or provider socket remain. Remove only the
+   resolved temporary directory after checking it contains the expected regular
+   .py files and no symlinks; terminate only the designated disposable guest, then
+   read back stopped state. Do not alter staging or either consumed reservation.
+5. On the host, run the existing Windows `check` entry and focused pending,
+   lifecycle, diagnostic, preflight and toy guard tests. A Unix implementation for
+   another family must separately qualify that family's native protocol and
+   isolation; substituting its payloads here is not study authorization.
+
+The exact source inventory is the transfer boundary; the historical study
+proposal/checksum remain byte-identical. See the prepared, non-executable
+[four-arm readiness package](FOUR-ARM-READINESS.md) for remaining gates.
+
+Host verification for this Linux extension: pending-correlation 3/3, lifecycle
+3/3, acknowledgment diagnostics 2/2, preflight 10/10 and toy guards 33/33 passed.
+The normal `runner.py run research/harness/proposed-smoke.json` still returned
+real_launch_disabled and runnable=false. One Windows CLI recheck overlapped other
+regressions and failed in wait_error with submission-count absent after cleanup;
+startup completion was not proven for that case and the exact cause was not
+established. A subsequent serialized CLI check passed all 11 cases without code
+or timeout changes. Preserve the failed check as timing-sensitive negative
+evidence, not a pass. No model/attempt retry occurred: all are new disposable fake
+engineering fixtures. git diff --check passed.

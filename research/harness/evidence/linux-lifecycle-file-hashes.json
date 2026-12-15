@@ -1,0 +1,15 @@
+{
+  "ack_diagnostics.py": "5ea776242d96abb08847995a1a63e7af7da7b6107b9b69d798266dd909c66e21",
+  "handoff.py": "57ef7db97e673b4af8a9a1cad8c5a899f0c419ac0c29a1080f21b0e96248187c",
+  "lifecycle_recorder.py": "27bbedcd4628f46ef24de1b31a74f96e1ffe4676f3e71de9611ff6d325b2ba07",
+  "phase_journal.py": "c18c9e2b418c6b22e351b438916ebb48a90fe97ca368c8e52bc85b1d9c1ae1d8",
+  "preflight.py": "c238985e5dc2cec22f20a2c30d8cc3cc0f4d105b6ff0cc2c37f1f2a1c819af63",
+  "rehearse_lifecycle.py": "f5f9a948f0c5fbe7ab1539048f9f7c940ea6fc4970b2ce55cd03b115cd10b3d9",
+  "rehearse_supervision.py": "2b95c9fe3c9a12eeb5fdbb09d54bb7abeb58952c060ea7a3fd7ed1634a51619e",
+  "runner.py": "c5dfd23ac58d98383b88b562b30decec90d22bc94e2dddeb6801b34e0816970a",
+  "test_lifecycle_recorder.py": "9d9afa7363adb435b610e7c8a1c9c172f90e5421cf1b3885f30789286598370a",
+  "test_toy_controller.py": "9e5378719be16765b094ef4df5b0afeab34719febc68ad713b1edbc24499f30b",
+  "test_toy_native_adapter.py": "98873b4920bcc34321dea639894add349448081d4d3e1e897a67d298c8ba56be",
+  "toy_controller.py": "5c390e2f2a0ae3445eb7dcbdf35305ca835f06850290df04bad9a39a339b70cd",
+  "toy_native_adapter.py": "c52d4e0c13cfdbe21f3eae4ba00621185ed86d8a89309e0c67bf70d9cf1bfd47"
+}
