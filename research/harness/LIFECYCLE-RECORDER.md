@@ -44,3 +44,26 @@ New tests: 3 passed (parameterized lifecycle and transfer cases). Existing guard
 regressions: 33 passed. No native-session, client-disconnect process integration,
 new container runtime or provider-admission qualification is claimed. Both consumed
 attempts remain consumed; original activation/staging/preregistration are untouched.
+
+## Pending server-assigned identity (offline extension)
+
+PendingRecorder now takes only the acknowledged fresh thread and numeric RPC
+request ID. Up to two early lifecycle metadata records (start, then terminal)
+are retained, with IDs limited to 128 ASCII token characters and input frames to
+16,384 characters. Items/text/arbitrary fields are not buffered. A matching RPC
+result supplies the turn ID; conflicting candidates refuse before binding.
+Only then are matching metadata events replayed into the existing recorder.
+No acknowledgment means candidate observed on thread, never request-bound evidence.
+Explicit RPC rejection remains distinct from transport death. finish seals replay;
+no retry exists. Terminal failure remains failure and no result proves inference.
+
+Tests use a fixed harmless Python emitter over actual subprocess pipes, response-
+first/event-first ordering, early terminal, EOF before/after acknowledgment,
+competing/foreign IDs, duplicate/out-of-order/malformed frames, explicit rejection
+and journal failure. Timeout/transport-death stop reasons are simulated and sealed;
+a stalled process watchdog was not newly qualified. The fixed emitter exits and is
+waited with a three-second subprocess timeout. No native app-server is invoked.
+
+Command: `.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_pending_lifecycle.py`.
+Existing toy guard regression command above is unchanged. No frozen or staged
+artifact, manifest, preregistration or consumed reservation was modified.
