@@ -28,6 +28,16 @@ class ProtocolTests(unittest.TestCase):
         for value in (None,True,-1,'0'):
             with self.assertRaises(h.Refusal):r.decode_frame(json.dumps({'emittedAtMs':value}))
 
+    def test_duplicate_json_members_refuse_before_correlation(self):
+        for frame in ('{"id":99,"id":2,"result":{}}',
+                      '{"id":2,"result":{"turn":{"id":"competing","id":"current"}}}',
+                      '{"id":2,"result":{},"result":{}}'):
+            with self.subTest(frame=frame),self.assertRaisesRegex(ValueError,'^duplicate_key$'):
+                r.response(io.StringIO(frame+'\n'),2,[])
+
+        with self.assertRaisesRegex(ValueError,'^nonfinite_json$'):
+            r.decode_frame('{"id":2,"result":{"value":NaN}}')
+
     def test_response_failures_do_not_replay(self):
         for frame in ('','{broken\n','[]\n','{"id":3,"result":{}}\n',
                       '{"id":2,"error":{}}\n',

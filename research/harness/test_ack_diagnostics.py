@@ -7,6 +7,7 @@ class AckTests(unittest.TestCase):
           (json.dumps({'id':2,'error':{'message':'PRIVATE','code':-1}}),'rpc_error'),
           (json.dumps({'method':'PRIVATE','params':{}}),'unexpected_notification'),
           ('{PRIVATE','unexpected_envelope'),
+          ('{"id":9,"id":2,"error":{"message":"PRIVATE","code":-1}}','unexpected_envelope'),
           (json.dumps({'id':9,'result':{}}),'unexpected_envelope'),
           (json.dumps({'id':2,'result':{'turn':{}}}),'invalid_result_shape')]
         for frame,category in cases:

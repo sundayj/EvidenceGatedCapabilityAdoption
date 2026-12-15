@@ -293,3 +293,112 @@ telemetry, but cannot prove provider admission or resolve either past attempt.
 Do not rerun to prove admission. Independent review, Linux exact-seam repetition,
 new reviewed runtime/inventory and authorization, protected route, fresh account
 and headroom observations, and all four-arm readiness gates remain outstanding.
+
+
+## Independent follow-up: post-terminal pipe and ambiguous JSON review
+
+Reviewed research baseline `259d6585df2846d9bfb4daca373c78913e0482f4` against
+`client_exchange`, `_protocol`, pending/typed recorders, journal, marker validator,
+`runner.bounded_process`, fixed route, activation-inventory refusal, preflight,
+and the frozen readiness/preregistration contract. The active issue was unassigned
+and the branch had not advanced. The existing personal checkout could not be
+written in the managed sandbox; the writable personal-repository copy was checked
+out at the exact fetched baseline. No company workspace, desktop controls, guest
+credentials, native executable, consumed-attempt data or provider was accessed.
+
+The two new fake-only cases exercise the actual `client_exchange`, not a simulated
+return value. The fake emitter sends valid terminal telemetry before either
+continuing with an unexpected frame or spawning an inert pipe holder:
+
+- `trailing_frame`: direct child exits cleanly, stdout closes, journal contains
+  `telemetry_validated` followed by refusal (`post_validation`), and the final
+  exchange refuses `unexpected_notification`. One submission; no success receipt.
+- `stdout_held`: the descendant demonstrably holds a real stdout pipe, signals
+  readiness and sleeps 30 seconds. The direct child actually exits with code zero
+  and the launcher observes its wait. The existing whole-tree watchdog consumes
+  the stalled exchange: `telemetry_validated` is present, client cleanup has not
+  started, captured worker stdout is empty, exactly one submission occurred, and
+  all observed Windows Job handles signal termination. The inert loopback relay
+  is reachable first and then refuses a connection. The targeted reproduction
+  returned `timeout=true`, exit code zero, elapsed 5.02 seconds. An early assertion
+  requiring nonzero exit was therefore wrong; the controller already refuses
+  `timeout OR nonzero exit`. The character bound on the trailing read is not a
+  deadline. No new thread, subprocess watchdog, timeout or live guard is needed;
+  `client_exchange` must be used under the existing whole-tree supervisor.
+
+A separate actual-path defect was reproduced before fixing: JSON with duplicate
+RPC IDs (wrong then valid) or nested turn IDs (conflicting then valid) was accepted
+as acknowledged and `telemetry_validated`, exactly once, due to last-value-wins
+parsing. The shared frame decoder and diagnostic reader now reuse the existing
+`preflight.load_record`, rather than introducing another strict JSON parser.
+Duplicate members at any nesting level and literal nonfinite JSON are refused.
+The regression asserts neither acknowledgment nor terminal telemetry is recorded
+for either malformed identity, and that a duplicate-id RPC error is classified
+as malformed, not a genuine rejection. Existing protocol validation and all live
+guards, time limits and activation inventory are unchanged.
+
+### Exact new Linux source-transfer inventory (not executed on Linux)
+
+Use the new [13-file LF hash inventory](evidence/linux-launcher-review-file-hashes.json),
+not the historical 13-file inventory above: names and digests differ. Its canonical
+compact sorted JSON map SHA-256 is
+`4bd4872115e5d75090083e93aa6562a08cb468d0f27312caec8b32bf42fb3d0a`.
+The inventory follows the actual fake launcher import closure, including the test
+fixture builders and shared preflight parser. The unrelated lazy runner CLI imports
+`handoff` and `reviewer_packet` and their artifacts are excluded. Recompute hashes
+from the recorded revision, normalize source to LF, verify all names and SHA-256
+values and absence of extra files before running. No profile, auth, receipts,
+fixtures, graders, checkout, history or real launcher configuration is transferred.
+
+Linux inventory attempt: `wsl.exe --list --quiet` returned exit 1, Access is denied,
+`Wsl/E_ACCESSDENIED`. No elevation, workaround or guest startup was attempted.
+Consequently **zero new Linux cases were verified**. In an already authorized,
+disposable personal Linux guest, use the earlier offline network/host-mount/provider
+checks and exact new allowlist, stage only those 13 regular Python files in a new
+0700 directory (no symlinks/extras), and run:
+
+```sh
+env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 timeout --kill-after=3 90 unshare --net python3 /tmp/egca-offline-launcher-review/rehearse_lifecycle.py check-linux
+```
+
+Substitute only that fresh verified stage directory. Expect 17 cases; `stall` and
+`stdout_held` must time out, the latter after an observed clean direct exit and
+no final worker receipt. The holder uses a separate session on Linux to exercise
+PID namespace teardown rather than mere process-group cleanup. All 17 require
+positive-then-refused relay and exact staged process-pattern survivor check (now
+including `stdout-holder`). This is an unexecuted Linux command, not a claimed pass.
+No real authenticated route, credential/FD transition or provider admission is
+qualified by the fake rehearsal. The existing watchdog bounds time, not arbitrary
+startup response allocation; this is not a general hostile-transport resource cap.
+
+
+### Results and decision
+
+Final Windows reproduction used the existing Python 3.14.3 environment, in a
+fresh temporary directory containing exactly the 13 LF-hashed source files.
+`python <fresh-stage>/rehearse_lifecycle.py check` passed **19/19**; every source
+hash matched after execution. All cases produced one synthetic turn except the
+journal-intent fault (zero). Both duplicate-identity modes now refused before
+acknowledgment. Both post-terminal cases passed the final-receipt checks.
+Reproduce focused host regressions serially from the repository root with
+`.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p PATTERN`:
+`test_toy*.py` (35), `test_pending_lifecycle.py` (3), `test_lifecycle_recorder.py`
+(3), `test_ack_diagnostics.py` (2), `test_preflight.py` (10), and
+`test_reviewer_packet.py` (2): **55/55 passed** after the shared-loader change.
+`git diff --check` passed; original D blob, preregistration, frozen proposal and
+checksum, watchdog, route, preflight, journal, lifecycle recorder and consumed
+outcome/postmortem are unchanged. Guard regression asserts activation stays closed.
+The source staging was a Windows-only verification of dependency completeness and
+byte identity, not a substitute for Linux isolation qualification.
+
+Decision: **HOLD / Repeat Linux offline qualification**, not another native run.
+Adopt the strict JSON reuse and added fake-only cases at the verified Windows
+scope. The two targeted concerns require no extra asynchronous timeout layer under
+the supervised contract. A new one-shot live marker experiment could test whether
+native protocol delivery supplies matching acknowledgment, complete correlated
+marker/tool/usage telemetry, clean exit and trailing EOF under the exact future
+runtime, but only if those unanswered native-fidelity questions justify it after
+Linux, isolation, authorization and all other prerequisites clear. No live test
+can retrospectively classify the consumed attempts or prove provider admission
+from local telemetry. Do not rerun to prove admission; no live dispatch, pilot,
+smoke, account setting change or main merge occurred.

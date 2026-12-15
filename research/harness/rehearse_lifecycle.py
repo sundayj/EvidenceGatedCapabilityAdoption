@@ -1,4 +1,4 @@
-"""Offline fixed fake client through the launcher's existing Windows supervisor."""
+"""Offline fixed fake client through the launcher's existing supervisors."""
 import ctypes,json,os,subprocess,sys,tempfile,time
 from pathlib import Path
 import runner as h
@@ -8,7 +8,9 @@ from test_toy_dispatch import evidence, start, turn_reply
 from test_toy_native_adapter import native
 import toy_dispatch as dispatch
 SELF=str(Path(__file__).resolve())
-MODES=('response_first','event_first','missing','after_ack','failed','malformed','foreign','rejected','conflicting','bad_id','journal_intent','journal_ack','stall')
+MODES=('response_first','event_first','missing','after_ack','failed','malformed','foreign','rejected','conflicting','bad_id','duplicate_rpc_id','duplicate_turn_id','journal_intent','journal_ack','trailing_frame','stdout_held','stall')
+TERMINAL_MODES=('response_first','event_first','trailing_frame','stdout_held')
+STALL_MODES=('stall','stdout_held')
 
 def server(mode):
     for line in sys.stdin:
@@ -39,15 +41,43 @@ def server(mode):
         elif mode=='after_ack':frames=[reply]
         else:frames=[reply,started,*events]
         for value in frames:
-            try:print(json.dumps(value),flush=True)
+            line=json.dumps(value)
+            if value is reply and mode=='duplicate_rpc_id':line=line.replace('{"id": 2,','{"id": 99, "id": 2,',1)
+            if value is reply and mode=='duplicate_turn_id':line=line.replace('"id": "fake-turn"','"id": "competing", "id": "fake-turn"',1)
+            try:print(line,flush=True)
             except BrokenPipeError:return
+        if mode=='trailing_frame':print(json.dumps({'method':'unexpected/trailing','params':{}}),flush=True)
+        if mode=='stdout_held':
+            # Direct child returns normally; its inert descendant inherits only
+            # the stdout pipe and outlives the watchdog deadline.
+            subprocess.Popen([sys.executable,SELF,'stdout-holder'],stdin=subprocess.DEVNULL,
+                             stdout=sys.stdout,stderr=subprocess.DEVNULL,start_new_session=os.name!='nt')
+            deadline=time.monotonic()+2
+            while not Path('stdout-holder-ready').exists():
+                if time.monotonic()>deadline:raise RuntimeError('stdout_holder_start')
+                time.sleep(.01)
         return
 
 
+def stdout_holder():
+    import stat
+    assert stat.S_ISFIFO(os.fstat(sys.stdout.fileno()).st_mode),'stdout_not_pipe'
+    Path('stdout-holder-ready').write_text('ready')
+    time.sleep(30)
+
+
 def controller(mode):
-    if os.name=='nt' and mode=='stall':start_relay()
+    if os.name=='nt' and mode in STALL_MODES:start_relay()
     with (Path.cwd()/'client-stderr').open('wb') as err:
         p=subprocess.Popen([sys.executable,SELF,'server',mode],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,close_fds=True)
+        # Observe the real direct child wait (no fabricated return code).
+        if mode in ('stdout_held','trailing_frame'):
+            wait=p.wait
+            def observed_wait(*args,**kwargs):
+                code=wait(*args,**kwargs)
+                if code==0:Path('direct-child-exited').write_text('clean')
+                return code
+            p.wait=observed_wait
         j=PhaseJournal.create(Path.cwd()/'journal')
         try:
             append=j.append
@@ -73,13 +103,13 @@ def verify_receipt(root,mode,stalled):
     assert (root/'submission-count').read_text().splitlines()==(['thread','turn'] if expected_turn else ['thread'])
     assert ('turn_write_intent' in phases)==expected_turn
     assert ('turn_flushed' in phases)==expected_turn
-    bound=mode in ('response_first','event_first','after_ack','failed')
+    bound=mode in (*TERMINAL_MODES,'after_ack','failed')
     assert ('turn_acknowledged' in phases)==bound
     assert ('turn_candidate_observed' in phases)==(mode in ('event_first','missing','conflicting'))
-    assert ('turn_started_observed' in phases)==(mode in ('response_first','event_first','failed'))
-    assert ('terminal_completed' in phases)==(mode in ('response_first','event_first'))
+    assert ('turn_started_observed' in phases)==(mode in (*TERMINAL_MODES,'failed'))
+    assert ('terminal_completed' in phases)==(mode in TERMINAL_MODES)
     assert ('terminal_failed' in phases)==(mode=='failed')
-    assert ('telemetry_validated' in phases)==(mode in ('response_first','event_first'))
+    assert ('telemetry_validated' in phases)==(mode in TERMINAL_MODES)
     ordered=['turn_write_intent','turn_flushed','turn_candidate_observed','turn_acknowledged',
              'turn_started_observed','terminal_completed','terminal_failed','telemetry_validated']
     observed=[phases.index(phase) for phase in ordered if phase in phases]
@@ -91,9 +121,19 @@ def verify_receipt(root,mode,stalled):
                   'missing':'local_eof','after_ack':'local_eof','failed':'refused',
                   'malformed':'unexpected_envelope','foreign':'unexpected_envelope',
                   'rejected':'rpc_error','conflicting':'unexpected_envelope','bad_id':'invalid_result_shape',
-                  'journal_intent':'journal_failure','journal_ack':'journal_failure'}
+                  'duplicate_rpc_id':'unexpected_envelope','duplicate_turn_id':'unexpected_envelope',
+                  'journal_intent':'journal_failure','journal_ack':'journal_failure',
+                  'trailing_frame':'unexpected_notification'}
         assert receipt=={'verdict':expected[mode],'provider_admission_known':False,'runnable':False},receipt
         assert phases[-2:]==['client_cleanup_started','client_cleanup_complete']
+    if mode in ('trailing_frame','stdout_held'):
+        assert (root/'direct-child-exited').read_text()=='clean'
+        if mode=='trailing_frame':
+            assert any(r['phase']=='refused' and r['reason']=='post_validation' for r in records)
+        else:
+            assert (root/'stdout-holder-ready').read_text()=='ready'
+            assert not (root/'capture'/'stdout.raw').read_bytes(),'unexpected_final_worker_receipt'
+            assert 'client_cleanup_started' not in phases,'worker_still_blocked_before_cleanup'
     assert all(set(r)=={'phase','reason','monotonic_ms'} for r in records)
     assert all(x not in (root/'journal').read_text() for x in ('fake-thread','fake-turn','synthetic','input','TELEMETRY_OK','DONE'))
 
@@ -140,12 +180,13 @@ def check():
     try:
         for mode in MODES+('observer_error','wait_error'):
             positive.clear();released.clear();base_closed.clear()
-            stalled=mode in ('stall','observer_error','wait_error')
+            actual_mode='stall' if mode in ('observer_error','wait_error') else mode
+            stalled=actual_mode in STALL_MODES
             with tempfile.TemporaryDirectory(prefix='egca-offline-supervision-') as tmp:
                 root=Path(tmp)
                 result=None;observer_failed=False;wait_failed=False
                 try:
-                    result=h.bounded_process([sys.executable,SELF,'controller','stall' if stalled else mode],root,{k:os.environ[k] for k in ('SystemRoot','WINDIR') if k in os.environ},5,root/'capture')
+                    result=h.bounded_process([sys.executable,SELF,'controller',actual_mode],root,{k:os.environ[k] for k in ('SystemRoot','WINDIR') if k in os.environ},5,root/'capture')
                 except AssertionError as exc:
                     if mode!='observer_error' or str(exc)!='synthetic_observer_error':raise
                     observer_failed=True
@@ -157,10 +198,14 @@ def check():
                 assert observer_failed==(mode=='observer_error')
                 assert wait_failed==(mode=='wait_error')
                 assert all(base_closed) and all(released) and not handles
-                verify_receipt(root,'stall' if stalled else mode,stalled)
+                verify_receipt(root,actual_mode,stalled)
                 if result is not None:assert result['timeout']==stalled
                 if stalled:
-                    assert (root/'stalled-child-ready').read_text()=='ready'
+                    if actual_mode=='stall':assert (root/'stalled-child-ready').read_text()=='ready'
+                    if result is not None:
+                        # The timeout flag is decisive even if Windows reports exit code zero.
+                        assert result['elapsed_seconds']<15,'watchdog_not_bounded'
+                    assert not (root/'capture'/'stdout.raw').read_bytes(),'unexpected_final_worker_receipt'
                     assert max(positive)>=3,'controller_child_and_relay_not_observed'
                     verify_relay_closed(root)
                 else:
@@ -170,6 +215,8 @@ def check():
                 assert all(x not in records for x in ('fake-thread','fake-turn','synthetic','input'))
                 print(json.dumps({'mode':mode,'no_second_submission':True,'turn_submitted':mode!='journal_intent','watchdog_timeout':result['timeout'] if result else None,
                     'observed_process_handles_signaled':True,'stalled_tree_observed':stalled,'relay_positive_then_refused':stalled,
+                    'direct_child_exit_observed':actual_mode in ('stdout_held','trailing_frame'),
+                    'post_terminal_final_receipt_absent':actual_mode in ('stdout_held','trailing_frame'),
                     'observer_failure_injected':observer_failed,'wait_failure_injected':wait_failed,
                     'base_close_completed':all(base_closed),'synchronization_handles_released':all(released),
                     'provider_invoked':False,'runnable':False}),flush=True)
@@ -190,7 +237,7 @@ def inert_relay():
 
 def start_relay():
     import socket
-    # Local Unix socket only; never forwards requests.
+    # Local Unix socket or Windows loopback only; never forwards requests.
     subprocess.Popen([sys.executable,SELF,'inert-relay'],start_new_session=os.name!='nt')
     deadline=time.monotonic()+2
     marker=Path('relay-port' if os.name=='nt' else 'offline-relay.sock')
@@ -232,9 +279,13 @@ def check_linux():
             argv=['/usr/bin/unshare','--net','--pid','--fork','--mount-proc',sys.executable,SELF,'linux-controller',mode]
             result=h.bounded_process(argv,root,{'PATH':'/usr/bin:/bin','PYTHONDONTWRITEBYTECODE':'1'},2 if mode=='stall' else 5,root/'capture')
             assert (root/'relay-positive').read_text()=='reachable'
-            verify_receipt(root,mode,mode=='stall')
-            assert result['timeout']==(mode=='stall')
-            if mode=='stall':assert (root/'stalled-child-ready').read_text()=='ready'
+            stalled=mode in STALL_MODES
+            verify_receipt(root,mode,stalled)
+            assert result['timeout']==stalled
+            if stalled:
+                if mode=='stall':assert (root/'stalled-child-ready').read_text()=='ready'
+                assert result['elapsed_seconds']<15,'watchdog_not_bounded'
+                assert not (root/'capture'/'stdout.raw').read_bytes(),'unexpected_final_worker_receipt'
             else:assert result['exit_code']==0
             assert not (root/'client-stderr').read_bytes()
             assert not (root/'capture'/'stderr.raw').read_bytes()
@@ -242,16 +293,19 @@ def check_linux():
             # Exact staged script path is unique to this rehearsal; inspect only
             # exit status, never publish process inventory or identifiers.
             import re
-            survivor=subprocess.run(['/usr/bin/pgrep','-f',re.escape(SELF)+r' (linux-controller|server|inert-relay)'],capture_output=True)
+            survivor=subprocess.run(['/usr/bin/pgrep','-f',re.escape(SELF)+r' (linux-controller|server|inert-relay|stdout-holder)'],capture_output=True)
             assert survivor.returncode==1,'fake_process_survived_or_inventory_failed'
             print(json.dumps({'mode':mode,'no_second_submission':True,'turn_submitted':mode!='journal_intent','watchdog_timeout':result['timeout'],
                 'relay_positive_then_refused':True,'fake_processes_absent':True,
+                'direct_child_exit_observed':mode in ('stdout_held','trailing_frame'),
+                'post_terminal_final_receipt_absent':mode in ('stdout_held','trailing_frame'),
                 'provider_route_used':False,'runnable':False}),flush=True)
 
 if __name__=='__main__':
     if sys.argv[1:]==['check']:check()
     elif sys.argv[1:]==['check-linux']:check_linux()
     elif sys.argv[1:]==['inert-relay']:inert_relay()
+    elif sys.argv[1:]==['stdout-holder']:stdout_holder()
     elif len(sys.argv)==3 and sys.argv[2] in MODES and sys.argv[1] in ('controller','server','linux-controller'):
         globals()[sys.argv[1].replace('-','_')](sys.argv[2])
     else:raise SystemExit('fixed offline actions only')

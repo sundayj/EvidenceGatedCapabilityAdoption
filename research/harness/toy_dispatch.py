@@ -212,12 +212,14 @@ def _protocol(proc, record, exact_run, clock, journal):
 
 
 def client_exchange(proc, record, exact, journal=None, clock=time.time):
-    """Existing client lifecycle with diagnostic hooks; cleanup never depends on logging."""
+    """Exchange under the caller's whole-tree watchdog; cleanup does not depend on logging."""
     try:
         mark(journal,'native_started')
         result=protocol(proc,record,exact,clock,journal)
         proc.stdin.close()
         if proc.wait(timeout=3)!=0:raise h.Refusal('client_exit')
+        # A size limit is not a time limit: descendants can still hold the pipe.
+        # The outer watchdog must cover this EOF check and all cleanup.
         if proc.stdout.readline(16385):raise DiagnosticFailure('unexpected_notification')
         return result
     except Exception:

@@ -1,5 +1,5 @@
-"""Future-only offline acknowledgment diagnostics; not imported by live paths."""
-import json
+"""Sanitized local acknowledgment diagnostics; no dispatch or provider access."""
+from preflight import load_record
 from runner import Refusal
 from rehearse_supervision import response
 
@@ -21,7 +21,7 @@ class ObservedReader:
         line=self.stream.readline()
         if not line:self.category='local_eof';return line
         try:
-            value=json.loads(line)
+            value=load_record(line)
             if isinstance(value,dict):
                 if 'method' in value and value.get('method') not in self.allowed:
                     self.category='unexpected_notification'

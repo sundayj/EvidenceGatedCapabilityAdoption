@@ -14,6 +14,7 @@ import tempfile
 import time
 import runner as h
 import toy_native_adapter as adapter
+from preflight import load_record
 from toy_controller import fresh, reserve
 from test_toy_controller import example
 from test_toy_native_adapter import native
@@ -35,7 +36,8 @@ def send_frame(proc, frame, *, real=False):
 
 
 def decode_frame(line):
-    frame=json.loads(line)
+    # Reuse the strict preflight JSON loader before identity correlation.
+    frame=load_record(line)
     if not isinstance(frame,dict):raise h.Refusal('frame_schema')
     # Pinned server adds transport timing to notifications; not a tool receipt.
     if 'emittedAtMs' in frame:
