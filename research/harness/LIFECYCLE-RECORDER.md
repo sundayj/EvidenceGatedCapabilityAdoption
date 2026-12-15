@@ -120,3 +120,22 @@ supervisor cleanup and transport seam before use. Journal-failure and competing-
 refusal remain covered by the existing focused replay tests. Neither historical
 consumed attempt's ambiguity is resolved. No study readiness or fresh live attempt
 is authorized by this result.
+
+### Observer failure cleanup follow-through
+
+The test-only ObservedJob.close now calls the base close in `finally`, including
+when job membership observation or process-handle acquisition raises. The check
+waits for observed process handles and releases every opened synchronization
+handle in a separate `finally`, including assertion failures. No production
+supervisor or live guard changed.
+
+The same CLI now passes 11 cases: the original nine plus observer_error and
+wait_error. Both use the real stalled fake controller/child and two-second cap.
+Observer_error injects a fixed exception after acquiring process handles but
+before base close; wait_error injects an assertion after checking termination.
+Both verify base closure, at least two observed processes terminated, successful
+release of all opened synchronization handles, and exactly one synthetic turn
+submission. Observer_error reports watchdog_timeout=null because the supervisor
+result did not return; it does not invent a returned timeout receipt. Injection
+qualifies exception cleanup, not an actual Windows API failure. The unchanged
+toy guard suite also passed all 33 tests. No guest or native runtime was started.
