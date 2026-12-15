@@ -67,3 +67,56 @@ waited with a three-second subprocess timeout. No native app-server is invoked.
 Command: `.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p test_pending_lifecycle.py`.
 Existing toy guard regression command above is unchanged. No frozen or staged
 artifact, manifest, preregistration or consumed reservation was modified.
+## Actual Windows launcher-supervisor seam (offline fake only)
+
+The next check calls the unchanged `runner.bounded_process` used by the launcher,
+with a fixed Python controller and fake app-server child. It does not call the
+live dispatch entry or native Codex. No consumed reservation, staged runtime,
+manifest, or production guard is changed. Native Goal control was unavailable;
+this was continuous engineering against the requested objective, not native Goal
+activation.
+
+Reproduce from the repository root on Windows with the existing Python environment:
+
+1. Confirm the research branch and a clean checkout. Keep the disposable guest
+   stopped. This check needs no guest, provider, account, network route or login.
+2. Run `.harness-local/venv/Scripts/python.exe research/harness/rehearse_lifecycle.py check`.
+   The fixed CLI creates temporary directories, starts the fake controller using
+   the real launcher supervisor, and exchanges synthetic thread/start and turn/start
+   frames over pipes. Only SystemRoot/WINDIR are inherited into the fake process.
+3. Expect nine JSON receipts: response_first, event_first, missing, after_ack,
+   failed, malformed, foreign, rejected, stall. All report one_submission=true,
+   provider_invoked=false and runnable=false. Only stall reports watchdog_timeout=true.
+   Missing reply remains an unbound candidate; EOF after acknowledgment has no
+   terminal outcome; explicit rejection and malformed/foreign refusal stay distinct.
+   Terminal failed is not success. No second submission or replay exists.
+4. In stall, the fake child writes a static readiness marker then really sleeps
+   for 30 seconds while its controller blocks on the pipe. The independent two-second
+   supervisor deadline ends it. A test-only WindowsJob subclass queries actual job
+   membership just before close and opens synchronization handles, in memory only.
+   At least controller and child must be alive there; all observed process handles
+   must subsequently signal termination within two seconds. This observes process
+   death rather than merely disappearance of an output file. No process IDs are
+   persisted. The subclass does not change job configuration or termination behavior.
+5. Rerun focused regressions with `-m unittest discover -s research/harness -p`
+   for `test_pending_lifecycle.py`, `test_lifecycle_recorder.py`,
+   `test_ack_diagnostics.py`, and `'test_toy*.py'` using the same Python executable.
+   Inspect `git diff --check`. Temporary synthetic files are removed by the check.
+
+Observed: all nine CLI cases passed; 3 pending-correlation, 3 lifecycle/transfer,
+2 diagnostic and 33 toy guard tests passed. Records contain only fixed labels,
+booleans, enum outcomes and journal timing; fake IDs/items/frames are not journaled.
+Synthetic submission-count files contain only thread/turn labels. Captured stdout
+is the sanitized verdict and client stderr is asserted empty.
+
+Limits for reuse by another family: replace only fixed synthetic frame builders
+and validate that family's documented correlation/terminal semantics separately;
+never infer provider admission from lifecycle receipts. This qualifies the actual
+Windows bounded-process helper with a controller/client tree, not the full Linux
+unshare/relay/credential boundary or native startup/telemetry. Those prior controls
+were not rerun; no Linux, arbitrary breakaway-process, authenticated isolation or
+model-execution claim follows. A family using another OS must qualify its own
+supervisor cleanup and transport seam before use. Journal-failure and competing-ID
+refusal remain covered by the existing focused replay tests. Neither historical
+consumed attempt's ambiguity is resolved. No study readiness or fresh live attempt
+is authorized by this result.
