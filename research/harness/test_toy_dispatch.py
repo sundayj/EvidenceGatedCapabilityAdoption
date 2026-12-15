@@ -39,6 +39,18 @@ def transport(values):
 
 
 class DispatchTests(unittest.TestCase):
+    def test_prospective_instrumented_ceiling(self):
+        from toy_controller import fresh as historical
+        for percent in (12,15):
+            r=evidence()
+            for window in r['pre']['windows'].values():window['used_percent']=percent
+            d.guard(r,h.digest(h.canonical(r)),100)
+            with self.assertRaises(h.Refusal):historical(r['pre'],100,d.binding(r['runtime']))
+        for percent in (16,None,float('nan'),True):
+            r=evidence()
+            r['pre']['windows']['extra']={'used_percent':percent,'resets_at':1000}
+            with self.assertRaises(h.Refusal):d.guard(r,h.digest(h.canonical(r)),100)
+
     def test_exact_startup_warning_once_only(self):
         warning={'method':'configWarning','params':copy.deepcopy(d.BWRAP_WARNING)}
         reply={'id':0,'result':{'ok':True}}

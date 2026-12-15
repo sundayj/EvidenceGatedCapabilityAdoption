@@ -1,5 +1,15 @@
 # One instrumented toy attempt: coordinator review handoff
 
+Prospective owner decision: after the historical 12%-used hold under the 10%
+ceiling, the owner authorized proceeding at 20:16 Eastern on December 14, 2026.
+The pending instrumented toy now permits at most 15% used in **each** observed
+window. Attribution to concurrent work is unknown. This is not a token conversion
+or spend guarantee. Historical `fresh` remains at 10%; only the instrumented
+dispatch guard uses the new fixed ceiling. All other predicates remain unchanged.
+The older 10% instructions below are retained as historical evidence and are
+superseded only for this pending instrumented toy. No study change or dispatch
+is authorized by this document itself.
+
 This is the prospective activation for the owner's newly authorized, separately
 instrumented toy check. It is not a study run. No actual reservation, guest
 startup, route, client session or inference occurred while preparing this change.

@@ -12,6 +12,15 @@ MARKER = 'TELEMETRY_OK'
 
 
 def fresh(receipt, now, binding):
+    return _fresh(receipt, now, binding, 10)
+
+
+def fresh_instrumented(receipt, now, binding):
+    """Prospective owner-approved ceiling for the pending instrumented toy only."""
+    return _fresh(receipt, now, binding, 15)
+
+
+def _fresh(receipt, now, binding, ceiling):
     keys = {'observed_at', 'binding', 'owner_match', 'chatgpt_only', 'credits',
             'reload_off', 'ordinary_usage_allowed', 'windows', 'evidence_sha256'}
     if not isinstance(receipt, dict) or set(receipt) != keys:
@@ -32,7 +41,7 @@ def fresh(receipt, now, binding):
     for value in windows.values():
         if not isinstance(value, dict) or set(value) != {'used_percent','resets_at'}:
             raise Refusal('window_schema')
-        if type(value['used_percent']) is not int or not 0 <= value['used_percent'] <= 10:
+        if type(value['used_percent']) is not int or not 0 <= value['used_percent'] <= ceiling:
             raise Refusal('percentage_headroom')
         if not finite(value['resets_at']) or value['resets_at'] <= now+CAP_SECONDS:
             raise Refusal('reset_too_close_or_unknown')

@@ -13,7 +13,7 @@ import sys
 import time
 import runner as h
 import toy_native_adapter as adapter
-from toy_controller import fresh, reserve
+from toy_controller import fresh_instrumented as fresh, reserve
 from rehearse_supervision import INITIALIZE, INITIALIZED, decode_frame, response
 from phase_journal import PhaseJournal, mark
 
