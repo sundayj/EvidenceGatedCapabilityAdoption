@@ -96,3 +96,6 @@ then decide the narrowly scoped live telemetry/model policy work, if any, before
 considering a new dispatch. Do not jump from passing fake tests to four-arm execution.
 Preserve preregistered C-D primary comparison, margins, six-dimension composite,
 clustered analysis and multiplicity rules; no methodology change follows here.
+
+Prospective next decision (not dispatch approval):
+[common study settings and distinct telemetry evidence](COMMON-SETTINGS-DECISION.md).
