@@ -1,6 +1,7 @@
-"""Offline-only typed lifecycle replay. No transport, dispatch or provider access."""
+"""Typed local lifecycle correlation. No transport, dispatch or provider access."""
 from ack_diagnostics import DiagnosticFailure, journal_step
 from rehearse_supervision import decode_frame
+from phase_journal import mark
 
 class Recorder:
     def __init__(self, thread, turn, request_id, journal):
@@ -25,13 +26,13 @@ class Recorder:
                 if not isinstance(error,dict) or type(error.get('code')) is not int or not isinstance(error.get('message'),str):
                     raise DiagnosticFailure('unexpected_envelope')
                 if self.started or self.terminal:raise DiagnosticFailure('unexpected_envelope')
-                journal_step(lambda:self.journal.append('refused','before_turn'))
+                journal_step(lambda:self.journal.append('refused','rpc_error') if self.journal is not None else None)
                 self.rejected=True;return
             if set(frame)!={'id','result'}:raise DiagnosticFailure('unexpected_envelope')
             result=frame['result']
             if not isinstance(result,dict):raise DiagnosticFailure('invalid_result_shape')
             self._turn(result.get('turn'),False)
-            journal_step(lambda:self.journal.append('turn_acknowledged'))
+            journal_step(lambda:mark(self.journal,'turn_acknowledged'))
             self.ack=True;return
         if set(frame)!={'method','params'} or frame['method'] not in ('turn/started','turn/completed'):
             raise DiagnosticFailure('unexpected_notification')
@@ -42,12 +43,12 @@ class Recorder:
         status=self._turn(p.get('turn'),terminal)
         if terminal:
             if not self.started or self.terminal:raise DiagnosticFailure('unexpected_envelope')
-            journal_step(lambda:self.journal.append('terminal_observed'))
+            journal_step(lambda:mark(self.journal,'terminal_'+status))
             self.terminal=status
         else:
             if self.started or self.terminal or status!='inProgress':raise DiagnosticFailure('unexpected_envelope')
             # Existing journal label describes local observation, not provider admission.
-            journal_step(lambda:self.journal.append('turn_started_observed'))
+            journal_step(lambda:mark(self.journal,'turn_started_observed'))
             self.started=True
     def _turn(self,value,terminal):
         if (not isinstance(value,dict) or value.get('id')!=self.turn or
@@ -90,7 +91,7 @@ class PendingRecorder:
                 if set(frame)=={'id','error'}:
                     e=frame['error']
                     if not isinstance(e,dict) or type(e.get('code')) is not int or not isinstance(e.get('message'),str):raise DiagnosticFailure('unexpected_envelope')
-                    journal_step(lambda:self.journal.append('refused','before_turn'))
+                    journal_step(lambda:self.journal.append('refused','rpc_error') if self.journal is not None else None)
                     self.rejected=True;return
                 if set(frame)!={'id','result'} or not isinstance(frame['result'],dict):raise DiagnosticFailure('unexpected_envelope')
                 turn=frame['result'].get('turn')
@@ -113,6 +114,7 @@ class PendingRecorder:
             elif (len(self.pending)!=1 or identity!=self.pending[0]['params']['turn']['id'] or status not in ('completed','failed','interrupted')):
                 raise DiagnosticFailure('unexpected_envelope')
             # Retain only bounded allowlisted metadata, never items or arbitrary fields.
+            journal_step(lambda:mark(self.journal,'turn_candidate_observed'))
             self.pending.append({'method':frame['method'],'params':{'threadId':self.thread,'turn':{'id':identity,'status':status,'items':[]}}})
         except Exception:
             self.broken=True

@@ -16,6 +16,8 @@ import toy_native_adapter as adapter
 from toy_controller import fresh_instrumented as fresh, reserve
 from rehearse_supervision import INITIALIZE, INITIALIZED, decode_frame, response
 from phase_journal import PhaseJournal, mark
+from lifecycle_recorder import PendingRecorder
+from ack_diagnostics import DiagnosticFailure, journal_step
 
 BASE = Path('/opt/egca-toy-instrumented')
 ATTEMPT = Path('/controller/toy-attempt-instrumented-01')
@@ -107,6 +109,11 @@ def startup_response(stream, identity, warning_state, methods=(), *, allow_warni
 def protocol(proc, record, exact_run, clock=time.time, journal=None):
     try:
         return _protocol(proc,record,exact_run,clock,journal)
+    except DiagnosticFailure as exc:
+        if journal is not None and exc.category!='journal_failure':
+            if not any(row['phase']=='refused' for row in journal.records()):
+                journal_step(lambda:journal.append('refused',exc.category))
+        raise
     except Exception:
         if journal is not None:journal.refuse()
         raise
@@ -116,7 +123,9 @@ def _protocol(proc, record, exact_run, clock, journal):
     """One connection, one submission. The caller must already own the reservation."""
     guard(record,exact_run,clock())
     def send(frame):
-        proc.stdin.write(json.dumps(frame)+'\n');proc.stdin.flush()
+        line=json.dumps(frame)+'\n'
+        if proc.stdin.write(line)!=len(line):raise h.Refusal('short_local_write')
+        proc.stdin.flush()
     warning_state=[False]
     def receive(identity, methods=()):
         return startup_response(proc.stdout,identity,warning_state,methods,allow_warning=identity!=2)
@@ -134,17 +143,31 @@ def _protocol(proc, record, exact_run, clock, journal):
     if any(n['params'].get('thread',{}).get('id')!=thread for n in notices):raise h.Refusal('thread_notice')
     mark(journal,'thread_acknowledged')
     guard(record,exact_run,clock())
-    mark(journal,'turn_write_intent')
+    recorder=PendingRecorder(thread,2,journal)
+    journal_step(lambda:mark(journal,'turn_write_intent'))
     send({'id':2,'method':'turn/start','params':adapter.requests(thread)})
-    mark(journal,'turn_flushed')
-    value,events=receive(2,('item/started','turn/started'))
-    turn=value['turn']['id']
-    if not isinstance(turn,str) or not turn:raise h.Refusal('turn_identity')
-    mark(journal,'turn_acknowledged')
-    for event in events:
-        if event['method']=='turn/started' and (event['params'].get('threadId')!=thread or event['params'].get('turn',{}).get('id')!=turn):
-            raise h.Refusal('turn_notice')
-    events=[e for e in events if e['method']!='turn/started']
+    journal_step(lambda:mark(journal,'turn_flushed'))
+    def read_turn_frame():
+        line=proc.stdout.readline(16385)
+        if not line:raise DiagnosticFailure('local_eof')
+        if len(line)>16384 or not line.endswith('\n'):raise DiagnosticFailure('unexpected_envelope')
+        try:return line,decode_frame(line)
+        except Exception:raise DiagnosticFailure('unexpected_envelope') from None
+    events=[]
+    while recorder.bound is None:
+        line,frame=read_turn_frame()
+        if 'id' in frame or frame.get('method') in ('turn/started','turn/completed'):
+            recorder.feed(line)
+            if recorder.rejected:raise DiagnosticFailure('rpc_error')
+        elif set(frame)=={'method','params'} and isinstance(frame['params'],dict):
+            if frame['method']=='remoteControl/status/changed':
+                if frame['params'].get('status')!='disabled':raise h.Refusal('remote_control_not_disabled')
+            elif frame['method']=='item/started' and not events:
+                events.append(frame)
+            else:raise DiagnosticFailure('unexpected_notification')
+        else:raise DiagnosticFailure('unexpected_envelope')
+    turn=recorder.bound.turn
+    if recorder.bound.terminal is not None:raise h.Refusal('incomplete_native_receipt')
     tool_delta='';final_delta='';final_delta_id=None
     def partial():
         try:adapter._validate_native(events,thread,turn)
@@ -152,16 +175,13 @@ def _protocol(proc, record, exact_run, clock, journal):
             if str(exc)!='incomplete_native_receipt':raise
     partial()
     while not events or events[-1]['method']!='turn/completed':
-        line=proc.stdout.readline()
-        if not line:raise h.Refusal('lost_event_stream_no_replay')
-        event=decode_frame(line)
+        line,event=read_turn_frame()
         if set(event)!={'method','params'}:raise h.Refusal('unexpected_frame')
         method,params=event['method'],event['params']
         if not isinstance(params,dict):raise h.Refusal('notification_params')
-        if method=='turn/started':
-            if params.get('threadId')!=thread or params.get('turn',{}).get('id')!=turn:
-                raise h.Refusal('turn_notice')
-            continue
+        if method in ('turn/started','turn/completed'):
+            recorder.feed(line)
+            if method=='turn/started':continue
         if method in ('item/commandExecution/outputDelta','item/agentMessage/delta'):
             if (set(params)!={'threadId','turnId','itemId','delta'} or
                 params['threadId']!=thread or params['turnId']!=turn or not isinstance(params['delta'],str)):
@@ -179,7 +199,7 @@ def _protocol(proc, record, exact_run, clock, journal):
         events.append(event)
         partial()  # Unknown actions/events refuse immediately, not after completion.
         if len(events)>32:raise h.Refusal('event_inventory_limit')
-    mark(journal,'terminal_observed')
+    if recorder.finish()['terminal_outcome']!='completed':raise h.Refusal('turn_failed_or_mismatch')
     verdict=adapter.validate_combined_proposal(events,thread,turn,synthetic_opt_in=True)
     if tool_delta and tool_delta!='TELEMETRY_OK':raise h.Refusal('incomplete_tool_delta')
     if final_delta_id is not None:
@@ -198,6 +218,7 @@ def client_exchange(proc, record, exact, journal=None, clock=time.time):
         result=protocol(proc,record,exact,clock,journal)
         proc.stdin.close()
         if proc.wait(timeout=3)!=0:raise h.Refusal('client_exit')
+        if proc.stdout.readline(16385):raise DiagnosticFailure('unexpected_notification')
         return result
     except Exception:
         if journal is not None:journal.refuse()

@@ -15,7 +15,7 @@ def native():
     return [item('item/started',command),item('item/completed',end),
         item('item/completed',{'type':'agentMessage','id':'final-one','text':'DONE'}),
         {'method':'thread/tokenUsage/updated','params':{'threadId':'fake-thread','turnId':'fake-turn','tokenUsage':{'last':usage,'total':usage}}},
-        {'method':'turn/completed','params':{'threadId':'fake-thread','turn':{'id':'fake-turn','status':'completed','error':None}}}]
+        {'method':'turn/completed','params':{'threadId':'fake-thread','turn':{'id':'fake-turn','status':'completed','error':None,'items':[end,{'type':'agentMessage','id':'final-one','text':'DONE'}]}}}]
 
 
 class NativeTests(unittest.TestCase):

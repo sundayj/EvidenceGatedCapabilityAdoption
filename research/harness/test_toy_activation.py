@@ -68,13 +68,15 @@ class ActivationTests(unittest.TestCase):
             rows=[json.loads(x) for x in before.get('phases.jsonl',b'').splitlines()]
             return reserved,calls,requests,rows,before,stream.getvalue()
 
-    def test_exact_entry_success_and_no_replay(self):
+    def test_exact_entry_new_receipts_remain_closed_and_no_replay(self):
         reserved,calls,requests,rows,files,output=self.invoke(evidence())
         self.assertTrue(reserved);self.assertEqual(len(calls),1)
         self.assertEqual(sum(x['method']=='turn/start' for x in requests),1)
         self.assertIn('telemetry_validated',[r['phase'] for r in rows])
-        self.assertEqual(rows[-1]['phase'],'cleanup_complete')
-        self.assertIn('outcome.json',files)
+        self.assertIn('cleanup_complete',[r['phase'] for r in rows])
+        self.assertIn('terminal_completed',[r['phase'] for r in rows])
+        self.assertEqual(rows[-1]['reason'],'post_validation')
+        self.assertNotIn('outcome.json',files)  # Historical activation inventory is unchanged.
         self.assertNotIn('fake-thread',output)
 
     def test_failures_and_ambiguity(self):
@@ -85,7 +87,7 @@ class ActivationTests(unittest.TestCase):
                 self.assertIn('cleanup_complete',[r['phase'] for r in rows])
                 if mode=='artifact':self.assertEqual(rows[-1]['reason'],'post_validation')
                 if mode in ('lost','malformed'):
-                    self.assertIn('write_ambiguous',[r['reason'] for r in rows])
+                    self.assertIn({'lost':'local_eof','malformed':'unexpected_envelope'}[mode],[r['reason'] for r in rows])
                 if mode=='pre_start':self.assertEqual(requests,[])
 
     def test_stale_or_unknown_refuses_before_reservation(self):

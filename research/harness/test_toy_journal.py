@@ -44,7 +44,7 @@ class JournalTests(unittest.TestCase):
 
     def test_fake_failure_boundaries_and_cleanup(self):
         unsupported=frames();unsupported.insert(4,{'method':'unknown/private','params':{}})
-        cases=[('lost',frames()[:3],0,'write_ambiguous'),
+        cases=[('lost',frames()[:3],0,'local_eof'),
                ('unsupported',unsupported,0,'telemetry'),
                ('post_validation',frames(),1,'post_validation')]
         for name,values,exit_code,reason in cases:
@@ -72,9 +72,27 @@ class JournalTests(unittest.TestCase):
                 if phase=='turn_write_intent':raise OSError('journal write failed')
                 append(phase,reason)
             try:
-                with patch.object(j,'append',side_effect=fail_intent),self.assertRaises(OSError):
+                with patch.object(j,'append',side_effect=fail_intent),self.assertRaises(d.DiagnosticFailure):
                     d.client_exchange(proc,r,d.h.digest(d.h.canonical(r)),j,lambda:100)
                 self.assertNotIn('"method": "turn/start"',proc.stdin.getvalue())
+                self.assertTrue(proc.killed)
+            finally:j.close()
+
+    def test_short_turn_write_never_marks_flush_or_replays(self):
+        class ShortStream(KeptStream):
+            def write(self,line):
+                if '"method": "turn/start"' in line:
+                    super().write(line[:len(line)//2]);return len(line)//2
+                return super().write(line)
+        with tempfile.TemporaryDirectory() as tmp:
+            j=PhaseJournal.create(Path(tmp)/'journal');proc=FakeClient(frames());proc.stdin=ShortStream();r=evidence()
+            try:
+                with self.assertRaises(d.h.Refusal):d.client_exchange(proc,r,d.h.digest(d.h.canonical(r)),j,lambda:100)
+                phases=[row['phase'] for row in j.records()]
+                self.assertIn('turn_write_intent',phases)
+                self.assertNotIn('turn_flushed',phases)
+                self.assertNotIn('turn_acknowledged',phases)
+                self.assertLessEqual(proc.stdin.getvalue().count('"method": "turn/start"'),1)
                 self.assertTrue(proc.killed)
             finally:j.close()
 

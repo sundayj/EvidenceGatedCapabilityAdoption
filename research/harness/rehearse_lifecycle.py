@@ -3,16 +3,21 @@ import ctypes,json,os,subprocess,sys,tempfile,time
 from pathlib import Path
 import runner as h
 from phase_journal import PhaseJournal
-from lifecycle_recorder import PendingRecorder
-from rehearse_supervision import send_frame,response
-from test_lifecycle_recorder import event,ack
+from ack_diagnostics import DiagnosticFailure
+from test_toy_dispatch import evidence, start, turn_reply
+from test_toy_native_adapter import native
+import toy_dispatch as dispatch
 SELF=str(Path(__file__).resolve())
-MODES=('response_first','event_first','missing','after_ack','failed','malformed','foreign','rejected','stall')
+MODES=('response_first','event_first','missing','after_ack','failed','malformed','foreign','rejected','conflicting','bad_id','journal_intent','journal_ack','stall')
 
 def server(mode):
     for line in sys.stdin:
         frame=json.loads(line)
         method=frame['method']
+        if method=='initialize':
+            print(json.dumps({'id':0,'result':{'userAgent':'fake-codex/0.154.0'}}),flush=True)
+            continue
+        if method=='initialized':continue
         with open('submission-count','a') as f:f.write('thread\n' if method=='thread/start' else 'turn\n')
         if method=='thread/start':
             print(json.dumps({'id':1,'result':{'thread':{'id':'fake-thread'}}}),flush=True)
@@ -21,35 +26,77 @@ def server(mode):
         if mode=='stall':
             Path('stalled-child-ready').write_text('ready')
             time.sleep(30)
-        if mode=='missing':print(event('turn/started'),flush=True);return
         if mode=='malformed':print('{bad',flush=True);return
-        if mode=='foreign':print(event('turn/started',thread='foreign'),flush=True);return
         if mode=='rejected':
             print(json.dumps({'id':2,'error':{'code':-1,'message':'synthetic'}}),flush=True);return
-        frames=[event('turn/started'),ack()] if mode=='event_first' else [ack(),event('turn/started')]
-        if mode=='after_ack':frames=[ack()]
-        else:frames.append(event('turn/completed','failed' if mode=='failed' else 'completed'))
-        for value in frames:print(value,flush=True)
+        reply=turn_reply();started=start();events=native()
+        if mode=='foreign':started['params']['threadId']='foreign'
+        if mode=='conflicting':reply['result']['turn']['id']='conflicting'
+        if mode=='bad_id':reply['result']['turn']['id']={}
+        if mode=='failed':events[-1]['params']['turn']['status']='failed'
+        if mode=='missing':frames=[started]
+        elif mode in ('event_first','foreign','conflicting'):frames=[started,reply,*events]
+        elif mode=='after_ack':frames=[reply]
+        else:frames=[reply,started,*events]
+        for value in frames:
+            try:print(json.dumps(value),flush=True)
+            except BrokenPipeError:return
         return
 
+
 def controller(mode):
+    if os.name=='nt' and mode=='stall':start_relay()
     with (Path.cwd()/'client-stderr').open('wb') as err:
         p=subprocess.Popen([sys.executable,SELF,'server',mode],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,close_fds=True)
         j=PhaseJournal.create(Path.cwd()/'journal')
         try:
-            send_frame(p,{'id':1,'method':'thread/start','params':{}})
-            thread=response(p.stdout,1,[])['thread']['id']
-            r=PendingRecorder(thread,2,j)
-            j.append('turn_write_intent')
-            send_frame(p,{'id':2,'method':'turn/start','params':{'threadId':thread,'input':[]}})
-            j.append('turn_flushed')
+            append=j.append
+            def inject(phase,reason='none'):
+                if (mode,phase) in (('journal_intent','turn_write_intent'),('journal_ack','turn_acknowledged')):
+                    raise OSError('synthetic_journal_failure')
+                append(phase,reason)
+            j.append=inject
+            record=evidence()
             try:
-                for line in p.stdout:r.feed(line)
-            except Exception:pass  # Recorder seals refusal; no values are logged.
-            print(json.dumps(r.finish()),flush=True)
-        finally:
-            j.close()
-            # The real outer supervisor owns descendant cleanup, including stall.
+                dispatch.client_exchange(p,record,h.digest(h.canonical(record)),j,lambda:100)
+                verdict='telemetry_validated'
+            except DiagnosticFailure as exc:verdict=exc.category
+            except Exception:verdict='refused'
+            print(json.dumps({'verdict':verdict,'provider_admission_known':False,'runnable':False}),flush=True)
+        finally:j.close()
+
+
+def verify_receipt(root,mode,stalled):
+    records=[json.loads(line) for line in (root/'journal').read_text().splitlines()]
+    phases=[r['phase'] for r in records]
+    expected_turn=mode!='journal_intent'
+    assert (root/'submission-count').read_text().splitlines()==(['thread','turn'] if expected_turn else ['thread'])
+    assert ('turn_write_intent' in phases)==expected_turn
+    assert ('turn_flushed' in phases)==expected_turn
+    bound=mode in ('response_first','event_first','after_ack','failed')
+    assert ('turn_acknowledged' in phases)==bound
+    assert ('turn_candidate_observed' in phases)==(mode in ('event_first','missing','conflicting'))
+    assert ('turn_started_observed' in phases)==(mode in ('response_first','event_first','failed'))
+    assert ('terminal_completed' in phases)==(mode in ('response_first','event_first'))
+    assert ('terminal_failed' in phases)==(mode=='failed')
+    assert ('telemetry_validated' in phases)==(mode in ('response_first','event_first'))
+    ordered=['turn_write_intent','turn_flushed','turn_candidate_observed','turn_acknowledged',
+             'turn_started_observed','terminal_completed','terminal_failed','telemetry_validated']
+    observed=[phases.index(phase) for phase in ordered if phase in phases]
+    assert observed==sorted(observed), 'receipt_phase_order'
+    assert all(phases.count(phase)<=1 for phase in ordered)
+    if not stalled:
+        receipt=json.loads((root/'capture'/'stdout.raw').read_text())
+        expected={'response_first':'telemetry_validated','event_first':'telemetry_validated',
+                  'missing':'local_eof','after_ack':'local_eof','failed':'refused',
+                  'malformed':'unexpected_envelope','foreign':'unexpected_envelope',
+                  'rejected':'rpc_error','conflicting':'unexpected_envelope','bad_id':'invalid_result_shape',
+                  'journal_intent':'journal_failure','journal_ack':'journal_failure'}
+        assert receipt=={'verdict':expected[mode],'provider_admission_known':False,'runnable':False},receipt
+        assert phases[-2:]==['client_cleanup_started','client_cleanup_complete']
+    assert all(set(r)=={'phase','reason','monotonic_ms'} for r in records)
+    assert all(x not in (root/'journal').read_text() for x in ('fake-thread','fake-turn','synthetic','input','TELEMETRY_OK','DONE'))
+
 
 def check():
     if os.name!='nt':raise h.Refusal('windows_supervisor_check_only')
@@ -98,7 +145,7 @@ def check():
                 root=Path(tmp)
                 result=None;observer_failed=False;wait_failed=False
                 try:
-                    result=h.bounded_process([sys.executable,SELF,'controller','stall' if stalled else mode],root,{k:os.environ[k] for k in ('SystemRoot','WINDIR') if k in os.environ},2 if stalled else 5,root/'capture')
+                    result=h.bounded_process([sys.executable,SELF,'controller','stall' if stalled else mode],root,{k:os.environ[k] for k in ('SystemRoot','WINDIR') if k in os.environ},5,root/'capture')
                 except AssertionError as exc:
                     if mode!='observer_error' or str(exc)!='synthetic_observer_error':raise
                     observer_failed=True
@@ -110,24 +157,19 @@ def check():
                 assert observer_failed==(mode=='observer_error')
                 assert wait_failed==(mode=='wait_error')
                 assert all(base_closed) and all(released) and not handles
-                assert (root/'submission-count').read_text().splitlines()==['thread','turn']
+                verify_receipt(root,'stall' if stalled else mode,stalled)
                 if result is not None:assert result['timeout']==stalled
                 if stalled:
                     assert (root/'stalled-child-ready').read_text()=='ready'
-                    assert max(positive)>=2,'controller_and_child_not_observed'
+                    assert max(positive)>=3,'controller_child_and_relay_not_observed'
+                    verify_relay_closed(root)
                 else:
                     assert result['exit_code']==0
-                    receipt=json.loads((root/'capture'/'stdout.raw').read_text())
-                    assert receipt['request_bound']==(mode in ('response_first','event_first','after_ack','failed'))
-                    assert receipt['recorder_refused']==(mode in ('malformed','foreign'))
-                    assert receipt['explicit_rpc_rejection']==(mode=='rejected')
-                    assert receipt['terminal_outcome']==('failed' if mode=='failed' else 'completed' if mode in ('response_first','event_first') else None)
-                    assert receipt['provider_admission_known'] is False and receipt['runnable'] is False
                 assert not (root/'client-stderr').read_bytes()
                 records=(root/'journal').read_text()
                 assert all(x not in records for x in ('fake-thread','fake-turn','synthetic','input'))
-                print(json.dumps({'mode':mode,'one_submission':True,'watchdog_timeout':result['timeout'] if result else None,
-                    'observed_process_handles_signaled':True,'stalled_tree_observed':stalled,
+                print(json.dumps({'mode':mode,'no_second_submission':True,'turn_submitted':mode!='journal_intent','watchdog_timeout':result['timeout'] if result else None,
+                    'observed_process_handles_signaled':True,'stalled_tree_observed':stalled,'relay_positive_then_refused':stalled,
                     'observer_failure_injected':observer_failed,'wait_failure_injected':wait_failed,
                     'base_close_completed':all(base_closed),'synchronization_handles_released':all(released),
                     'provider_invoked':False,'runnable':False}),flush=True)
@@ -138,25 +180,45 @@ def check():
 
 def inert_relay():
     import socket
-    with socket.socket(socket.AF_UNIX) as listener:
-        listener.bind('offline-relay.sock');listener.listen()
+    with socket.socket(socket.AF_INET if os.name=='nt' else socket.AF_UNIX) as listener:
+        listener.bind(('127.0.0.1',0) if os.name=='nt' else 'offline-relay.sock')
+        listener.listen()
+        if os.name=='nt':Path('relay-port').write_text(str(listener.getsockname()[1]))
         while True:
             connection,_=listener.accept()
             with connection:connection.sendall(b'OFFLINE_RELAY')
 
+def start_relay():
+    import socket
+    # Local Unix socket only; never forwards requests.
+    subprocess.Popen([sys.executable,SELF,'inert-relay'],start_new_session=os.name!='nt')
+    deadline=time.monotonic()+2
+    marker=Path('relay-port' if os.name=='nt' else 'offline-relay.sock')
+    while not marker.exists():
+        if time.monotonic()>deadline:raise AssertionError('relay_start')
+        time.sleep(.01)
+    with socket.socket(socket.AF_INET if os.name=='nt' else socket.AF_UNIX) as connection:
+        connection.settimeout(1)
+        connection.connect(('127.0.0.1',int(marker.read_text())) if os.name=='nt' else 'offline-relay.sock')
+        assert connection.recv(32)==b'OFFLINE_RELAY'
+    Path('relay-positive').write_text('reachable')
+
+
+def verify_relay_closed(root):
+    import socket
+    assert (root/'relay-positive').read_text()=='reachable'
+    with socket.socket(socket.AF_INET if os.name=='nt' else socket.AF_UNIX) as connection:
+        connection.settimeout(3 if os.name=='nt' else .3)
+        address=('127.0.0.1',int((root/'relay-port').read_text())) if os.name=='nt' else str(root/'offline-relay.sock')
+        try:connection.connect(address)
+        except (ConnectionRefusedError,FileNotFoundError):pass
+        else:raise AssertionError('relay_survived')
+
+
 def linux_controller(mode):
     import socket
     assert socket.if_nameindex()==[(1,'lo')],'network_namespace'
-    # A local fixed marker service, not a provider proxy or auth route.
-    subprocess.Popen([sys.executable,SELF,'inert-relay'],start_new_session=True)
-    deadline=time.monotonic()+2
-    while not Path('offline-relay.sock').exists():
-        if time.monotonic()>deadline:raise AssertionError('relay_start')
-        time.sleep(.01)
-    with socket.socket(socket.AF_UNIX) as connection:
-        connection.settimeout(1);connection.connect('offline-relay.sock')
-        assert connection.recv(32)==b'OFFLINE_RELAY'
-    Path('relay-positive').write_text('reachable')
+    start_relay()
     controller(mode)
     # Relay deliberately remains alive; PID namespace teardown owns cleanup.
 
@@ -170,31 +232,19 @@ def check_linux():
             argv=['/usr/bin/unshare','--net','--pid','--fork','--mount-proc',sys.executable,SELF,'linux-controller',mode]
             result=h.bounded_process(argv,root,{'PATH':'/usr/bin:/bin','PYTHONDONTWRITEBYTECODE':'1'},2 if mode=='stall' else 5,root/'capture')
             assert (root/'relay-positive').read_text()=='reachable'
-            assert (root/'submission-count').read_text().splitlines()==['thread','turn']
+            verify_receipt(root,mode,mode=='stall')
             assert result['timeout']==(mode=='stall')
             if mode=='stall':assert (root/'stalled-child-ready').read_text()=='ready'
-            else:
-                assert result['exit_code']==0
-                receipt=json.loads((root/'capture'/'stdout.raw').read_text())
-                assert receipt['request_bound']==(mode in ('response_first','event_first','after_ack','failed'))
-                assert receipt['candidate_observed_on_thread']==(mode=='missing')
-                assert receipt['recorder_refused']==(mode in ('malformed','foreign'))
-                assert receipt['explicit_rpc_rejection']==(mode=='rejected')
-                assert receipt['terminal_outcome']==('failed' if mode=='failed' else 'completed' if mode in ('response_first','event_first') else None)
-                assert not receipt['provider_admission_known'] and not receipt['runnable']
+            else:assert result['exit_code']==0
             assert not (root/'client-stderr').read_bytes()
             assert not (root/'capture'/'stderr.raw').read_bytes()
-            with socket.socket(socket.AF_UNIX) as connection:
-                connection.settimeout(.3)
-                try:connection.connect(str(root/'offline-relay.sock'))
-                except (ConnectionRefusedError,FileNotFoundError):pass
-                else:raise AssertionError('relay_survived')
+            verify_relay_closed(root)
             # Exact staged script path is unique to this rehearsal; inspect only
             # exit status, never publish process inventory or identifiers.
             import re
             survivor=subprocess.run(['/usr/bin/pgrep','-f',re.escape(SELF)+r' (linux-controller|server|inert-relay)'],capture_output=True)
             assert survivor.returncode==1,'fake_process_survived_or_inventory_failed'
-            print(json.dumps({'mode':mode,'one_submission':True,'watchdog_timeout':result['timeout'],
+            print(json.dumps({'mode':mode,'no_second_submission':True,'turn_submitted':mode!='journal_intent','watchdog_timeout':result['timeout'],
                 'relay_positive_then_refused':True,'fake_processes_absent':True,
                 'provider_route_used':False,'runnable':False}),flush=True)
 

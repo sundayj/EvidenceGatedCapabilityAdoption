@@ -99,7 +99,9 @@ def server(mode):
             events=native()
             if mode=='mismatch':events[0]['params']['threadId']='wrong'
             emit(dict(events[0],emittedAtMs=0))  # Notification before response.
-            emit({'id':message['id'],'result':{'turn':{'id':'fake-turn'}}})
+            from test_toy_dispatch import start, turn_reply
+            emit(start())
+            emit(turn_reply())
             for event in events[1:]:emit(event)
             sys.exit(0)
         else:sys.exit(3)
@@ -142,15 +144,16 @@ def controller(mode):
         for i,method in enumerate(('thread/start','turn/start'),1):
             params=adapter.requests(thread)
             send_frame(proc,{'id':i,'method':method,'params':params})
-            result=response(proc.stdout,i,events,('item/started',))
+            result=response(proc.stdout,i,events,('item/started','turn/started'))
             if i==1:thread=result['thread']['id']
             else:turn=result['turn']['id']
         events.extend(decode_frame(line) for line in proc.stdout)
+        events=[event for event in events if event['method']!='turn/started']
         verdict=adapter.validate_combined_proposal(events,thread,turn,synthetic_opt_in=True)
         fresh(record['post'],record['end'],record['binding'])
         emit(verdict)
     except h.Refusal as exc:
-        sys.exit(4 if str(exc)=='lost_response_no_replay' else 5)
+        sys.exit(4 if str(exc) in ('lost_response_no_replay','local_eof') else 5)
     except (ValueError, KeyError, TypeError):
         sys.exit(5)
     # Intentionally leave the relay: outer supervisor must clean it on normal exit.

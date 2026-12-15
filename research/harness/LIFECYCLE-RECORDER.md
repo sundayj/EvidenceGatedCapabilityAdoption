@@ -217,3 +217,79 @@ established. A subsequent serialized CLI check passed all 11 cases without code
 or timeout changes. Preserve the failed check as timing-sensitive negative
 evidence, not a pass. No model/attempt retry occurred: all are new disposable fake
 engineering fixtures. git diff --check passed.
+
+
+## Actual launcher response-path integration (research only)
+
+The qualification target is now `toy_dispatch.client_exchange` / `_protocol`,
+not a parallel fake protocol controller. The existing fake app-server and
+`runner.bounded_process` drive that path with synthetic, fixed evidence and the
+existing `PendingRecorder` and `PhaseJournal`. The existing marker/tool/usage
+validator remains separate from lifecycle correlation. A local short write is
+refused without marking flush or replaying. Turn frames are bounded to 16,384
+characters; malformed or unexpected envelopes are refused. The journal records
+write intent, local flush, early candidate, matching acknowledgment, bound start,
+and typed correlated terminal status separately. Early terminal metadata cannot
+substitute for complete marker telemetry. A missing response never binds the
+candidate; an error or timeout never implies that no inference occurred.
+
+Historical activation guard, exact runtime inventory, proposal, original D pin,
+and consumed attempt directories are unchanged. The historical activation
+inventory intentionally refuses the new phase sequence even when fake telemetry
+passes; no `outcome.json` is produced. New imported dependencies and new journal
+inventory would need a separately reviewed future staging/activation contract;
+this change does not authorize or qualify the old route. Journal failures stop
+processing; cleanup is attempted even when logging itself fails. A failed journal
+cannot be relied on to log its own failure. Private temporary files are deleted;
+public receipts contain only allowlisted categories, phases and booleans, not
+raw frames, identities, output, addresses, or credentials.
+
+Windows reproduction (serialized, Python 3.14.3, from personal research checkout):
+
+```powershell
+.harness-local/venv/Scripts/python.exe research/harness/rehearse_lifecycle.py check
+# Repeat for each of these focused patterns using the same Python executable:
+# test_toy*.py, test_pending_lifecycle.py, test_lifecycle_recorder.py,
+# test_ack_diagnostics.py, test_preflight.py
+.harness-local/venv/Scripts/python.exe -m unittest discover -s research/harness -p 'test_toy*.py'
+git diff --check
+```
+
+The rehearsal includes reply-first, event-first, missing response, EOF after
+ack, terminal failure, malformed, foreign, RPC rejection, conflicting turn IDs,
+invalid IDs, journal intent/ack failures, and a real stalled child plus observer
+and wait-failure cases. The journal-intent failure sends no turn; all other
+cases send exactly one. The Windows stall test uses a test-only five-second cap
+for the added relay startup (30-second fake child sleep), not a production cap.
+The inert relay binds only loopback on an ephemeral port; it does not forward
+traffic. The port is confined to the temporary test directory. A positive marker
+handshake precedes cleanup; job membership and synchronization handles establish
+termination, and a subsequent refused connection checks the local relay boundary.
+
+Negative findings: the original 15-case Windows run without an added Windows
+relay passed. Adding AF_UNIX on this Python build failed before the child started
+(`socket.AF_UNIX` unavailable). A loopback version with a 0.3-second refused-
+connection deadline timed out; this was not a verified refusal. The test-only
+relay uses a longer bounded refusal check, never counts timeout as refusal.
+The first guard regression run exposed stale synthetic fixtures and the expected
+historical activation-inventory refusal; the revised assertions preserve closure.
+The 15-case Windows check with loopback relay and three-second refusal deadline
+passed. The five focused suites passed 52 tests (34 toy, 3 pending, 3 lifecycle,
+2 ack diagnostics, 10 preflight). A broader 67-test run had 65 passes and two
+environment errors: missing pinned Ponytail Git object in the single-branch copy
+(subsequently fetched by exact SHA; reviewer-packet 2/2 passed on rerun) and an OS junction creation failure under the
+managed sandbox. Junction qualification remains unverified here. The study runner
+returned `real_launch_disabled` and `runnable=false`; governing preregistration,
+proposal/checksum, D blob and historical outcome/postmortem are unchanged.
+Linux WSL inventory returned E_ACCESSDENIED in the managed sandbox. The prior
+Linux namespace/relay rehearsal is historical evidence only. Do not reuse its
+old 13-file digest inventory for the changed imports; regenerate and review the
+exact allowlist before any future Linux offline run. No full authenticated
+route, provider admission, actual native client, or study telemetry is qualified.
+
+Readiness decision: HOLD. A distinct future one-shot diagnostic could distinguish
+local EOF, RPC error, malformed response, journal failure and matching terminal
+telemetry, but cannot prove provider admission or resolve either past attempt.
+Do not rerun to prove admission. Independent review, Linux exact-seam repetition,
+new reviewed runtime/inventory and authorization, protected route, fresh account
+and headroom observations, and all four-arm readiness gates remain outstanding.

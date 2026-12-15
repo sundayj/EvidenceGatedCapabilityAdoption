@@ -27,11 +27,17 @@ def evidence():
                                              'integrations','session_separation','catalog')}}
 
 
+def start():
+    return {'method':'turn/started','params':{'threadId':'fake-thread','turn':{'id':'fake-turn','items':[],'status':'inProgress'}}}
+
+def turn_reply():
+    return {'id':2,'result':{'turn':{'id':'fake-turn','items':[],'status':'inProgress'}}}
+
 def frames(events=None):
     return [{'id':0,'result':{'userAgent':'codex/0.154.0'}},
             {'method':'remoteControl/status/changed','params':{'status':'disabled'}},
             {'id':1,'result':{'thread':{'id':'fake-thread'}}},
-            {'id':2,'result':{'turn':{'id':'fake-turn'}}},*(native() if events is None else events)]
+            turn_reply(),start(),*(native() if events is None else events)]
 
 
 def transport(values):
@@ -107,12 +113,12 @@ class DispatchTests(unittest.TestCase):
         values=frames();events=native()
         def delta(method,identity,text):
             return {'method':method,'params':{'threadId':'fake-thread','turnId':'fake-turn','itemId':identity,'delta':text}}
-        values=values[:4]+[events[0],delta('item/commandExecution/outputDelta','tool-one','TELEMETRY_OK'),
+        values=values[:5]+[events[0],delta('item/commandExecution/outputDelta','tool-one','TELEMETRY_OK'),
                           events[1],delta('item/agentMessage/delta','final-one','DONE'),*events[2:]]
         r=evidence();exact=h.digest(h.canonical(r))
         result=d.protocol(transport(values),r,exact,lambda:100)
         self.assertFalse(result['independent_tool_stream_proof'])
-        values[5]['params']['delta']='wrong'
+        values[6]['params']['delta']='wrong'
         with self.assertRaises(h.Refusal):d.protocol(transport(values),r,exact,lambda:100)
 
     def test_lost_malformed_mismatch_and_stale_no_replay(self):
