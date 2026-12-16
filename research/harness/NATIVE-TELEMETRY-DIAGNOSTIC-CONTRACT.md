@@ -312,3 +312,125 @@ blob identities (controller/import closure, readiness/governing notes and offlin
 inventory) matched the local previously verified tree. Static review checked all
 12 listed LF hashes, existing phase names, relative links, whitespace and the
 frozen proposal/preregistration hashes. No executable qualification was rerun.
+
+## 6. Offline gate review and decision — 2026-12-16
+
+Reviewed against `e3ef29b208f6930df67dfa1f67a65d5ced3a602a`.
+Local source tree `45f0e9dcbb06d38e4c452c3524de92189f809c8c`
+matches E1; remote comparison from e8414082 to this head contains only the
+contract and tracker Markdown. Issue #21 was open/unassigned with no newer
+ownership claim. No existing Linux/Windows qualification was repeated.
+
+### N2/N3: new counterexamples (synthetic only)
+
+Five small probes ran on CPython 3.14.3 (Windows), exit 0. Each expected
+`True` confirms an **undesired acceptance or missing bound**, not a gate pass:
+
+| Probe | Observed |
+| --- | --- |
+| Startup result padding of 16,385 characters | Accepted; one synthetic turn write |
+| 34 allowed startup status notifications | Accepted; no finite startup inventory |
+| User agent codex/10.154.0 | Accepted by substring version predicate |
+| Post-observation reset epoch changes with same runtime binding | Historical finalize accepts, with publication mocked |
+| Simulated 61-second process elapsed, zero exit | Full 60-second initial wait and timeout=false; process launch mocked |
+
+Reproduce from the exact source tree, in `research/harness`, with
+`python -B -` and this stdin script (Windows for the mocked job branch).
+All input is fabricated, stdout is in memory or a private temporary directory,
+and the process launch and historical final receipt writer are mocked. No
+actual launcher activation, reservation, native client or provider is used.
+
+```python
+import copy, json, io, tempfile
+from pathlib import Path
+from unittest.mock import patch, Mock
+import runner as h, toy_dispatch as d
+from test_toy_dispatch import evidence, frames, transport
+r=evidence(); exact=h.digest(h.canonical(r))
+# Startup frame and notification budgets (small bounded synthetic inputs).
+v=frames(); v[0]["result"]["padding"]="x"*16385
+p=transport(v)
+assert d.protocol(p,r,exact,lambda:100)["combined_output"]=="TELEMETRY_OK"
+assert sum(json.loads(x)["method"]=="turn/start" for x in p.stdin.getvalue().splitlines())==1
+print("oversized_startup_frame_accepted",True)
+v=frames(); v[1:1]=[copy.deepcopy(v[1]) for _ in range(33)]
+p=transport(v); assert d.protocol(p,r,exact,lambda:100)["combined_output"]=="TELEMETRY_OK"
+print("34_startup_notifications_accepted",True)
+v=frames(); v[0]["result"]["userAgent"]="codex/10.154.0"
+p=transport(v); assert d.protocol(p,r,exact,lambda:100)["combined_output"]=="TELEMETRY_OK"
+print("version_substring_mismatch_accepted",True)
+# Historical post-finalization accepts a reset drift, even if both observations individually fresh.
+with tempfile.TemporaryDirectory() as t:
+    root=Path(t); changed=copy.deepcopy(r); changed["pre"]["windows"]["primary"]["resets_at"]+=100
+    (root/"outcome.json").write_text(json.dumps({"binding":d.binding(r["runtime"]),"finished_at":99,"status":"awaiting_fresh_post_observations"}))
+    (root/"evidence.json").write_text(json.dumps(r))
+    with patch.object(d,"ATTEMPT",root),patch.object(d.time,"time",return_value=100),patch.object(d.h,"write_new") as write:
+        result=d.finalize(changed,h.digest(h.canonical(changed)))
+        assert result["toy_receipt_qualified"] and write.call_count==1
+    print("changed_reset_accepted",True)
+# Never spawn: simulate launch taking 61s, then zero exit. Full wait still granted.
+with tempfile.TemporaryDirectory() as t:
+    root=Path(t); fake=Mock(); fake.returncode=0; fake.poll.return_value=0
+    with patch.object(h,"WindowsJob"),patch.object(h.subprocess,"Popen",return_value=fake) as launch,patch.object(h.time,"monotonic",side_effect=[0.,61.]):
+        result=h.bounded_process(["synthetic-never-executed"],root,{},60,root/"capture")
+        assert fake.wait.call_args_list[0].kwargs["timeout"]==60
+        assert result["elapsed_seconds"]==61 and result["timeout"] is False and result["exit_code"]==0
+        assert launch.call_count==1
+    print("over_deadline_zero_exit_not_timeout",True)
+```
+
+### Smallest prospective delta, not implementation authority
+
+- N2: keep historical CLI selectors and fixed bindings unchanged; an explicitly
+  fresh separately reviewed binding is needed before controller integration.
+  For that future path only, reuse the existing exact phase inventory with
+  the optional single candidate phase, reject any extra/duplicate/missing
+  phase, require worker exit/EOF and independent teardown, strict one-result
+  receipt parsing (including duplicate-key rejection), and compare the complete
+  bound pre/post window name and reset maps, not just individually fresh
+  receipts. Require exact pinned version identity rather than substring matching;
+  verify actual user agent shape before choosing the implementation.
+- N3: use the existing reader seam, not another transport: apply the existing
+  bounded newline/strict-frame reader at startup as well as turn parsing and
+  count every notification/delta, not only retained events. Candidate finite
+  limits for review: 16,384 characters per frame, 32 startup notifications
+  per reply, 256 total inbound frames, 64 KiB each outer raw capture. These
+  are conservative candidate ceilings, not observed native maxima or an
+  approved config. Reject rather than truncate. Bound the capture *while
+  writing*, not only before reading; verify a platform-enforced limit or
+  existing bounded capture facility with a fake overflow. If the existing
+  seam cannot enforce the limit without a new subsystem, stop for design review.
+  Keep resource bounds and deadline changes scoped to the future diagnostic,
+  preserving other harness users' existing contracts. Use one monotonic
+  absolute deadline and remaining-time wait; include startup, capture,
+  controller cleanup/listener checks and process absence in success timing.
+  Emergency cleanup stays mandatory even after expiry. A late zero exit is a
+  refusal. No assertion that synchronous OS process creation itself can be
+  interrupted by the current helper. Qualify bounded cleanup and refusal
+  separately from the success deadline. Use existing fake app-server and
+  watchdog with targeted positive/negative boundary cases, not a fresh
+  execution stack. Do not claim E1 qualifies changed source.
+- N4 is the decisive feasibility gate: actual native sandbox permitted
+  NON_MARKER_CANARY; [supported-control follow-up](evidence/telemetry-controls-followup-20261214.md)
+  found prefix allow also admits an extra argument, unmatched command has no
+  decision, and empty-prefix deny is rejected. Hooks fail open on errors.
+  [Final probe configuration](evidence/final-probe-config-20261214.md) qualified
+  historical no-prompt/resource denials and disabled skills/features, but
+  explicitly retained the possibility of other sandboxed commands under the
+  earlier resource-bounded contract. That earlier scope does not meet the
+  present exact-tool prerequisite. Do not confuse zero enabled skills with
+  absence of installed skills or verified model context. No supported
+  fail-closed exact execution gate for the pinned native client has been
+  demonstrated. A wrapper, custom tool proxy, alternate runtime or weakening
+  to post-hoc detection would change the question or trusted surface; reject
+  those as automatic fixes. This is a bounded negative, not proof that all
+  future versions or configurations are incapable.
+- **EGCA decision: Adapt/stop.** N2/N3 gaps are now concrete and the smallest
+  prospective deltas are identified, but leave implementation deferred while
+  N4 is unresolved: modifying shared qualified code now would invalidate or
+  require delta requalification without clearing the decisive prerequisite.
+  No new executable configuration, activation binding or source artifact.
+  Resume if authoritative evidence identifies a supported exact native tool
+  control and a separately approved offline qualification scope, or the owner
+  explicitly revises the prospective research question/contract after review.
+  Do not seek authorization for a turn under the current failed prerequisite.
