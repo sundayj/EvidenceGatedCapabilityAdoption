@@ -269,6 +269,19 @@ def linux_controller(mode):
     controller(mode)
     # Relay deliberately remains alive; PID namespace teardown owns cleanup.
 
+
+def verify_linux_supervisor_stderr(result, stderr):
+    if not result['timeout']:
+        assert not stderr,'unexpected_supervisor_stderr'
+        return
+    assert result['cleanup']=='linux_pid_namespace_reaped','namespace_reap_unverified'
+    assert result['exit_code']!=0,'timeout_monitor_exit_unexpected'
+    # On the qualified WSL guest, unshare reaps the SIGKILLed init but fails
+    # to propagate that signal to itself. This exact monitor diagnostic is
+    # permitted only after the watchdog verified reap, never for a success.
+    assert not stderr or (result['exit_code']==1 and stderr==b'unshare: sigprocmask unblock failed: Invalid argument\n'),'unexpected_supervisor_stderr'
+
+
 def check_linux():
     import socket
     if sys.platform!='linux' or socket.if_nameindex()!=[(1,'lo')]:
@@ -288,7 +301,7 @@ def check_linux():
                 assert not (root/'capture'/'stdout.raw').read_bytes(),'unexpected_final_worker_receipt'
             else:assert result['exit_code']==0
             assert not (root/'client-stderr').read_bytes()
-            assert not (root/'capture'/'stderr.raw').read_bytes()
+            verify_linux_supervisor_stderr(result,(root/'capture'/'stderr.raw').read_bytes())
             verify_relay_closed(root)
             # Exact staged script path is unique to this rehearsal; inspect only
             # exit status, never publish process inventory or identifiers.

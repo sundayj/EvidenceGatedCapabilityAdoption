@@ -99,6 +99,48 @@ class WindowsJob:
             self.handle = None
 
 
+def kill_pid_namespace_init(proc):
+    """Kill the fixed unshare monitor's namespace init, then reap the monitor.
+
+    Killing the monitor and init together can return while namespace teardown
+    is still running. SIGKILL to init first also prevents a timed-out worker
+    from handling child EOF and publishing a late receipt during SIGTERM grace.
+    """
+    import select
+    if proc.poll() is not None:
+        return False
+    children = Path(f'/proc/{proc.pid}/task/{proc.pid}/children')
+    fd = None
+    try:
+        ids = children.read_text().split()
+        if len(ids) != 1:
+            raise Refusal('namespace_init_unverified')
+        pid = int(ids[0])
+        fd = os.pidfd_open(pid)
+        status = dict(line.split(':', 1) for line in Path(f'/proc/{pid}/status').read_text().splitlines() if ':' in line)
+        if (status.get('PPid', '').strip() != str(proc.pid) or
+                status.get('NSpid', '').split()[-1:] != ['1'] or
+                children.read_text().split() != ids):
+            raise Refusal('namespace_init_unverified')
+        poller = select.poll()
+        poller.register(fd, select.POLLIN)
+        deadline = time.monotonic() + 5
+        signal.pidfd_send_signal(fd, signal.SIGKILL)
+        if not any(events & select.POLLIN for _, events in poller.poll(5000)):
+            raise Refusal('namespace_teardown_unverified')
+        # unshare --fork waits for init, whose death tears down the namespace.
+        # Do not kill that monitor until it has had a bounded chance to reap.
+        proc.wait(timeout=max(0, deadline - time.monotonic()))
+        return True
+    except Refusal:
+        raise
+    except (OSError, AttributeError, ValueError, subprocess.TimeoutExpired) as exc:
+        raise Refusal('namespace_teardown_unverified') from exc
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
 def bounded_process(argv, cwd, env, timeout, output):
     """For known engineering fixtures only. Never accepts commands from a manifest."""
     if timeout <= 0 or timeout > 600:
@@ -108,6 +150,7 @@ def bounded_process(argv, cwd, env, timeout, output):
     job = WindowsJob() if os.name == 'nt' else None
     proc = None
     timed_out = False
+    namespace_reaped = False
     started = time.monotonic()
     try:
         with (output / 'stdout.raw').open('xb') as out, (output / 'stderr.raw').open('xb') as err:
@@ -127,12 +170,18 @@ def bounded_process(argv, cwd, env, timeout, output):
                     job.close()
                 elif proc:
                     try:
-                        os.killpg(proc.pid, signal.SIGTERM)
-                        # Bound the grace period, then kill the entire group, not just the parent.
-                        time.sleep(0.05)
-                        os.killpg(proc.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
+                        if (timed_out and sys.platform == 'linux' and
+                                Path(argv[0]).name == 'unshare' and '--pid' in argv and '--fork' in argv):
+                            namespace_reaped = kill_pid_namespace_init(proc)
+                    finally:
+                        # Even failed namespace observation must not skip group cleanup.
+                        try:
+                            os.killpg(proc.pid, signal.SIGTERM)
+                            # Bound the grace period, then kill the entire group, not just the parent.
+                            time.sleep(0.05)
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
                 proc.wait(timeout=5)
     finally:
         if job:
@@ -144,7 +193,8 @@ def bounded_process(argv, cwd, env, timeout, output):
             'elapsed_seconds': time.monotonic() - started,
             'stdout_sha256': digest((output / 'stdout.raw').read_bytes()),
             'stderr_sha256': digest((output / 'stderr.raw').read_bytes()),
-            'cleanup': 'windows_kill_on_close_job' if job else 'posix_process_group',
+            'cleanup': ('windows_kill_on_close_job' if job else
+                        'linux_pid_namespace_reaped' if namespace_reaped else 'posix_process_group'),
             'host_isolation_verified': False}
 
 

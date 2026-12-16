@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 import runner as h
 import toy_controller as t
 
@@ -25,6 +26,47 @@ def example():
 
 
 class ToyTests(unittest.TestCase):
+    def test_namespace_init_identity_and_reap(self):
+        # Pure metadata/handle mocks; the Linux pipe rehearsal exercises the
+        # real PID namespace, signal delivery, relay and watchdog together.
+        import select
+        for identity,ready in ((True,True),(False,True),(True,False)):
+            with self.subTest(identity=identity,ready=ready):
+                proc=Mock(pid=42); proc.poll.return_value=None
+                children=Mock(); children.read_text.return_value='43'
+                status=Mock(); status.read_text.return_value='PPid:\t42\nNSpid:\t43\t'+('1' if identity else '2')+'\n'
+                poller=Mock(); poller.poll.return_value=[(7,1)] if ready else []
+                with patch.object(h,'Path',side_effect=(children,status)), \
+                     patch.object(h.os,'pidfd_open',return_value=7,create=True), \
+                     patch.object(h.os,'close') as close, \
+                     patch.object(h.signal,'SIGKILL',9,create=True), \
+                     patch.object(h.signal,'pidfd_send_signal',create=True) as send, \
+                     patch.object(select,'POLLIN',1,create=True), \
+                     patch.object(select,'poll',return_value=poller,create=True):
+                    if identity and ready:
+                        self.assertIs(h.kill_pid_namespace_init(proc),True)
+                        proc.wait.assert_called_once()
+                    else:
+                        with self.assertRaises(h.Refusal):h.kill_pid_namespace_init(proc)
+                        proc.wait.assert_not_called()
+                    if identity:send.assert_called_once_with(7,h.signal.SIGKILL)
+                    else:send.assert_not_called()
+                    close.assert_called_once_with(7)
+
+    def test_linux_monitor_stderr_is_timeout_and_reap_bound(self):
+        from rehearse_lifecycle import verify_linux_supervisor_stderr
+        expected=b'unshare: sigprocmask unblock failed: Invalid argument\n'
+        timeout={'timeout':True,'cleanup':'linux_pid_namespace_reaped','exit_code':1}
+        verify_linux_supervisor_stderr(timeout,expected)
+        verify_linux_supervisor_stderr(dict(timeout,exit_code=-9),b'')
+        verify_linux_supervisor_stderr({'timeout':False},b'')
+        for result,stderr in ((dict(timeout,timeout=False),expected),
+                              (dict(timeout,cleanup='posix_process_group'),expected),
+                              (dict(timeout,exit_code=0),expected),
+                              (dict(timeout,exit_code=2),expected),
+                              (timeout,expected+b'extra\n'),(timeout,b'other\n')):
+            with self.assertRaises(AssertionError):verify_linux_supervisor_stderr(result,stderr)
+
     def test_fresh_negative_predicates(self):
         for key,value in [('observed_at',69),('observed_at',101),('observed_at',float('nan')),
                           ('credits',True),('credits',1),('credits',None),('reload_off',None),
