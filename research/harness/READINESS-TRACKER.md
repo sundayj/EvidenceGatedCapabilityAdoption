@@ -2,7 +2,7 @@
 
 **Decision: HOLD native diagnostic and four-arm execution. GO for offline
 evidence review only.** Updated 2026-12-16 against research head
-`e3ef29b208f6930df67dfa1f67a65d5ced3a602a` (offline gap review).
+`e3a93d4d2b5020b2584a37642019b1e7c9780722` (pinned native tool-control feasibility).
 
 This is the single gate index for [issue #21](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21).
 It links the evidence and next decisions; it does not replace the
@@ -37,7 +37,7 @@ not necessarily for drafting or reviewing its offline evidence.
 | N1 — Offline launcher seam | Actual launcher with fake server binds both response/event orders only after matching acknowledgment, refuses missing/malformed/conflicting IDs and journal/trailing output failures; held stdout and stalled children time out and leave no survivors or second send. | QUALIFIED (E1 Linux revision only) | — | E1, E2 | Reuse; no blanket rerun. Requalify affected cases only when a change invalidates evidence. |
 | N2 — Distinct future controller contract | Independent review of non-executable binding and exact two positive journal sequences; fail-closed final receipt after clean exit/EOF, teardown and matched pre/post window identity/reset reconciliation. Never redirect or reuse consumed identities. | BLOCKED | N1 | E3 §§2–3, 5; historical controller intentionally rejects new success inventory | [Offline delta review §6](NATIVE-TELEMETRY-DIAGNOSTIC-CONTRACT.md#6-offline-gate-review-and-decision--2026-12-16): version substring and post-reset drift reproduced. Future exact binding/receipt changes identified; defer implementation pending N4 feasibility. |
 | N3 — Absolute deadline and bounded resources | One monotonic 60-second whole-process success deadline from before route launch through verified cleanup; finite startup/frame/capture budgets, no reconnect/replay/controller retry; bounded emergency containment after deadline is not success. | BLOCKED | N1 | E3 §4; relative wait and unbounded startup/capture gaps | [Offline delta review §6](NATIVE-TELEMETRY-DIAGNOSTIC-CONTRACT.md#6-offline-gate-review-and-decision--2026-12-16): oversized startup, notification flood and late zero exit accepted in synthetic probes. Candidate bounds identified; defer code change pending N4 feasibility. |
-| N4 — Exact runtime and containment | Pin actual source/client/helper/image/dependency/config/route/tool policy bytes and fresh identity; validate strict config, marker-only exact-argv execution gate, empty isolated read-only work, zero enabled skills/integrations, protected journal/credential FDs, denied tool egress/host/grader/history and no escalation; independent owning-reader and denial checks. | BLOCKED | N2, N3 | E3 §§2, 4; source closure known, installed pins unknown; E5 negatives | Decisive blocker: [actual prefix-rule/hook negative](evidence/telemetry-controls-followup-20261214.md) and [resource-only config](evidence/final-probe-config-20261214.md) do not enforce exact argv. Review §6; no supported control demonstrated. Stop rather than weaken guard. Future actual pinned-runtime controls require separate approval. |
+| N4 — Exact runtime and containment | Pin actual source/client/helper/image/dependency/config/route/tool policy bytes and fresh identity; validate strict config, marker-only exact-argv execution gate, empty isolated read-only work, zero enabled skills/integrations, protected journal/credential FDs, denied tool egress/host/grader/history and no escalation; independent owning-reader and denial checks. | BLOCKED | N2, N3 | E3 §§2, 4; source closure known, installed pins unknown; E5 negatives | [Pinned-release feasibility §7](NATIVE-TELEMETRY-DIAGNOSTIC-CONTRACT.md#7-pinned-native-tool-control-feasibility--2026-12-16): no reviewed supported exact gate; Never fallback permits ordinary sandboxed commands, prefix allow can bypass sandbox, shell removal loses telemetry, dynamic tools change path. Reject investigated candidates; stop rather than weaken guard. Owner decision on retiring this diagnostic and separately reviewing study-relevant qualification. |
 | N5 — Fresh personal route/settings/headroom | Reviewed binding and current account-matched ChatGPT-only observations; refresh (<=30s) at each required execution gate, ordinary included use, explicit numeric zero spendable credits, reload off, complete windows <=15% used and reset beyond cap; explicit catalog alias/effort/default tier, reviewed alias and built-in recovery risk, no fallback; fresh matched post-observations. | BLOCKED | N2, N3, N4 | E3 §§2, 4; E4 candidate only | Prepare evidence checklist; defer fresh account/catalog reads and acceptance to separately approved window. Recheck at reserve/startup/pre-turn and after teardown; no earlier approval substitutes for freshness. No purchase, configuration change or inference. |
 | N6 — One-shot authorization | Independently reviewed exact distinct prospective binding, pins, fake-delta evidence, remaining risks, stop rules, one fresh thread/one turn and 60s cap; explicit separate owner decision. | PENDING (NO-GO now) | N2, N3, N4, N5 | E3 §5 | Present only after prerequisites close; no attempt identity allocation, activation or reservation in this tracker. |
 | N7 — Native local telemetry | One submission, matching RPC acknowledgment/turn ID, complete correlated marker/tool/usage/terminal telemetry, clean exit, actual EOF, final receipt, verified whole-tree/relay teardown and bound post-observations; no refusal, ambiguous replay or missing data. | UNOBSERVED | N6 | E3 §3 | Only a separately authorized future one-shot could discriminate local native fidelity. A classified refusal is evidence, not a pass. |
@@ -87,12 +87,13 @@ it does not qualify native success or the study.
   duplicated receipt ledger. Keep #21 as coordination and decisions, link this
   file rather than duplicating its table.
 
-**Next decision (HOLD):** N2/N3 offline review completed with five negative
-synthetic probes; no gate pass or code change. N4 feasibility is the critical
-path: supported controls at the pinned native boundary have not proven an exact
-fail-closed marker-only tool gate. Reject a live retry or a speculative shared
-launcher refactor. Preserve E1. S2/S4 planning evidence is reconciled, but
-fresh settings/owner risk acceptance and independent human review cannot be
-closed from repository evidence alone. Resume only with materially new
-supported-control evidence or an explicitly reviewed prospective contract
-change; review that decision before any native authorization. Study stays HOLD.
+**Next decision (HOLD):** The bounded tagged-source review corroborates N4
+negative actual-client evidence; no supported exact marker-only native shell
+control identified. Reject the investigated mechanisms. Preserve E1 and the
+five negative N2/N3 probes. Recommend a separate owner decision on retiring
+this proposed one-shot diagnostic in favor of a reviewed study-relevant
+native-fidelity qualification plan, not weakening isolation or directly
+starting smoke. No change to acceptance criteria or execution scope; N4,
+N7, S3 and S6 remain blocked/unobserved/pending as applicable. S2/S4 still
+require fresh policy and independent human evidence. Do not repeat tests
+or modify launch code without a materially new viable path.

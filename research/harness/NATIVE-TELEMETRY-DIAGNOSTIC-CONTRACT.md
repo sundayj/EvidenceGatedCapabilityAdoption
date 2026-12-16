@@ -434,3 +434,69 @@ with tempfile.TemporaryDirectory() as t:
   control and a separately approved offline qualification scope, or the owner
   explicitly revises the prospective research question/contract after review.
   Do not seek authorization for a turn under the current failed prerequisite.
+
+## 7. Pinned native tool-control feasibility — 2026-12-16
+
+**Decision: Reject the investigated supported controls as a means of enforcing
+this exact marker-only contract. N4 remains BLOCKED.** This is a static
+release-source review plus existing actual-client negative evidence, not a
+claim that every possible configuration is impossible. Current research tip
+`e3a93d4d2b5020b2584a37642019b1e7c9780722`, issue #21 open and unassigned, no newer ownership claim.
+No guest, binary, hook, account, login, provider, activation or turn invoked.
+
+### Falsifiable capability question
+
+Can the unchanged pinned Codex 0.154.0 retain the *native command-execution*
+tool/event path and restrict every reachable model tool to exactly the marker
+invocation, before execution, with fail-closed rejection, no escalation,
+no sandbox bypass, no extra transport/adapter, and no other tool authority?
+A prefix match, prompt instruction, sandbox-resource restriction, tool removal,
+or controller rejection after execution is not that capability.
+
+### Release-pinned evidence and decisions
+
+The official repository `openai/codex`, ref `rust-v0.154.0`, was read via the
+GitHub connector. The following paths and Git blob IDs make the inspection
+reproducible. This is source evidence, not an installed-binary attestation.
+
+| Candidate | Source and finding | Decision |
+| --- | --- | --- |
+| Existing execpolicy prefix rules plus never approval | [execpolicy README](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/execpolicy/README.md) blob `557e46fbed39631bd84eba696254db78cbc20873`; [exec_policy.rs](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/core/src/exec_policy.rs#L770-L855) blob `21e414ed01b2040830790e8b486d17edd83309dd`: unmatched ordinary commands can be allowed with sandbox protection under Never. Explicit allow on every parsed segment can set sandbox bypass (lines 437–453). | Reject. Existing actual binary rule checks admit extra argv, unmatched marker variants lack a rule decision, and the empty forbidden prefix is rejected. A finite denylist cannot establish a universal exact allowlist. |
+| UnlessTrusted or other approval policy | Same exec_policy.rs, lines 391–453, 799–855. UnlessTrusted prompts on unmatched normal commands; OnRequest/Granular can allow unmatched non-escalated commands. Prefix explicit allow can still bypass containment. | Reject as automatic substitution: changes no-prompt policy, requires a reviewed approval handling boundary and does not convert prefix matching into exact matching. |
+| Disable shell or environments | [config.schema.json](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/core/config.schema.json) blob `2d5d268a678f81a5f59890bd1526a2da26287427` exposes boolean features.shell_tool; nested ToolsToml contains only request-user-input, plan and web-search settings, not general exact argv allowlist. [spec_plan.rs](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/core/src/tools/spec_plan.rs#L1079-L1118) blob `01054b1b504811a5fee21d6bc083c1f5117d52ea`: shell registration returns early with no environment or disabled feature/type. Other core tool sources are assembled separately. | A disabling mechanism, not a marker-only native tool. Cannot test native shell/tool telemetry after removing the shell. No assertion that disabling shell disables every other tool. |
+| Dynamic function tool or external MCP marker | [thread.rs](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/app-server-protocol/src/protocol/v2/thread.rs#L128-L151) blob `28ca20f7b4750d05bcbff175ae74d96cd830d3fe` exposes experimental environments and dynamicTools; the nonexperimental [ThreadStartParams schema](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/app-server-protocol/schema/json/v2/ThreadStartParams.json) blob `8bf5ae8bef72a0769bc1b9f66f7ce4cc0148dcb7` lacks those fields. spec_plan.rs lines 309–331 and 1374–1402 register dynamic runtimes separately from native shell registration. | Reject for this contract. A custom callback/MCP tool has a different event/handling path and trusted surface; not evidence of native command execution. Experimental schema definitions do not establish a supported sole-tool gate. |
+| Hooks or resource isolation only | Existing [supported-control follow-up](evidence/telemetry-controls-followup-20261214.md), [final config](evidence/final-probe-config-20261214.md) and [hook review](HOOK-OBSERVATION-REVIEW.md). | Reject as exact-argv enforcement: actual sandbox allowed non-marker command, hook error/timeout semantics and private receipt boundary unresolved. Keep scoped resource-isolation evidence; never imply it establishes exact command rejection. |
+
+Search also surfaced newer main-branch tool policy code. It is not the pinned
+release and was not used as evidence of an available capability. No version
+upgrade, experimental endpoint invocation, policy relaxation or new trusted
+component is justified by this review.
+
+### Decision on the research question (prospective, not adopted)
+
+The one-shot unrelated marker was a means of obtaining local native
+acknowledgment/terminal/tool/usage fidelity evidence, not the scientific
+self-ablation question. Its exact-action safety contract cannot presently be
+met by the reviewed supported controls. Repeating a tool-free turn would
+not prove tool telemetry; repeating the consumed toy would not prove provider
+admission. Neither should substitute for the current blocked gate.
+
+Recommend **stop investing in this exact-marker diagnostic unless authoritative
+new supported-control evidence emerges**. Request a separate owner decision
+on whether to retire this proposed diagnostic and plan study-relevant
+native-fidelity qualification under an independently reviewed, genuinely
+resource-contained common study runtime instead. This is a research-design
+decision, not permission to loosen isolation, run a new diagnostic or move
+directly to smoke. Such a plan would have to qualify actual tool/terminal/usage
+and instruction-context evidence, authenticated isolation, untrusted generated
+code/grader separation, fresh settings/headroom, deadline and no-replay
+controls, and independent review before any separately authorized execution.
+The five N2/N3 negatives remain valid for any future use of the affected
+seam; fix and delta-qualify if that path becomes necessary. No acceptance
+criteria are removed, and N7/S3/S6 do not pass from this decision.
+
+After this bounded source search, further investigation into equivalent
+prefix/prompt/hook variants has no proportionate evidence value without a new
+candidate. Preserve both consumed attempts, prior proposal, original D,
+historical guards, E1 and all negative findings. No tests or source changes
+are required to record this static decision.
