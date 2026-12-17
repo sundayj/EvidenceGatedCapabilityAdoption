@@ -211,11 +211,11 @@ def _protocol(proc, record, exact_run, clock, journal):
                                   'independent_tool_stream_proof','evidence_policy')}
 
 
-def client_exchange(proc, record, exact, journal=None, clock=time.time):
+def client_exchange(proc, record, exact, journal=None, clock=time.time, *, exchange_protocol=protocol):
     """Exchange under the caller's whole-tree watchdog; cleanup does not depend on logging."""
     try:
         mark(journal,'native_started')
-        result=protocol(proc,record,exact,clock,journal)
+        result=exchange_protocol(proc,record,exact,clock,journal)
         proc.stdin.close()
         if proc.wait(timeout=3)!=0:raise h.Refusal('client_exit')
         # A size limit is not a time limit: descendants can still hold the pipe.
