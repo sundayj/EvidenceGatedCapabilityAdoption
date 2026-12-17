@@ -286,3 +286,54 @@ exact file sizes and independent absence; overflows refuse even on zero exit).
 Require all exact sanitized receipts, clean exit, hash and isolation recheck,
 stage removal and designated guest stopped. No Linux launch here.
 S3/S5 BLOCKED, S6/S7 HOLD. Local telemetry cannot prove provider admission.
+
+## E11 — Owner-run Linux resource qualification (2026-12-16)
+
+**ADOPT** scoped E10 supervisor delta for synthetic qualification; **HOLD**
+live/study. Owner supplied sanitized terminal output from
+`EGCA-Linux-Study-Limits-Rehearsal.ps1` for exact published
+[696a5206](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/commit/696a52060953ed41b15e6e9ca55b4822a21f0bfa).
+Reconciled the 17-file [LF source inventory](linux-study-limits-file-hashes.json)
+canonical map SHA-256
+`8bb9881a82fd04468705c8244f387bc6845c0db25bb80f75be126f5c5c47cf07`,
+and independently rehashed 17/17 local LF sources and the prepared wrapper
+SHA-256 `10157240d9b4c66ba7679a3bc9e28ec7fbad40085f36168381da1834631b912a`.
+This is owner-run evidence, not an agent-executed WSL run.
+
+Owner command (normal personal PowerShell): `& '<prepared-output-directory>/EGCA-Linux-Study-Limits-Rehearsal.ps1'`.
+The exact staged Linux commands and focused test set are specified in E10;
+no changes to the test source or wrapper since preparation.
+
+| Observation | Owner receipt |
+| --- | --- |
+| Host and guest LF source hashes | 17/17, exact candidate/map; isolation precheck passed |
+| Study check-linux | 26/26 expected cases, exit 0, stderr 0 bytes |
+| Positive | response_first, event_first only (synthetic qualification) |
+| Refusals | 24 expected, including terminal_only; stdout_held and stall timeout; all other 24 cases not timed out |
+| Independent absence / relay | fake_processes_absent=true and relay_closed=true for all 26 |
+| No replay / provider / execution | no_replay=true, provider_route_used=false, runnable=false for all 26 |
+| Focused regressions | 15/15, exit 0, zero failures/errors/skips |
+| Under cap | 4096-byte limit, [4095,0] stdout/stderr sizes, no refusal |
+| Stdout overflow | [4096,0], refused |
+| Stderr overflow | [0,4096], refused |
+| Resource check | 3/3, exit 0, stderr 0 bytes; independent process absence and runnable=false in each case |
+| Guest cleanup | summary passed=true, stage_cleaned=true; wrapper exit 0; designated guest terminate exit 0, stopped_verified=true |
+
+This closes the E10 pending Linux delta, including inherited hard per-file
+limit enforcement, at-cap refusal even on clean child exit, and affected
+absolute-deadline supervision with actual fake watchdog and teardown. The
+4 KiB test ceiling is not a new production limit. No proof of hard
+whole-process kill time, aggregate disk quota, cgroup memory/CPU/PID
+containment, privileged-code resistance, native schema fidelity, installed
+runtime isolation or provider admission. Emergency containment may exceed
+the success deadline and cannot qualify. E9 and E1 remain historical scoped
+evidence; no unrelated rerun. No native launch, model call, account/provider
+access, settings/billing activity, smoke, pilot or new authorization.
+
+S3/S5 remain BLOCKED; S6/S7 HOLD. Next: offline review of the private
+persisted-history alternative to reconcile full item inventory independently
+of notifications, with owner acceptance of the change from ephemeral
+thread assumptions before implementation; independently review aggregate
+disk, CPU, memory and PID limits without weakening any existing safety
+boundary. Do not substitute summary/event-only evidence or broaden scope
+based on this pass.
