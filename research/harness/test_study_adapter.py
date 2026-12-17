@@ -4,6 +4,8 @@ import io
 import json
 import os
 from pathlib import Path
+import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -20,6 +22,22 @@ from toy_controller import reserve
 from toy_dispatch import client_exchange
 
 SELF=str(Path(__file__).resolve())
+STUDY_MODES=(*fake.MODES,'missing_usage','bad_usage','regressed_usage','unknown_item','bad_edit',
+             'terminal_inventory','duplicate_item','foreign_item','terminal_only')
+
+
+def require_linux_boundary():
+    if sys.platform!='linux' or os.geteuid()!=0 or socket.if_nameindex()!=[(1,'lo')]:
+        raise h.Refusal('requires_root_outer_offline_network_namespace')
+
+
+def linux_survivors_absent():
+    # Both scripts are unique to the exact private stage, not a global Python scan.
+    for script,actions in ((SELF,'worker|server'),(fake.SELF,'inert-relay|stdout-holder')):
+        result=subprocess.run(['/usr/bin/pgrep','-f',re.escape(script)+r' ('+actions+r')( |$)'],
+                              capture_output=True,timeout=5)
+        if result.returncode!=1 or result.stdout or result.stderr:
+            raise h.Refusal('fake_process_survived_or_inventory_failed')
 
 
 def events(mode):
@@ -51,6 +69,7 @@ def events(mode):
 
 
 def worker(mode,deadline,relay):
+    if sys.platform=='linux':require_linux_boundary()
     root=Path.cwd();j=PhaseJournal.inherited(os.open(root/'journal',os.O_RDWR))
     try:
         mark(j,'worker_entered')
@@ -89,6 +108,28 @@ def observations():
 
 
 class StudyTests(unittest.TestCase):
+    def test_linux_boundary_and_inventory_fail_closed(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        with patch.object(sys,'platform','linux'),patch.object(os,'geteuid',return_value=0,create=True), \
+                patch.object(socket,'if_nameindex',return_value=[(1,'lo')]):
+            require_linux_boundary()
+            with patch.object(os,'geteuid',return_value=1000):
+                with self.assertRaises(h.Refusal):require_linux_boundary()
+            with patch.object(socket,'if_nameindex',return_value=[(1,'lo'),(2,'eth0')]):
+                with self.assertRaises(h.Refusal):require_linux_boundary()
+        absent=SimpleNamespace(returncode=1,stdout=b'',stderr=b'')
+        with patch.object(subprocess,'run',return_value=absent) as run:
+            linux_survivors_absent()
+            self.assertEqual(run.call_count,2)
+            self.assertIn(re.escape(SELF),run.call_args_list[0].args[0][-1])
+            self.assertIn(re.escape(fake.SELF),run.call_args_list[1].args[0][-1])
+        for bad in (SimpleNamespace(returncode=0,stdout=b'123',stderr=b''),
+                    SimpleNamespace(returncode=2,stdout=b'',stderr=b'failed'),
+                    SimpleNamespace(returncode=1,stdout=b'',stderr=b'warning')):
+            with patch.object(subprocess,'run',side_effect=(absent,bad)):
+                with self.assertRaises(h.Refusal):linux_survivors_absent()
+
     def test_observation_refusals(self):
         pre,post,end,finished=observations()
         self.assertTrue(a.observation(pre,end))
@@ -123,19 +164,28 @@ class StudyTests(unittest.TestCase):
     def test_fake_subprocess_with_relay(self):
         self.run_cases(True)
 
-    def run_cases(self,relay):
-        modes=(*fake.MODES,'missing_usage','bad_usage','regressed_usage','unknown_item','bad_edit','terminal_inventory','duplicate_item','foreign_item','terminal_only')
-        for mode in modes:
+    def run_cases(self,relay,*,linux=False):
+        if linux:
+            require_linux_boundary()
+            self.assertTrue(relay)
+        for mode in STUDY_MODES:
             with self.subTest(mode=mode),tempfile.TemporaryDirectory(prefix='study-fake-') as tmp:
                 root=Path(tmp);pre,post,end,finished=observations();a.observation(pre,end)
                 bound=h.digest(h.canonical(pre));reserve(root,bound)
                 j=PhaseJournal.create(root/'journal');mark(j,'controller_started');j.close()
                 deadline=time.monotonic()+5
-                result=h.bounded_process([sys.executable,SELF,'worker',mode,str(deadline),str(int(relay))],root,
-                      {k:os.environ[k] for k in ('SystemRoot','WINDIR') if k in os.environ},5,root/'capture')
+                argv=[sys.executable,SELF,'worker',mode,str(deadline),str(int(relay))]
+                env={k:os.environ[k] for k in ('SystemRoot','WINDIR') if k in os.environ}
+                if linux:
+                    argv=['/usr/bin/unshare','--net','--pid','--fork','--mount-proc',*argv]
+                    env={'PATH':'/usr/bin:/bin','PYTHONDONTWRITEBYTECODE':'1'}
+                result=h.bounded_process(argv,root,env,5,root/'capture')
                 if relay:fake.verify_relay_closed(root)
-                stdout=(root/'capture'/'stdout.raw').read_bytes();stderr=(root/'capture'/'stderr.raw').read_bytes()+(root/'client-stderr').read_bytes()
-                self.assertFalse(stderr)
+                if linux:linux_survivors_absent()
+                stdout=(root/'capture'/'stdout.raw').read_bytes();stderr=(root/'capture'/'stderr.raw').read_bytes()
+                self.assertFalse((root/'client-stderr').read_bytes())
+                if linux:fake.verify_linux_supervisor_stderr(result,stderr)
+                else:self.assertFalse(stderr)
                 j=PhaseJournal.inherited(os.open(root/'journal',os.O_RDWR))
                 try:
                     mark(j,'cleanup_started');mark(j,'cleanup_complete');rows=j.records()
@@ -159,6 +209,7 @@ class StudyTests(unittest.TestCase):
                     self.assertFalse(stdout)
                     with self.assertRaises(h.Refusal):finalize()
                 self.assertEqual(result['timeout'],mode in fake.STALL_MODES)
+                if not result['timeout']:self.assertEqual(result['exit_code'],0 if positive else 4)
                 self.assertLess(result['elapsed_seconds'],15)
                 if mode=='missing':self.assertIn('turn_candidate_observed',phases);self.assertNotIn('turn_acknowledged',phases)
                 if mode in ('stdout_held','trailing_frame'):
@@ -166,11 +217,15 @@ class StudyTests(unittest.TestCase):
                 if mode=='stdout_held':self.assertTrue((root/'stdout-holder-ready').exists())
                 if mode=='stall':self.assertTrue((root/'stalled-child-ready').exists())
                 self.assertNotIn('fake-turn',(root/'journal').read_text())
-                print(json.dumps({'mode':mode,'synthetic_qualified':positive,'timeout':result['timeout'],'relay_closed':True if relay else None,'no_replay':True}),flush=True)
+                print(json.dumps({'mode':mode,'synthetic_qualified':positive,'timeout':result['timeout'],
+                                  'relay_closed':True if relay else None,'fake_processes_absent':True if linux else None,
+                                  'no_replay':True,'provider_route_used':False,'runnable':False}),flush=True)
 
 
 if __name__=='__main__':
-    if len(sys.argv)>1 and sys.argv[1]=='server':
+    if sys.argv[1:]==['check-linux']:
+        StudyTests().run_cases(True,linux=True)
+    elif len(sys.argv)>1 and sys.argv[1]=='server':
         mode=sys.argv[2];fake.native=lambda:events(mode);fake.server(mode)
     elif len(sys.argv)>1 and sys.argv[1]=='worker':sys.exit(worker(sys.argv[2],float(sys.argv[3]),sys.argv[4]=='1'))
     else:unittest.main()

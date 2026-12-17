@@ -111,3 +111,54 @@ No local evidence proves provider admission, no replay of either consumed
 attempt, no revival of exact-marker diagnostic. Next: scoped fake delta
 containment/relay and Linux source closure, independent study shape review
 and actual resource bounds before seeking any separately authorized live step.
+
+## E8 — Linux study delta candidate (2026-12-16)
+
+**ADAPT** the E7 test only for the existing disposable Linux boundary. **HOLD**
+Linux qualification pending an owner run. The containing commit's 16-source
+[LF inventory](linux-study-candidate-file-hashes.json) has canonical sorted
+compact-map SHA-256 `28583e60ad40a1f20c7cd84752f4e0718c03d8aef136a946f540229bd050cd1a`.
+Compared every candidate LF Git blob with E7: 15/16 unchanged; only
+`test_study_adapter.py` differs (SHA-256 `4c9f327532904001cf368e5feac3c244b6859271a2a38cf7893d5027346477e4`).
+The original E1 inventory is not overwritten.
+
+Reuse existing `runner.bounded_process`, Linux monitor stderr classifier,
+inert relay and verification. New explicit `test_study_adapter.py check-linux`
+requires root and only loopback in outer and inner network namespaces; each
+case uses existing `unshare --net --pid --fork --mount-proc` containment.
+Same 26 E7 cases, positive relay before invocation and refused relay after
+cleanup on each case, independent exact-stage `pgrep` checks for both
+`test_study_adapter.py` worker/server and `rehearse_lifecycle.py`
+relay/stdout-holder. A failed inventory query, survivor, missing or mismatched
+receipt or late final worker output is not success. Retain exact historical
+timeout-only monitor diagnostic rule. No production code change or new
+launcher. Windows no-relay receipts explicitly show null process observation.
+
+Local CPython 3.14.3 (Windows), from research/harness:
+
+```powershell
+python -B -m unittest -v test_study_adapter.StudyTests.test_linux_boundary_and_inventory_fail_closed test_study_adapter.StudyTests.test_fake_subprocess_cases test_study_adapter.StudyTests.test_frame_bounds_and_startup test_study_adapter.StudyTests.test_observation_refusals
+git diff --check
+```
+
+Exit 0, 4/4 tests, 26/26 pipe cases within the suite, 34.978s; mocked
+negative boundary and inventory checks (non-root, extra interface,
+observed survivor, query error, unexpected stderr) refuse. No real Windows
+relay or independent Windows process-handle check; E7 denial preserved.
+
+Owner-only disposable guest rehearsal: use the same reviewed E1 private
+stdin-only staging wrapper adapted to this 16-file inventory, run
+`/usr/bin/unshare --net /usr/bin/python3 <private-stage>/test_study_adapter.py check-linux`
+with the documented stopped personal guest, no host mappings, no provider
+route and bounded outer timeout; require all 26 exact sanitized case receipts
+and exit 0, followed by 11 focused tests (test_toy_dispatch and the three
+pure study checks above), source hashes unchanged, independent staged process
+absence, scratch cleanup and designated guest stopped. Host VerifyOnly and
+guest-wrapper Python compilation checked before handoff; no WSL launch from
+the restricted environment. No Linux result is claimed until that evidence
+is obtained. No old E1 rehearsal replay.
+
+Remaining: S3/S5 BLOCKED and S6/S7 HOLD. No change to native protocol support,
+hard resource cap, runtime/context/grader isolation, fresh observations or
+reviewer prerequisites. No native client, live turn, provider admission
+inference, historical replay, smoke, pilot, merge or billing/auth activity.
