@@ -9,6 +9,7 @@ from runner import Refusal
 PHASES = frozenset(('controller_started','worker_entered','native_started',
     'turn_started_observed','turn_candidate_observed','terminal_completed','terminal_failed','terminal_interrupted','thread_write_intent','thread_flushed','thread_acknowledged','turn_write_intent',
     'turn_flushed','turn_acknowledged','terminal_observed','telemetry_validated',
+    'history_write_intent','history_flushed','history_reconciled',
     'refused','client_cleanup_started','client_cleanup_complete','client_cleanup_failed',
     'cleanup_started','cleanup_complete','cleanup_failed'))
 REASONS = frozenset(('none','pre_start','before_turn','write_ambiguous',

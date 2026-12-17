@@ -12,7 +12,7 @@ MODES=('response_first','event_first','missing','after_ack','failed','malformed'
 TERMINAL_MODES=('response_first','event_first','trailing_frame','stdout_held')
 STALL_MODES=('stall','stdout_held')
 
-def server(mode):
+def server(mode, *, thread_snapshot=None):
     for line in sys.stdin:
         frame=json.loads(line)
         method=frame['method']
@@ -22,7 +22,8 @@ def server(mode):
         if method=='initialized':continue
         with open('submission-count','a') as f:f.write('thread\n' if method=='thread/start' else 'turn\n')
         if method=='thread/start':
-            print(json.dumps({'id':1,'result':{'thread':{'id':'fake-thread'}}}),flush=True)
+            if thread_snapshot is not None:assert frame['params']['ephemeral'] is False
+            print(json.dumps({'id':1,'result':{'thread':thread_snapshot if thread_snapshot is not None else {'id':'fake-thread'}}}),flush=True)
             continue
         assert method=='turn/start'
         if mode=='stall':

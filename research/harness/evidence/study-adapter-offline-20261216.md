@@ -521,3 +521,61 @@ unchanged; candidate requires isolated Linux full affected-path regression,
 exact LF inventory, process/relay absence, stage cleanup and guest stop.
 No provider/native activity was requested. No user or system settings
 changed. S3/S5 BLOCKED, S6/S7 HOLD.
+
+## E14 — Owner-run Linux history integration qualification (2026-12-17)
+
+**ADOPT** exact E13 candidate synthetic history integration; **HOLD**
+live/study. Owner ran prepared `EGCA-Linux-Study-History-Candidate.ps1`
+against research base `65c987b72e27ab79fc2e4b30eee550b155955b28`. Host and guest verified 23/23
+LF source hashes; isolation precheck passed. Re-extracted embedded bytes
+without executing tests; all 23 hashes matched, map SHA-256
+`fe3b9b90f123e7d39af7a755d6d151a5de18af9c9a7e68b9452d5cbd5473608d`, wrapper SHA-256 `01cd6a40f5690ab2f768e13892a66276ce229e1b775bb200b5684d6f3f853b78`.
+Compared all 23 with published base via GitHub: 19 unchanged, four modified
+(`phase_journal.py`, `rehearse_lifecycle.py`, `study_adapter.py`,
+`test_study_adapter.py`). See [exact 23-file LF inventory](linux-study-history-file-hashes.json).
+Base reference in wrapper was not a claim of previously published candidate.
+This commit publishes only the exact tested code and scoped evidence.
+
+| Observation | Owner receipt |
+| --- | --- |
+| Existing affected study cases | 26/26, 2 positive, 24 expected refusals |
+| New integrated history cases | 13/13, 3 positive, 10 expected refusals |
+| Combined | 39/39, 5 positive, 34 expected refusals |
+| Positive history | response_first, event_first, not_loaded |
+| Negative history | bad_start, missing_turn_ack, lost_reply, wrong_rpc, extra_turn, changed_item, trailing, stall, journal_intent, journal_ack |
+| Watchdog | stdout_held, stall, history_stall timeout; other 36 did not |
+| Independent process absence/relay | all 39 true |
+| No replay/provider/live | all 39 no_replay=true, provider_route_used=false, runnable=false |
+| check-linux | exit 0, stderr_bytes=0 |
+| Focused regressions | 32/32, exit 0, zero failures/errors/skips |
+| Guest | passed=true, stage_cleaned=true, wrapper exit 0, designated guest stopped |
+
+The existing fake exchange sends one full history readback only after
+matching acknowledged and correlated completed turn; requires fresh
+non-ephemeral paginated fake startup; journal history_write_intent,
+history_flushed, history_reconciled precede telemetry_validated. Exact
+final synthetic journal sequences distinguish old versus history modes;
+a matching intermediate receipt is not final success. Lost/mismatched or
+trailing response, missing ack, journal failure and stalled readback
+refuse, no resubmission. The fake store uses fixture data, not actual
+native history persistence, so source-pinned native schemas, private
+store isolation, tool and grader boundaries, and native fidelity remain
+unqualified. No new provider/admission evidence. E13 Windows partial
+failure/tool-review observation remains recorded; no host test retry.
+
+Owner command: `& '<prepared-output-directory>/EGCA-Linux-Study-History-Candidate.ps1'`.
+Inside disposable private stage, `/usr/bin/unshare --net /usr/bin/python3
+<stage>/test_study_adapter.py check-all-linux` under 120s outer timeout;
+32 focused tests: test_toy_dispatch; StudyTests.test_linux_boundary_and_inventory_fail_closed,
+test_frame_bounds_and_startup, test_observation_refusals;
+LimitsTests.test_expired_deadline_refuses_before_output_or_launch,
+test_native_terminal_summary_cannot_substitute_full_inventory;
+ToyTests.test_namespace_init_identity_and_reap,
+test_linux_monitor_stderr_is_timeout_and_reap_bound;
+test_study_history, test_toy_journal, test_lifecycle_recorder,
+test_pending_lifecycle. Existing isolation/cleanup wrapper and source checks.
+Unchanged runner and actual kernel overflow tests not repeated; E11 scoped
+evidence remains. No parent mutation or WSL settings change. E13 aggregate
+CPU/memory/PID delegation blocker and tmpfs enforcement gap unchanged.
+S3/S5 BLOCKED, S6/S7 HOLD; no live authorization, native launch, account/
+provider activity, smoke, pilot, replay, billing changes or merge.

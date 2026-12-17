@@ -152,17 +152,22 @@ class Items:
 
 def fake_protocol(proc, record, exact, clock, journal):
     """Only the fixed fake version and synthetic request, never a native route."""
-    require(record=={'kind':'study_fake','deadline':exact} and journal is not None and finite(exact)
+    history=record=={'kind':'study_history_fake','deadline':exact}
+    require((history or record=={'kind':'study_fake','deadline':exact}) and journal is not None and finite(exact)
             and 0<exact-clock()<=600, 'synthetic_only')
+    if history:
+        from study_history import fresh_thread, history_request, reconcile_history
     wire=Wire(proc,exact,clock);wire.send(INITIALIZE)
     require(wire.response(0)=={'userAgent':FAKE_VERSION}, 'fake_version')
     wire.send(INITIALIZED)
     mark(journal,'thread_write_intent')
-    wire.send({'id':1,'method':'thread/start','params':{'model':'synthetic-model','ephemeral':True,'cwd':'/work','approvalPolicy':'never'}})
+    wire.send({'id':1,'method':'thread/start','params':{'model':'synthetic-model','ephemeral':not history,'cwd':'/work','approvalPolicy':'never'}})
     mark(journal,'thread_flushed')
     response=wire.response(1)
-    require(set(response)=={'thread'} and isinstance(response['thread'],dict) and set(response['thread'])=={'id'}, 'thread_response')
-    thread=PendingRecorder._id(response['thread']['id']);mark(journal,'thread_acknowledged')
+    require(set(response)=={'thread'} and isinstance(response['thread'],dict), 'thread_response')
+    snapshot=response['thread']
+    require(set(snapshot)==({'id','ephemeral','historyMode','turns'} if history else {'id'}), 'thread_response')
+    thread=fresh_thread(snapshot) if history else PendingRecorder._id(snapshot['id']);mark(journal,'thread_acknowledged')
     recorder=PendingRecorder(thread,2,journal);items=Items()
     mark(journal,'turn_write_intent')
     wire.send({'id':2,'method':'turn/start','params':{'threadId':thread,'input':[{'type':'text','text':'Synthetic coding fixture.'}]}})
@@ -174,12 +179,18 @@ def fake_protocol(proc, record, exact, clock, journal):
             if terminal:
                 require(recorder.bound is not None, 'terminal_before_reply')
                 p=frame.get('params');require(isinstance(p,dict) and set(p)=={'threadId','turn'}, 'terminal_envelope')
-                turn=p['turn'];require(isinstance(turn,dict) and set(turn)=={'id','status','error','items'}, 'terminal_shape')
+                turn=p['turn'];require(isinstance(turn,dict) and {'id','status','error','items'}<=set(turn) and
+                                         (history or set(turn)=={'id','status','error','items'}), 'terminal_shape')
                 # Correlate only allowlisted metadata; full item inventory checked separately.
                 projected=dict(frame,params=dict(p,turn=dict(turn,items=[])))
                 recorder.feed(json.dumps(projected))
                 require(recorder.finish()['terminal_outcome']=='completed' and turn['error'] is None, 'terminal_failure')
-                receipt=items.finish(turn);mark(journal,'telemetry_validated');wire.check();return receipt
+                if history:
+                    mark(journal,'history_write_intent');wire.send(history_request(thread));mark(journal,'history_flushed')
+                    receipt=reconcile_history(snapshot,recorder,items,frame,wire.response(3))
+                    mark(journal,'history_reconciled')
+                else:receipt=items.finish(turn)
+                mark(journal,'telemetry_validated');wire.check();return receipt
             if 'id' in frame and 'result' in frame:
                 result=frame['result'];require(isinstance(result,dict) and set(result)=={'turn'}, 'turn_response')
                 turn=result['turn']
@@ -205,7 +216,7 @@ def observation(record, block_end):
     return {k:(w['metric'],w['reset_at']) for k,w in windows.items()}
 
 
-def finalize_synthetic(pre, post, block_end, finished_at, deadline, now, result, records, stdout, stderr, *, teardown_verified):
+def finalize_synthetic(pre, post, block_end, finished_at, deadline, now, result, records, stdout, stderr, *, teardown_verified, history=False):
     """Controller gate: a worker's intermediate success is never final success."""
     require(observation(pre,block_end)==observation(post,block_end) and pre['policy']==post['policy'] and
             pre['manifest']==post['manifest'] and pre['now']<=finished_at<=post['now'] and
@@ -216,6 +227,8 @@ def finalize_synthetic(pre, post, block_end, finished_at, deadline, now, result,
     expected=['controller_started','worker_entered','native_started','thread_write_intent','thread_flushed','thread_acknowledged',
               'turn_write_intent','turn_flushed','turn_acknowledged','turn_started_observed','terminal_completed','telemetry_validated',
               'client_cleanup_started','client_cleanup_complete','cleanup_started','cleanup_complete']
+    require(type(history) is bool,'history_mode')
+    if history:expected[expected.index('telemetry_validated'):expected.index('telemetry_validated')]=['history_write_intent','history_flushed','history_reconciled']
     alternate=expected.copy();alternate.insert(8,'turn_candidate_observed')
     require(phases in (expected,alternate), 'journal_success_inventory')
     value=load_record(stdout);require(isinstance(value,dict) and set(value)=={'usage','usage_updates','tools','tool_failures','messages','provider_admission_known','runnable'}, 'receipt_shape')

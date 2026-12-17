@@ -24,6 +24,37 @@ from toy_dispatch import client_exchange
 SELF=str(Path(__file__).resolve())
 STUDY_MODES=(*fake.MODES,'missing_usage','bad_usage','regressed_usage','unknown_item','bad_edit',
              'terminal_inventory','duplicate_item','foreign_item','terminal_only')
+HISTORY_MODES=('history_response_first','history_event_first','history_not_loaded','history_bad_start',
+               'history_missing_turn_ack','history_lost_reply','history_wrong_rpc','history_extra_turn',
+               'history_changed_item','history_trailing','history_stall','history_journal_intent','history_journal_ack')
+HISTORY_POSITIVE=HISTORY_MODES[:3]
+
+
+def history_server(mode):
+    """Reuse the existing fake server, then handle one bounded history request."""
+    snapshot={'id':'fake-thread','ephemeral':False,'historyMode':'paginated','turns':[]}
+    if mode=='history_bad_start':snapshot['historyMode']='legacy'
+    frames=events('response_first');turn=frames[-1]['params']['turn']
+    full=dict(copy.deepcopy(turn),itemsView='full',startedAt=100,completedAt=101,durationMs=1000)
+    view='notLoaded' if mode=='history_not_loaded' else 'summary'
+    turn.update(itemsView=view,items=full['items'][-1:] if view=='summary' else [],
+                startedAt=100,completedAt=101,durationMs=1000)
+    fake.native=lambda:frames
+    base='event_first' if mode=='history_event_first' else 'missing' if mode=='history_missing_turn_ack' else 'response_first'
+    fake.server(base,thread_snapshot=snapshot)
+    if mode in ('history_bad_start','history_missing_turn_ack'):return
+    line=sys.stdin.readline(4097)
+    if not line:return
+    assert json.loads(line)=={'id':3,'method':'thread/turns/list','params':{
+        'threadId':'fake-thread','limit':2,'sortDirection':'asc','itemsView':'full'}}
+    with open('submission-count','a') as f:f.write('history\n')
+    if mode=='history_lost_reply':return
+    if mode=='history_stall':time.sleep(30);return
+    page={'data':[full],'nextCursor':None,'backwardsCursor':'opaque'}
+    if mode=='history_extra_turn':page['data'].append(copy.deepcopy(full))
+    if mode=='history_changed_item':full['items'][0]['command']='changed'
+    print(json.dumps({'id':2 if mode=='history_wrong_rpc' else 3,'result':page}),flush=True)
+    if mode=='history_trailing':print(json.dumps({'id':3,'result':page}),flush=True)
 
 
 def require_linux_boundary():
@@ -89,10 +120,11 @@ def worker(mode,deadline,relay):
             p.wait=observed_wait
             append=j.append
             def inject(phase,reason='none'):
-                if (mode,phase) in (('journal_intent','turn_write_intent'),('journal_ack','turn_acknowledged')):raise OSError('fake journal failure')
+                if (mode,phase) in (('journal_intent','turn_write_intent'),('journal_ack','turn_acknowledged'),
+                                    ('history_journal_intent','history_write_intent'),('history_journal_ack','history_reconciled')):raise OSError('fake journal failure')
                 append(phase,reason)
             j.append=inject
-            result=client_exchange(p,{'kind':'study_fake','deadline':deadline},deadline,j,time.monotonic,exchange_protocol=a.fake_protocol)
+            result=client_exchange(p,{'kind':'study_history_fake' if mode in HISTORY_MODES else 'study_fake','deadline':deadline},deadline,j,time.monotonic,exchange_protocol=a.fake_protocol)
             a.require(time.monotonic()<deadline,'late_worker')
             print(json.dumps(result),flush=True)
         return 0
@@ -164,15 +196,19 @@ class StudyTests(unittest.TestCase):
     def test_fake_subprocess_cases(self):
         self.run_cases(False)
 
+    @unittest.skipUnless(os.name=='nt','Linux requires isolated owner rehearsal')
+    def test_history_subprocess_cases(self):
+        self.run_cases(False,modes=HISTORY_MODES)
+
     @unittest.skipUnless(os.name=='nt' and os.environ.get('EGCA_STUDY_TEST_RELAY')=='1','requires owner-authorized loopback rehearsal')
     def test_fake_subprocess_with_relay(self):
         self.run_cases(True)
 
-    def run_cases(self,relay,*,linux=False):
+    def run_cases(self,relay,*,linux=False,modes=STUDY_MODES):
         if linux:
             require_linux_boundary()
             self.assertTrue(relay)
-        for mode in STUDY_MODES:
+        for mode in modes:
             with self.subTest(mode=mode),tempfile.TemporaryDirectory(prefix='study-fake-') as tmp:
                 root=Path(tmp);pre,post,end,finished=observations();a.observation(pre,end)
                 bound=h.digest(h.canonical(pre));reserve(root,bound)
@@ -196,24 +232,30 @@ class StudyTests(unittest.TestCase):
                     mark(j,'cleanup_started');mark(j,'cleanup_complete');rows=j.records()
                 finally:j.close()
                 phases=[r['phase'] for r in rows]
-                self.assertEqual((root/'submission-count').read_text().splitlines(),['thread'] if mode=='journal_intent' else ['thread','turn'])
+                history=mode in HISTORY_MODES
+                no_turn=mode in ('journal_intent','history_bad_start')
+                no_read=mode in ('history_bad_start','history_missing_turn_ack','history_journal_intent')
+                submissions=['thread'] if no_turn else ['thread','turn']
+                if history and not no_read:submissions.append('history')
+                self.assertEqual((root/'submission-count').read_text().splitlines(),submissions)
                 with self.assertRaises((h.Refusal,FileExistsError)):reserve(root,bound)
-                self.assertEqual((root/'submission-count').read_text().splitlines().count('turn'),int(mode!='journal_intent'))
-                positive=mode in ('response_first','event_first')
+                self.assertEqual((root/'submission-count').read_text().splitlines().count('turn'),int(not no_turn))
+                positive=mode in ('response_first','event_first',*HISTORY_POSITIVE)
                 def finalize(**kw):
-                    values=dict(pre=pre,post=post,block_end=end,finished_at=finished,deadline=deadline,now=time.monotonic(),result=result,records=rows,stdout=stdout,stderr=stderr,teardown_verified=True);values.update(kw)
+                    values=dict(pre=pre,post=post,block_end=end,finished_at=finished,deadline=deadline,now=time.monotonic(),result=result,records=rows,stdout=stdout,stderr=stderr,teardown_verified=True,history=history);values.update(kw)
                     return a.finalize_synthetic(**values)
                 if positive:
                     # Explicit synthetic controller input, not a claim of real relay observation.
                     receipt=finalize();self.assertEqual((receipt['tools'],receipt['tool_failures'],receipt['usage_updates']),(3,1,2))
                     self.assertFalse(receipt['runnable']);self.assertFalse(receipt['provider_admission_known'])
+                    with self.assertRaises(h.Refusal):finalize(history=not history)
                     bad=copy.deepcopy(post);bad['facts']['quota']['windows']['window-one']['reset_at']+=1
                     for changes in ({'post':bad},{'now':deadline},{'teardown_verified':False},{'stderr':b'x'}, {'records':rows[:-1]},{'result':dict(result,timeout=True)}):
                         with self.assertRaises(h.Refusal):finalize(**changes)
                 else:
                     self.assertFalse(stdout)
                     with self.assertRaises(h.Refusal):finalize()
-                self.assertEqual(result['timeout'],mode in fake.STALL_MODES)
+                self.assertEqual(result['timeout'],mode in (*fake.STALL_MODES,'history_stall'))
                 if not result['timeout']:self.assertEqual(result['exit_code'],0 if positive else 4)
                 self.assertLess(result['elapsed_seconds'],15)
                 if mode=='missing':self.assertIn('turn_candidate_observed',phases);self.assertNotIn('turn_acknowledged',phases)
@@ -221,6 +263,10 @@ class StudyTests(unittest.TestCase):
                     self.assertTrue((root/'direct-exit').exists());self.assertIn('telemetry_validated',phases)
                 if mode=='stdout_held':self.assertTrue((root/'stdout-holder-ready').exists())
                 if mode=='stall':self.assertTrue((root/'stalled-child-ready').exists())
+                if history:
+                    self.assertEqual('history_reconciled' in phases,positive or mode=='history_trailing')
+                    self.assertEqual('history_write_intent' in phases,not no_read)
+                    if mode=='history_missing_turn_ack':self.assertNotIn('turn_acknowledged',phases)
                 self.assertNotIn('fake-turn',(root/'journal').read_text())
                 print(json.dumps({'mode':mode,'synthetic_qualified':positive,'timeout':result['timeout'],
                                   'relay_closed':True if relay else None,'fake_processes_absent':True if linux else None,
@@ -230,7 +276,11 @@ class StudyTests(unittest.TestCase):
 if __name__=='__main__':
     if sys.argv[1:]==['check-linux']:
         StudyTests().run_cases(True,linux=True)
+    elif sys.argv[1:]==['check-all-linux']:
+        StudyTests().run_cases(True,linux=True,modes=(*STUDY_MODES,*HISTORY_MODES))
     elif len(sys.argv)>1 and sys.argv[1]=='server':
-        mode=sys.argv[2];fake.native=lambda:events(mode);fake.server(mode)
+        mode=sys.argv[2]
+        if mode in HISTORY_MODES:history_server(mode)
+        else:fake.native=lambda:events(mode);fake.server(mode)
     elif len(sys.argv)>1 and sys.argv[1]=='worker':sys.exit(worker(sys.argv[2],float(sys.argv[3]),sys.argv[4]=='1'))
     else:unittest.main()
