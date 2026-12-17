@@ -2,7 +2,7 @@
 
 **Decision: exact-marker diagnostic RETIRED; HOLD four-arm execution. GO for
 offline study-relevant qualification only.** Updated 2026-12-16 against
-research base `ecd449d6778f4e37ac561c7d002fa54a376b546f` (E8 Linux candidate; no Linux qualification yet).
+research base `cac9933e3e911184dc106983c76dfdd0d95accdf` (E9 owner-run Linux delta qualified).
 
 This is the single gate index for [issue #21](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21).
 It links the evidence and next decisions; it does not replace the
@@ -54,13 +54,15 @@ E6 — [Study-relevant qualification contract](FOUR-ARM-READINESS.md#prospective
 
 E7 — [Study adapter/controller fake delta](evidence/study-adapter-offline-20261216.md): bounded fake app-server protocol, strict correlated multi-tool and cumulative usage subset, synthetic final gate/pre/post window binding, targeted Windows pipe/watchdog evidence; relay/independent whole-tree observation, new Linux delta and installed native runtime remain unverified.
 
-E8 — [Linux study delta candidate](evidence/study-adapter-offline-20261216.md#e8--linux-study-delta-candidate-2026-12-16): test-only 26-case Linux namespace/relay/process-absence path, 16-file exact LF inventory, Windows affected pipe and mocked refusal tests passed; owner-run Linux evidence pending.
+E8 — [Linux study delta candidate](evidence/study-adapter-offline-20261216.md#e8--linux-study-delta-candidate-2026-12-16): test-only 26-case Linux namespace/relay/process-absence path, 16-file exact LF inventory, Windows affected pipe and mocked refusal tests passed; owner-run Linux qualification recorded in E9.
+
+E9 — [Owner-run Linux study qualification](evidence/study-adapter-offline-20261216.md#e9--owner-run-linux-study-qualification-2026-12-16): exact E8 candidate, 16/16 hash checks, 26/26 synthetic cases (two positive, 24 refusals), 11/11 focused regressions, relay and process absence on every case, stage cleaned and designated guest stopped. Scoped fake qualification only.
 
 | Gate | Acceptance criterion | Status | Depends on | Evidence | Next action |
 | --- | --- | --- | --- | --- | --- |
 | S1 — Governing inputs | Preserve preregistration, historical proposal/checksum, original D and treatment/fixture provenance; original D applies, no unapproved substitution; smoke excluded from confirmation. | QUALIFIED (historical provenance only) | — | E4 immutable pins | Rehashed governing protocol and proposed smoke exactly; public study/Ponytail refs unchanged. Verify future staged bytes under S3/S6. |
 | S2 — Common settings | Explicit same model/effort/speed and supported sampling across A–D; prospective alias/drift/window and bounded native recovery policy accepted, no controller retry or fallback. | BLOCKED | — | E4 candidate policy | E6: candidate gpt-6-astra/medium/default, common 60-minute block, no fallback/controller replay; separate informed alias/recovery acceptance and fresh catalog plus runtime readback required. No snapshot invented. |
-| S3 — Study runtime, context and grading | Pre-turn independently qualified common authenticated workspace-write/tool-network-isolated runtime, exact protocol adapter and context staging; live native fidelity remains an outcome under S6, unobserved before any new authorization. Fresh per-arm contexts, D-only exact governing skill, no cross-run leakage. Calibrated baseline/references/anti-reference and neutral tasks under pinned dependencies; inventoried final product only into separately isolated grader; generated code treated as untrusted. | BLOCKED | S1, S2 | E4, E1, E6, E7, E8 | E8: Linux delta test and exact source closure prepared; 26/26 affected Windows pipe cases, 4/4 focused tests. Owner-run isolated Linux relay/whole-tree evidence pending. Complete pinned native notification and containment/capture inventory; actual runtime, grader isolation and context remain blockers. No launcher enablement. |
+| S3 — Study runtime, context and grading | Pre-turn independently qualified common authenticated workspace-write/tool-network-isolated runtime, exact protocol adapter and context staging; live native fidelity remains an outcome under S6, unobserved before any new authorization. Fresh per-arm contexts, D-only exact governing skill, no cross-run leakage. Calibrated baseline/references/anti-reference and neutral tasks under pinned dependencies; inventoried final product only into separately isolated grader; generated code treated as untrusted. | BLOCKED | S1, S2 | E4, E1, E6, E7, E8, E9 | E9: scoped isolated Linux fake delta qualified, including relay/whole-tree absence; no repeat needed for unchanged sources. Complete pinned native notification support and actual bounded capture/resource inventory; real runtime, grader isolation and context remain blockers. No launcher enablement. |
 | S4 — Scientific neutrality and review | Two independent blinded trained human reviewers, frozen six dimensions/anchors, separate raw ratings and guesses; prior-output absence, cross-study identity and neutrality confirmed; retain uncertainty and applicable S5 suppression. | BLOCKED | S1 | E4; readiness/preregistration | E6: reuse [neutrality correction](evidence/neutrality-correction.md), existing rubric and packet builder. Public #9 milestone reports no prior output; private absence and cross-study identity unverified. No reuse assumed. Two available independent human reviewers, training and neutral classification still required; no recruitment. |
 | S5 — Fresh study capacity | Account-matched observation-based zero credit/reload-off and sufficient declared included headroom for the exact study block, fresh bound pre/post evidence and stop policy; explicit residual billing uncertainty. | BLOCKED | S2, S3 | E4, E6, E7; no fresh study headroom | E7 synthetic gate rejects stale/insufficient/changed windows, reset inside block, late success and mismatched post receipts. Still require owner-approved thresholds and fresh authoritative matched facts at separately authorized window. No percentage-to-token conversion, toy ceiling or purchase. |
 | S6 — Manifest and smoke decision | Exact independently reviewed new manifest for four serial instrumentation-only runs (max 600s per arm, zero automatic retries), same settings/context, frozen provenance, risk/cost/window/stop rules and separate informed staged authorization after pre-turn prerequisites. Actual native study fidelity must be verified on the first planned arm and each subsequent planned arm before continuation/qualified smoke; failure stops, no replay. | PENDING (HOLD) | S1, S2, S3, S4, S5 | E4 | E6: review prospective pre-turn vs observed fidelity gate split; historical synthetic preflight and launch guard remain unchanged. No dispatchable manifest, smoke or approval now. Verify first and each later planned arm only under distinct future approval; stop on any failed receipt. |
@@ -97,9 +99,10 @@ E8 — [Linux study delta candidate](evidence/study-adapter-offline-20261216.md#
 N1 remains scoped qualified, N2–N7 retired without passing them. Active study
 contract E6 preserves all shared safeguards and native-fidelity obligation.
 E7 completes the narrow fake pipe delta and synthetic controller observation
-checks; S3/S5 remain BLOCKED. E8 prepares the exact Linux delta with relay and independent process absence;
-await the bounded owner-run evidence, then review remaining native shape and
-capture/resource boundaries (S3/S6). No
+checks; S3/S5 remain BLOCKED. E9 qualifies the exact E8 Linux fake delta with
+relay and independent process absence. Next review pinned native notification
+shapes and hard capture/resource boundaries (S3/S6); no repeat of unchanged
+qualified Linux cases. No
 historical guard or frozen manifest change. S2/S5 require separate informed
 settings/alias/recovery and actual capacity evidence at a separately authorized
 window. S4 requires independent human reviewer availability, training and

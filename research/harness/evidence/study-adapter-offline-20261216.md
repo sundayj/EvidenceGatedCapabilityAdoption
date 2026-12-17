@@ -162,3 +162,50 @@ Remaining: S3/S5 BLOCKED and S6/S7 HOLD. No change to native protocol support,
 hard resource cap, runtime/context/grader isolation, fresh observations or
 reviewer prerequisites. No native client, live turn, provider admission
 inference, historical replay, smoke, pilot, merge or billing/auth activity.
+
+## E9 — Owner-run Linux study qualification (2026-12-16)
+
+**ADOPT** the exact E8 fake containment result within its demonstrated scope.
+**HOLD** live/study. Owner supplied sanitized terminal output from the prepared
+PowerShell wrapper `EGCA-Linux-Study-Rehearsal.ps1`. Reconciled against
+[candidate cac9933e](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/commit/cac9933e3e911184dc106983c76dfdd0d95accdf),
+the 16-file [LF inventory](linux-study-candidate-file-hashes.json), canonical
+map SHA-256 `28583e60ad40a1f20c7cd84752f4e0718c03d8aef136a946f540229bd050cd1a`,
+and locally rehashed wrapper SHA-256
+`7b400391abc5322de15f092d9c57fa65a0c186df0cedaaf5af0288bf6a90ab66`.
+This is owner-observed output, not a second agent-executed guest run.
+
+| Observation | Owner receipt |
+| --- | --- |
+| Host and staged source hashes | 16/16; exact candidate and map |
+| Isolation precheck | passed |
+| Study cases | 26/26 in predeclared order; 2 synthetic qualifications, 24 expected refusals |
+| Actual positive cases | response_first, event_first |
+| Refusal cases | missing, after_ack, failed, malformed, foreign, rejected, conflicting, bad_id, duplicate_rpc_id, duplicate_turn_id, journal_intent, journal_ack, trailing_frame, stdout_held, stall, missing_usage, bad_usage, regressed_usage, unknown_item, bad_edit, terminal_inventory, duplicate_item, foreign_item, terminal_only |
+| Watchdog | stdout_held and stall timed out; remaining 24 did not |
+| Independent absence and relay | fake_processes_absent=true and relay_closed=true for all 26 |
+| Replay/provider/authorization | no_replay=true, provider_route_used=false, runnable=false for all 26 |
+| check-linux | exit 0, stderr_bytes=0, verified_cases=26 |
+| Focused regression command | exit 0, 11 tests, 0 failures/errors/skips |
+| Guest summary / wrapper | passed=true, stage_cleaned=true; wrapper exit 0 |
+| Guest termination | terminate exit 0, stopped_verified=true |
+
+The earlier Windows relay denial remains historical; Linux qualified the
+changed study seam, not Windows relay access. Both consumed historical attempts
+remain unresolved and consumed, no proof of provider admission. No new native
+launch, account, authorization, or live activity. Evidence applies to the exact
+E8 16-file source closure; subsequent documentation does not invalidate it.
+Do not rerun E1 or E8 without a change affecting scope.
+
+S3's scoped fake containment item is satisfied; S3 remains BLOCKED on
+actual pinned native shapes, tool/context/grader isolation, and resource
+enforcement. S5 remains BLOCKED; S6/S7 HOLD. Specifically, the existing
+bounded_process starts a relative wait after process creation, writes raw
+stdout/stderr directly to files, and reads whole captures for hashing. The
+study Wire bounds inbound frames but does not cap all on-disk captures or
+aggregate process resources. The synthetic deadline and successful teardown
+are not hard absolute execution or resource caps. Next offline work:
+review the exact pinned app-server schemas and qualify only needed shape
+variants using fakes; define and test bounded capture and whole-process
+deadline/cleanup separately, preserving the existing guard and scoped
+qualification history.
