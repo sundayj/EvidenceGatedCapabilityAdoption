@@ -706,3 +706,64 @@ merge. Next obtain owner-selected personal host capability receipt and
 review exact minimal provisioning step; continue source-only review
 independently. No tool execution beyond read-only inventory or code change
 in this evidence update.
+
+## E16 — Windows storage and container alternative (2026-12-17)
+
+**ADAPT** planning, not acceptance. Owner requested checking alternative
+Windows volumes and Docker/WSL before using personal Linux desktop.
+Base `1391cc09e4e45a1220c26983dacc57f1d7797e17`, issue #21 open/unassigned, no intervening owner.
+Read-only PowerShell Get-PSDrive FileSystem and System.IO.DriveInfo:
+three alternate local fixed NTFS volumes meet E15's prospective 32 GiB
+disk floor; free space approximately 108.6, 49.0, 48.9 GiB.
+C: approximately 24.5 GiB. Disk capacity alone does not establish RAM,
+hypervisor, permission or workload suitability; no files moved or deleted.
+Restricted Get-Command sees docker.exe and wsl.exe, not Hyper-V Get-VM/
+New-VM or other tested hypervisor CLIs; Hyper-V management module manifest
+and vmms service not visible. Docker Desktop/backend processes not visible;
+Docker service not found. These are scoped observations, not proof of
+absent installation or stopped remote engine. No Docker daemon/context
+queried or started, no company system, credential, network or guest used.
+
+Docker alternative: official [resource constraints](https://docs.docker.com/engine/containers/resource_constraints/),
+[container create](https://docs.docker.com/reference/cli/docker/container/create/),
+[none network](https://docs.docker.com/engine/network/drivers/none/),
+[tmpfs](https://docs.docker.com/engine/storage/tmpfs/) document existing
+CPU/memory/swap/PID, read-only filesystem and disconnected-network options.
+Potentially simpler than VM for **inert aggregate resource tests**, because
+Docker engine owns container cgroups. Confirm owner-selected personal-only
+local Linux engine, no company workloads/credentials, actual controller
+availability and image already locally present by pinned image digest;
+read-only metadata check only after owner authorizes access/start if needed.
+No daemon access from worker, no host shares, no socket, no privilege or
+extra capabilities, no host PID/network namespace, no publish ports, no
+restart, no external log driver, no image pull. Use fixed non-root worker,
+read-only root, bounded tmpfs (including /dev/shm and all writable paths),
+explicit no swap and finite byte/inode bounds, existing E11 watchdog.
+Actual cgroup, mounts, network and process evidence plus adversarial denial
+and independent teardown required; no merely configured flags count as
+enforcement. Separate controller outside worker, ensure logs/events bounded;
+do not make Docker a second study launcher. If image acquisition or engine
+configuration needed, stop for distinct review. Docker shares its backend
+kernel with other containers, including WSL backend where applicable; does
+not by itself qualify E6 private authenticated runtime or grader isolation.
+Dedicated disconnected VM remains preferred for stronger independent
+boundary if Docker does not meet all acceptance criteria. No assumption
+that Docker Desktop daemon/backend itself cannot egress or that container
+network none proves host-wide no telemetry. Do not start on ambiguous
+personal/company engine or weaken offline requirements.
+
+[Microsoft WSL architecture](https://learn.microsoft.com/windows/wsl/about)
+describes shared WSL2 kernel/resource VM and distro namespaces. Another
+WSL distro, or moving a VHD to another drive, does not itself supply missing
+child controllers. E13 existing guest remains untouched, no WSL config
+or controller enablement. [Docker Desktop WSL backend](https://docs.docker.com/desktop/features/wsl/)
+and [settings](https://docs.docker.com/desktop/settings-and-maintenance/settings/)
+clarify backend/VM resource differences; do not relocate existing engine
+storage or change global limits just to obtain a pass.
+Decision: Windows storage now sufficient for planning; investigate existing
+personal-only Docker engine as optional narrow fake resource route before
+separate VM or Linux desktop. Owner confirmation of personal engine and
+specific read-only check needed; no workload start/pull or settings change.
+No execution test, no source change, no repeated E14. S3/S5 BLOCKED,
+S6/S7 HOLD; no live activity, provider/account access, smoke/pilot, replay,
+new reservation or main merge.
