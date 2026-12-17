@@ -767,3 +767,37 @@ specific read-only check needed; no workload start/pull or settings change.
 No execution test, no source change, no repeated E14. S3/S5 BLOCKED,
 S6/S7 HOLD; no live activity, provider/account access, smoke/pilot, replay,
 new reservation or main merge.
+
+## E17 — Owner Docker capability receipt (2026-12-17)
+
+**ADAPT** narrow container candidate; **HOLD** enforcement and live/study.
+Base `97ad36f5122f4178a7a799b5a0387e3bbc9e6b7b`, #21 open with no intervening claim. Owner confirmed Docker Desktop is exclusively personal and reported engine running. Restricted agent read-only query of explicitly local `desktop-linux` named pipe returned permission denied (exit 1); no elevation or alternate daemon attempted. Owner then ran:
+
+```powershell
+docker --context desktop-linux info --format 'OS={{.OSType}} CgroupVersion={{.CgroupVersion}} CgroupDriver={{.CgroupDriver}} CPUs={{.NCPU}} MemoryBytes={{.MemTotal}} Kernel={{.KernelVersion}}'
+docker --context desktop-linux image ls --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' | Where-Object { $_ -match '^(python|ubuntu|debian|alpine|busybox):' }
+Get-CimInstance Win32_OperatingSystem | Select-Object @{N='AvailableRAM_GiB';E={[math]::Round($_.FreePhysicalMemory/1MB,2)}}
+```
+
+Owner receipt: OS linux, cgroup version 2, cgroupfs driver, 8 CPUs,
+12542664704 bytes (~11.68 GiB) backend memory, WSL2 kernel
+`6.18.33.2-microsoft-standard-WSL2`. Filtered local base image inventory
+empty (not evidence that no images of any kind exist). Available Windows
+RAM 5.86 GiB at observation; prompt reported 81% CPU, a contextual snapshot
+not a load test. Backend total memory is not free host memory; E15 8 GiB
+new-VM planning threshold not met at that instant. Narrow E15 inert 64 MiB
+container is a different prospective workload; require fresh host headroom
+and avoid contention before any test, not a waiver of VM planning reserve.
+Cgroup metadata is not controller delegation, membership, readback or
+actual enforcement. Docker WSL backend does not independently qualify a VM,
+native runtime or grader boundary. E13 guest untouched.
+
+Next decision: no known suitable clean local image. Do not repurpose an
+unknown personal application image. Seek distinct approval for acquisition
+of one small official Linux Python image (exact platform, digest and
+provenance to be reviewed before acquisition), no study files or credentials
+in acquisition; no image pull inside offline qualification. If unavailable
+or disallowed, use the dedicated personal Linux host inventory path. No
+container start, pull, settings change, test, additional resource claim,
+source changes or provider activity in this step. Prior qualified test
+results unchanged. S3/S5 BLOCKED, S6/S7 HOLD.
