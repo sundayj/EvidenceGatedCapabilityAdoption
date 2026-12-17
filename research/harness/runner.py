@@ -141,27 +141,44 @@ def kill_pid_namespace_init(proc):
             os.close(fd)
 
 
-def bounded_process(argv, cwd, env, timeout, output):
+def bounded_process(argv, cwd, env, timeout, output, *, deadline=None, capture_limit=None):
     """For known engineering fixtures only. Never accepts commands from a manifest."""
     if timeout <= 0 or timeout > 600:
         raise Refusal('invalid_timeout')
+    # Opt-in study limits. Historical callers retain their original behavior.
+    # The caller's deadline is monotonic and includes launch and cleanup, not
+    # just the relative wait. Emergency reap may run past it but cannot succeed.
+    started = time.monotonic()
+    if deadline is not None and (type(deadline) not in (int,float) or not 0 < deadline-started <= timeout):
+        raise Refusal('invalid_absolute_deadline')
+    if capture_limit is not None:
+        if sys.platform!='linux' or type(capture_limit) is not int or not 0 < capture_limit <= 32*1024*1024:
+            raise Refusal('unsupported_capture_limit')
+        # prlimit execs the existing monitor in place. The hard inherited file
+        # size limit applies before any child writes, not a post-hoc size check.
+        # This is a per-file bound, not aggregate storage or a root boundary.
+        command=['/usr/bin/prlimit',f'--fsize={capture_limit}:{capture_limit}','--',*argv]
+    else:
+        command=argv
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     job = WindowsJob() if os.name == 'nt' else None
     proc = None
     timed_out = False
     namespace_reaped = False
-    started = time.monotonic()
+    if deadline is None:started=time.monotonic()
     try:
         with (output / 'stdout.raw').open('xb') as out, (output / 'stderr.raw').open('xb') as err:
-            proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+            if deadline is not None and time.monotonic()>=deadline:raise Refusal('absolute_deadline_expired')
+            proc = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                                     stdout=out, stderr=err, shell=False,
                                     creationflags=0x4 | 0x08000000 if job else 0,
                                     start_new_session=not bool(job))
             if job:
+                if deadline is not None and time.monotonic()>=deadline:raise Refusal('absolute_deadline_expired')
                 job.assign_resume(proc)
             try:
-                proc.wait(timeout=timeout)
+                proc.wait(timeout=timeout if deadline is None else max(0,deadline-time.monotonic()))
             except subprocess.TimeoutExpired:
                 timed_out = True
             finally:
@@ -189,10 +206,22 @@ def bounded_process(argv, cwd, env, timeout, output):
         if proc and proc.poll() is None:
             proc.kill()
             proc.wait(timeout=5)
+    def capture_digest(name):
+        path=output/name
+        if capture_limit is None:return digest(path.read_bytes())
+        # A capture at the ceiling might be truncated (even with zero exit).
+        # Never qualify it; never load more than the declared limit into memory.
+        with path.open('rb') as stream:
+            data=stream.read(capture_limit)
+        if len(data)>=capture_limit:raise Refusal('capture_limit_reached')
+        return digest(data)
+    stdout_sha=capture_digest('stdout.raw');stderr_sha=capture_digest('stderr.raw')
+    if deadline is not None and not timed_out and time.monotonic()>=deadline:
+        raise Refusal('absolute_deadline_expired')
     return {'exit_code': proc.returncode, 'timeout': timed_out,
             'elapsed_seconds': time.monotonic() - started,
-            'stdout_sha256': digest((output / 'stdout.raw').read_bytes()),
-            'stderr_sha256': digest((output / 'stderr.raw').read_bytes()),
+            'stdout_sha256': stdout_sha,
+            'stderr_sha256': stderr_sha,
             'cleanup': ('windows_kill_on_close_job' if job else
                         'linux_pid_namespace_reaped' if namespace_reaped else 'posix_process_group'),
             'host_isolation_verified': False}

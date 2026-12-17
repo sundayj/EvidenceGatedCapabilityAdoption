@@ -69,7 +69,11 @@ def events(mode):
 
 
 def worker(mode,deadline,relay):
-    if sys.platform=='linux':require_linux_boundary()
+    if sys.platform=='linux':
+        require_linux_boundary()
+        import resource
+        if resource.getrlimit(resource.RLIMIT_FSIZE)!=(a.BYTE_LIMIT,a.BYTE_LIMIT):
+            raise h.Refusal('capture_limit_unverified')
     root=Path.cwd();j=PhaseJournal.inherited(os.open(root/'journal',os.O_RDWR))
     try:
         mark(j,'worker_entered')
@@ -179,7 +183,8 @@ class StudyTests(unittest.TestCase):
                 if linux:
                     argv=['/usr/bin/unshare','--net','--pid','--fork','--mount-proc',*argv]
                     env={'PATH':'/usr/bin:/bin','PYTHONDONTWRITEBYTECODE':'1'}
-                result=h.bounded_process(argv,root,env,5,root/'capture')
+                result=h.bounded_process(argv,root,env,5,root/'capture',deadline=deadline,
+                                         capture_limit=a.BYTE_LIMIT if linux else None)
                 if relay:fake.verify_relay_closed(root)
                 if linux:linux_survivors_absent()
                 stdout=(root/'capture'/'stdout.raw').read_bytes();stderr=(root/'capture'/'stderr.raw').read_bytes()

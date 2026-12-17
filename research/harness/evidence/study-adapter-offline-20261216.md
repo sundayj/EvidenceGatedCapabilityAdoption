@@ -209,3 +209,80 @@ review the exact pinned app-server schemas and qualify only needed shape
 variants using fakes; define and test bounded capture and whole-process
 deadline/cleanup separately, preserving the existing guard and scoped
 qualification history.
+
+## E10 — Native schema review and resource-limit delta (2026-12-16)
+
+**REJECT** native terminal-only qualification; **ADAPT** existing supervisor
+offline. Prior E9 remains evidence for its exact source, not the changed runner.
+No native client, route, account, provider, smoke, pilot or live authorization.
+
+### Pinned native source (not installed-runtime attestation)
+
+Reviewed OpenAI Codex tag [rust-v0.154.0](https://github.com/openai/codex/tree/rust-v0.154.0).
+Generated schema blob identities: TurnStartResponse
+`95523694804b1aff90a733ed896475645ef517cb`, ThreadStartResponse
+`0a9cc8b2aba949e38402a197cb8d5b8d9c4d7c98`, TurnCompletedNotification
+`7db8c18c82325feee77876ed7172dae8125a4cd5`, ItemStartedNotification
+`8432eb54378b7b74be629ccf347cebd5011c18c9`, ItemCompletedNotification
+`f3caf84e969836edf66925346fadca3cd3754e03`, ThreadTokenUsageUpdatedNotification
+`ff2cac5899a37af1ea2a2c1b5b2c798d922fd50b`. Native turn fields include
+itemsView, error, timestamps and duration; item notifications have timestamps;
+normal item variants and additional fields differ from the narrow exact fake
+subset (userMessage, reasoning, plan, optional agent message fields, nullable
+command output/exit code, file change move_path, usage modelContextWindow).
+Do not silently ignore these or call the synthetic adapter native-compatible.
+
+Actual [bespoke_event_handling.rs](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/app-server/src/bespoke_event_handling.rs#L1405-L1432)
+(blob `2d3ff975f3069962544e343ff82771bd1548362d`) emits a terminal
+summary of the last agent message or an empty notLoaded view, not the full
+independent terminal item inventory required by E6. Startup similarly clears
+items (176–184); tests 3661–3674 assert summary.
+[thread_processor.rs](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/app-server/src/request_processors/thread_processor.rs#L3003-L3007)
+(blob `9e28aef7b22ab9e1caf650c64d8910bd2c0caec8`) rejects ephemeral
+thread/read includeTurns; 3527–3531 rejects ephemeral thread/turns/list.
+The current E6 ephemeral/full-inventory combination is blocked on these
+paths. Test correct-looking summary and notLoaded empty against existing
+inventory cross-check: both refuse. No weakening to event-only proof.
+Prospective alternative for separate review: one new non-ephemeral thread
+per arm in a private isolated disposable store, bounded full-history readback
+of exactly one turn (including pagination/complete inventory), compare rather
+than substitute events, hash only allowlisted metadata, prohibit context reuse,
+prove store isolation/destruction. This changes an E6 assumption; requires
+owner decision and offline qualification before any staged authorization.
+Do not implement/enable native route based on source review alone.
+
+### Shared supervisor delta
+
+Optional absolute monotonic deadline (remaining time after startup, no
+successful result after deadline including cleanup and hashing); emergency reap
+can run past deadline, not a success. Optional Linux per-file inherited hard
+RLIMIT_FSIZE via fixed /usr/bin/prlimit exec of existing namespace monitor;
+32 MiB maximum, refuse at exact cap even when child exits zero, bounded capture
+hash reads. Historical callers retain defaults; live guard unchanged.
+Actual study fake Linux worker verifies inherited soft/hard cap; Windows fake
+uses deadline only. This is not a claim of aggregate disk quota, hard absolute
+kill time, memory/CPU/PID cgroup containment, or containment against privileged
+code; all remain required runtime design/pin/verification questions.
+Missing prlimit, exceeded cap or invalid/expired deadline cannot qualify.
+
+Windows CPython 3.14.3, research/harness:
+```powershell
+python -B -m unittest -v test_study_limits test_study_adapter.StudyTests.test_fake_subprocess_cases test_study_adapter.StudyTests.test_linux_boundary_and_inventory_fail_closed test_study_adapter.StudyTests.test_frame_bounds_and_startup test_study_adapter.StudyTests.test_observation_refusals test_toy_dispatch test_toy_controller.ToyTests.test_namespace_init_identity_and_reap test_toy_controller.ToyTests.test_linux_monitor_stderr_is_timeout_and_reap_bound
+git diff --check
+```
+Exit 0, 18/18, 39.573s; 26/26 affected fake pipe cases inside suite.
+Timing mocks confirm remaining wait and late-zero refusal; Linux-only hard
+cap refused on Windows. Linux hard enforcement is UNOBSERVED, not a Windows
+pass. New [17-file LF inventory](linux-study-limits-file-hashes.json) map digest
+`8bb9881a82fd04468705c8244f387bc6845c0db25bb80f75be126f5c5c47cf07`; 14 unchanged E8 sources, runner.py and
+test_study_adapter.py changed, test_study_limits.py added. No E1 rerun.
+
+Owner-only isolated Linux delta: run existing study check-linux path (26 cases
+affected by supervisor), focused 15 tests (E9 11 plus two pure deadline/schema
+tests and two namespace/monitor regressions), and
+`/usr/bin/unshare --net /usr/bin/python3 <stage>/test_study_limits.py check-linux`
+(three fixed inert writer modes: under cap, stdout overflow, stderr overflow;
+exact file sizes and independent absence; overflows refuse even on zero exit).
+Require all exact sanitized receipts, clean exit, hash and isolation recheck,
+stage removal and designated guest stopped. No Linux launch here.
+S3/S5 BLOCKED, S6/S7 HOLD. Local telemetry cannot prove provider admission.
