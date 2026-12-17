@@ -132,3 +132,11 @@ verified. Official release-tag schema/source blobs above re-read. Pending lifecy
 runner.py run on the historical proposal returned real_launch_disabled and
 runnable=false; git diff --check passed. No guest, client, login, account metadata
 request, raw capture inspection, settings change, reservation or model request.
+
+## Subsequent decision — 2026-12-16
+
+Owner retired the proposed unrelated exact-marker diagnostic. The preceding
+candidate remains historical, not permission to execute. The revised offline
+[study-relevant qualification](FOUR-ARM-READINESS.md#prospective-study-relevant-qualification--owner-decision-2026-12-16)
+retains native telemetry and shared safeguards. Common settings remain an
+unapproved candidate requiring separate informed acceptance and fresh evidence.

@@ -500,3 +500,13 @@ prefix/prompt/hook variants has no proportionate evidence value without a new
 candidate. Preserve both consumed attempts, prior proposal, original D,
 historical guards, E1 and all negative findings. No tests or source changes
 are required to record this static decision.
+
+## 8. Owner retirement decision — 2026-12-16
+
+**RETIRED, not qualified or authorized.** Owner approved retiring this exact-marker
+proposal and defining study-relevant offline qualification. Sections 1–7 remain
+historical evidence/negative findings; no proposed activation is to be implemented
+or revived, either consumed attempt reused, or exact marker requirement weakened
+to run a toy. The active [four-arm readiness contract](FOUR-ARM-READINESS.md#prospective-study-relevant-qualification--owner-decision-2026-12-16)
+preserves shared safeguards and native fidelity as a study obligation. N2–N7
+are retired; N1 remains qualified within E1. No native execution follows.
