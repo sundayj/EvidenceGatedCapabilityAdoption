@@ -337,3 +337,142 @@ thread assumptions before implementation; independently review aggregate
 disk, CPU, memory and PID limits without weakening any existing safety
 boundary. Do not substitute summary/event-only evidence or broaden scope
 based on this pass.
+
+## E12 — Persisted-history candidate and aggregate resource boundary
+
+**ADAPT** the prospective history design for offline review/qualification only
+(owner agreed to the investigation and continuation). **HOLD** execution.
+Base `364798401ecdb64ec35d6ca637b9f02357a667e5`, #21 open, no intervening owner claim.
+No alteration to frozen proposal, D, historical guards or consumed attempts.
+This is a prospective alternative to E6's ephemeral assumption, not an
+activated manifest or final runtime/settings approval.
+
+### Pinned-source decision: only the paginated store is a candidate
+
+Same Codex `rust-v0.154.0` tag. In
+[thread_processor.rs](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/app-server/src/request_processors/thread_processor.rs#L1434-L1437)
+(blob `9e28aef7b22ab9e1caf650c64d8910bd2c0caec8`), default history mode
+is paginated for a non-ephemeral thread when the store supports it. Explicit
+unsupported paginated requests refuse (1158–1165); startup response
+ThreadStartResponse blob `0a9cc8b2aba949e38402a197cb8d5b8d9c4d7c98`
+has ephemeral and historyMode (legacy default). Require explicit non-ephemeral,
+paginated and zero previous turns before turn start. No fallback or resume.
+Legacy turns/list (3105–3141) reconstructs rollouts and may overlay live state:
+reject for this candidate. Paginated turns/list (3205–3271) reads stored
+turn rows and hydrates full items via store (3274–3313). Full hydration is
+a compatibility path, not the default; source loops internally over item
+pages, so outer byte/deadline/resource bounds remain necessary.
+
+[Rollout policy](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/rollout/src/policy.rs#L94-L119)
+blob `c82b5ce958c81b10c57d829951bf8fdee7efef6e` retains canonical
+ItemCompleted in paginated mode and terminal/usage events. Legacy retains
+a narrower event subset. [Local writer](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/thread-store/src/local/live_writer.rs#L309-L365)
+blob `3c48136272acd090451d200dbeb4020d5cf147d2` flushes durable rollout
+before SQLite materialization, which can lag on failure.
+[Projection](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/thread-store/src/local/thread_history.rs#L430-L472)
+blob `7b31841842672ec15cc14ff09349de04c5008136` stores item snapshot,
+defensively updates duplicate IDs and tracks skipped projection ranges.
+This is separate materialized history, not an independent provider audit;
+both streams may share source failures. Reject lag/mismatch, don't poll,
+repair, resume, substitute live overlay, or infer completeness of the
+provider. Actual private store path, history mode, mapping and flush ordering
+are unobserved on installed runtime; source review is not attestation.
+
+Exact generated schemas: ThreadTurnsListParams
+`924b8a9a8104ec7e579093ab983ca14f623a865b`, ThreadTurnsListResponse
+`c8d1dd03548cad35ad9abbca850c87198615e621`, ThreadItemsListResponse
+`d11f47942a69fb8ca4c447ea8cf961123e5dfa8c`.
+Smallest candidate after matching turn/start ack and correlated completed
+terminal: one `thread/turns/list` with bound thread ID, limit 2, asc, explicit
+itemsView full. Require exactly one turn, same ID/status/error/time metadata,
+explicit full and no next cursor; any second turn or continuation refuses.
+Only one request, no pagination/replay/controller retry. Bare native summary
+or notLoaded remains insufficient; verify summary item if present and exact
+ID/digest inventory against already validated completed notifications using
+existing Items.finish. Raw payload stays transient; existing final receipt
+still requires clean exit, EOF, journal, verified teardown and post-observation.
+Request ID 3 is only the fake proof allocation; future native startup/readback
+IDs must be disjoint and matched. Terminal frame must be the same observed
+frame and from same connection. No readback after ambiguous send. Do not
+add native command or alter execution guard.
+
+One new pure helper `study_history.py`, one new test module; no modification
+of E11's 17-file tested source closure (17/17 local LF rehash matched).
+The helper does not launch or send native RPCs and does not yet run inside
+the actual study fake subprocess protocol. It validates a history projection
+against existing PendingRecorder/Items; tests exercise existing bounded
+Wire with in-memory frames, both response orders and both terminal views.
+The complete native startup, item envelopes/variant translation, usage/
+timing, final worker path, storage permissions, independent cleanup and
+runtime isolation still require prospective qualification. No fake assertion
+substitutes for these. Require each fresh per-arm private store and all
+auxiliary state/DB/WAL/rollout paths to be isolated from tool commands, other
+arms, auth, host and grader; no resume, memory reuse, external store, upload,
+or retained raw history outside the permitted private stage. Destroy store
+after inventory/allowed handoff and independently verify absence; failed
+teardown stops. The private store design is candidate only until actual
+boundary checks and final scientific review, identical across all four arms.
+
+Windows CPython 3.14.3 from research/harness:
+```powershell
+python -B -m unittest -v test_study_history test_study_limits.LimitsTests.test_native_terminal_summary_cannot_substitute_full_inventory
+git diff --check
+```
+Exit 0, 5/5 tests, 0.019s; 4 positive order/view combinations, 7 invalid
+thread/binding, 18 invalid full page/summary, 5 missing/malformed/unexpected
+wire response subcases; existing summary-only negative remains refused.
+No process or model started. LF SHA-256 study_history.py
+`4c5e70944f4800d4fc559cf3f9fd00cdde9cf987dd27dfb0428e532c7cbf61f8`;
+test_study_history.py `9ec33985252cd3e32b84d35b7357d08e45876099894ebcfe2c2706487fdd588d`.
+Existing 17 inputs unchanged, no E11 suite rerun.
+
+### Aggregate resource design (candidate, not enforcement evidence)
+
+Prefer kernel cgroup v2 and a single bounded disposable tmpfs storage budget
+rather than per-process polling or custom filesystem quotas.
+Authoritative reference: [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+and [tmpfs](https://www.kernel.org/doc/html/latest/filesystems/tmpfs.html).
+CPU bandwidth, memory and PID limits are hierarchical; memory.max can be
+temporarily exceeded, pids.max counts tasks/threads and not administrative
+migration, cpu.max is bandwidth not cumulative CPU time. Keep E11 absolute
+deadline and existing PID namespace reap independently. Require a dedicated
+child cgroup whose limits and actual process membership are read back before
+running, no writable cgroup interface/capabilities exposed to worker, no
+escape/migration, parent not modified. Use existing delegated subtree or
+transient service if already supported; do not modify WSL settings, enable
+systemd or globally enable controllers to get a pass. Refuse absent required
+controller/delegation. Use cpu.max, memory.max, memory.swap.max=0, pids.max;
+controller outside child, cgroup.kill where available, populated=0 and
+independent process absence; observe cpu.stat, memory.events and pids.events
+before/after, no silent overflow success. CPU throttling is bounded execution
+data, not evidence of total CPU time; memory/PID limit hit or storage overflow
+must refuse final qualification even if task catches the error.
+Use private mount namespace and one capped tmpfs (explicit size, nr_inodes,
+noswap where supported), no new host bind, read-only base, every writable
+path contained: work, home, temp, DB/WAL/rollout, captures and scratch with
+ownership separation; verify no writable escape and unmount/absence. Do not
+claim tmpfs caps all memory or physical host storage unless actual boundary
+verified; controller-charged pages must also be finite. Preserve separate
+read-only grader and private receipt protection.
+
+Before choosing between direct dedicated cgroup and existing service manager,
+need actual guest read-only capability receipt. Prepared
+`EGCA-Linux-Resource-Capabilities.ps1` (SHA-256
+`fedf74d37b9e9296c48a4e996b1de3623f2c7858d5cae586601fa863190a319c`)
+reuses E11 isolation and stopped-guest checks, sends only read-only Python
+probe via stdin, checks cgroup2 mount/options/current root, CPU/memory/PID
+controller presence/enabled flags, systemd PID1, systemd-run and tmpfs/mount
+presence; emits booleans only, no config/mount/cgroup change, no stage,
+provider or native launch. Python compilation and PowerShell parser passed;
+not run in restricted environment. Receipt is availability only, not
+enforcement or delegation proof. If absent, HOLD; no new guest settings.
+Then use small inert synthetic positive/negative tests: fixed finite CPU
+quota with observed throttling, small memory cap with observed OOM/refusal,
+small PID cap with observed refusal, tmpfs aggregate bytes and inode exhaustion
+even with per-file limit respected, blocked outside writes, cgroup/relay/
+tree absence and storage cleanup. Set exact test budgets before launch
+and actual study limits later from pinned fixture/dependency inventory.
+Do not run old suites without relevant delta.
+
+S3/S5 BLOCKED, S6/S7 HOLD. No model, account/provider, native Codex, live turn,
+smoke, pilot, reservation, credentials, billing/settings or main merge.
