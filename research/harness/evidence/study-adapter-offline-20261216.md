@@ -476,3 +476,48 @@ Do not run old suites without relevant delta.
 
 S3/S5 BLOCKED, S6/S7 HOLD. No model, account/provider, native Codex, live turn,
 smoke, pilot, reservation, credentials, billing/settings or main merge.
+
+## E13 — Owner resource capability receipt (2026-12-17)
+
+**ADOPT** the owner read-only observation; **REJECT** aggregate enforcement
+qualification in the current guest under the unchanged no-parent-mutation
+constraint. **HOLD** live/study. Exact E12 probe
+`EGCA-Linux-Resource-Capabilities.ps1`; expected script hash in E12.
+Owner output reports isolation precheck passed; cgroup2 root mount RW,
+directory write access true, current group root true; CPU/memory/PID available
+but all three subtree_enabled=false; PID1 not systemd despite systemd-run
+binary presence; tmpfs and mount present; enforcement_tested=false,
+provider_route_used=false, runnable=false. Wrapper exit 0, designated guest
+terminate exit 0 and stopped_verified=true. Capability receipt, not a limit
+test, and not independently repeated by agent.
+
+Kernel [top-down constraint](https://docs.kernel.org/admin-guide/cgroup-v2.html#top-down-constraint):
+child controller limits cannot be created without the corresponding parent
+subtree controller enabled. The reported root has none enabled. Directory
+writability does not establish delegation; systemd-run presence is not an
+active service manager. Neither an extra child cgroup nor a namespace grants
+the missing controllers. Per-process rlimits and a deadline are not aggregate
+memory/PID/CPU limits. Do not enable the root controllers, change WSL
+settings, start another guest or reduce the resource contract to get a pass.
+A separately reviewed personal disposable Linux boundary with already
+delegated CPU/memory/PID controllers is required for this route; actual
+membership/readback, synthetic enforcement and teardown still required.
+Tmpfs presence is not proof of mount permission, noswap, aggregate bytes/
+inodes or containment of all writable paths. No new guest configuration.
+
+Independent offline work: locally adapted the existing fake exchange to
+request one full readback after a matching turn terminal; new journal phases
+bind read intent/flush/reconciliation before telemetry_validated, exact final
+synthetic journal sequence distinguishes history versus legacy test mode.
+One existing fake server seam, no native path. Partial Windows output showed
+all 13 new history scenarios completed as expected (3 positive, 10 refusal,
+including stalled readback timeout), and 14 former study case receipts
+before the process tool refused further result collection. The reviewer
+reported outbound Visual Studio telemetry triggered by the runtime, contrary
+to offline/no-company-network constraints; no claim of successful external
+disclosure, and no retry/workaround. Full regression outcome unavailable,
+so do not publish code as qualified. Existing E11/E12 published sources
+unchanged; candidate requires isolated Linux full affected-path regression,
+exact LF inventory, process/relay absence, stage cleanup and guest stop.
+No provider/native activity was requested. No user or system settings
+changed. S3/S5 BLOCKED, S6/S7 HOLD.
