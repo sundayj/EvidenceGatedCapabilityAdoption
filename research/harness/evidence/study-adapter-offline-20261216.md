@@ -579,3 +579,130 @@ evidence remains. No parent mutation or WSL settings change. E13 aggregate
 CPU/memory/PID delegation blocker and tmpfs enforcement gap unchanged.
 S3/S5 BLOCKED, S6/S7 HOLD; no live authorization, native launch, account/
 provider activity, smoke, pilot, replay, billing changes or merge.
+
+## E15 — Dedicated personal Linux boundary plan (2026-12-17)
+
+**ADAPT** infrastructure prospectively; **HOLD** execution. Owner approved
+planning a separate dedicated personal Linux environment, not installation,
+provisioning, host settings changes, download, guest start or live execution.
+Base `64954be07ada5bcbf01562cd5992b706f28df576`, #21 open/unassigned with no intervening claim.
+E13's WSL root controller blocker remains and E14 fake qualification remains
+exact scoped. No change to historical guards, frozen proposal or D.
+
+### Select the smallest existing personal host
+
+Read-only Windows inventory (normal PowerShell without login profile):
+registry EditionID Professional; Get-Command for Get-VM, New-VM,
+VBoxManage.exe, vmrun.exe and qemu-system-x86_64.exe each unavailable in
+restricted execution surface; C: free space approximately 24 GiB.
+This is not proof that Hyper-V is disabled or that other storage/host is
+unavailable; no privileged CIM, WSL, hypervisor, service, account or company
+system access. [Microsoft Hyper-V requirements](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v)
+identify optional feature and hardware requirements; enabling may require
+administrative change/restart. Do not enable it. Do not install another
+hypervisor or use Docker/Podman/company workspaces as an assumed independent
+boundary. A second WSL distro is not evidence of separate resource
+hierarchy and would not cure E13 absent additional host-level proof.
+
+Prefer an already available personal Linux host with KVM/libvirt (or an
+already installed equivalent VM manager). [Ubuntu libvirt docs](https://ubuntu.com/server/docs/how-to/virtualisation/libvirt/)
+describe virtualization prerequisites and default network connectivity:
+never use default NAT/bridge for this offline rehearsal. Existing personal
+Linux desktop availability, permissions, architecture, free space and
+memory are unobserved. Need a read-only owner inventory, not install.
+Suggested owner command from personal Linux terminal (no sudo, service
+start, network or settings change):
+
+```bash
+printf 'arch=%s\n' "$(uname -m)"
+for x in qemu-system-x86_64 virsh virt-install; do
+  if command -v "$x" >/dev/null 2>&1; then printf '%s=present\n' "$x"; else printf '%s=absent\n' "$x"; fi
+done
+if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then echo kvm_access=yes; else echo kvm_access=no; fi
+awk '/^MemAvailable:/ {printf "available_ram_mib=%d\n", $2/1024}' /proc/meminfo
+df -Pk "$HOME" | awk 'NR==2 {printf "free_disk_gib=%d\n", $4/1048576}'
+```
+
+User can instead identify an existing personal VM with independently
+delegated cgroups and verified no host shares or NIC; inventory required.
+If no suitable personal host, stop before installation, purchase or
+configuration. Windows fallback only if owner confirms already available
+Hyper-V or equivalent plus a suitable volume; no reboot/enablement.
+Proposed tiny **offline qualification only** VM allocation: 2 vCPU, 4 GiB
+fixed RAM, 16 GiB disk, no swap, reserve at least 16 GiB remaining disk and
+4 GiB available memory on host after allocation; candidate require >=32 GiB
+free disk and >=8 GiB available RAM before allocation. These are planning
+values, not measured workload needs, actual study caps or a purchase request.
+If insufficient, stop; do not consume existing WSL/data space. Freeze actual
+guest/image, hypervisor, versions and selected host before provision approval.
+Official signed-image verification, exact SHA-256, release and package/
+runtime inventory before any test; no invented installed pin. A minimal
+supported systemd Linux image (candidate Ubuntu Server 24.04 LTS) with
+cgroup v2, Python, util-linux and fixed inert test dependencies only, no
+account credentials or native Codex. No download or acquisition now.
+
+### Boundary design and smallest resource qualification
+
+New guest with distinct virtual disk/kernel, no NIC (not even NAT/bridge),
+no shared folders, host filesystem mapping, clipboard, guest-agent file
+transfer, interop, secret, checkout or grader. Read-only virtual media of
+only exact LF hash-verified test code; new private guest staging, no raw
+private output. Console sanitized counts/digests/booleans only.
+Verify VM device inventory independently from guest mount/link/network
+readback, no host path or socket; fail closed. No native client or provider
+needed. If provisioning requires network to install packages, separate
+reviewed acquisition stage without personal credentials or study bytes,
+disconnect before any test and pin all bytes; no package download inside
+qualification. Clone only reviewed clean image if required; no cross-arm
+store reuse or future provider route assumed. Shutdown and retain approved
+evidence only; deletion separately scoped to verified new disposable stage.
+
+Prefer guest-native systemd transient service for CPU/memory/PID resource
+domain, not a second launcher or manual root controller toggles.
+[systemd resource control](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)
+and [systemd-run](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html)
+document service-manager resource properties. Require active PID1,
+cgroup v2 and controller readback: service manager owns parent, controller
+outside test unit, unprivileged worker inside, no worker delegation or
+writable cgroup/capabilities, actual membership before release, no escape.
+If guest lacks available delegated controllers, refuse; do not modify
+E13 guest or host subtree_control. New dedicated guest's normal service
+manager may allocate its own child resource domains; no manual host/root
+mutation. Reuse E11 watchdog, deadline, file limit, PID/network namespace
+and existing receipt pattern; no independent process-launch framework.
+Separate bounded tmpfs, private mount namespace and read-only base;
+all controller/worker writable paths inventoried and bounded separately
+from private receipts where necessary, no external writable escape,
+no swap, finite byte/inode limits, no remount authority for worker.
+Actual private storage and capability separation must be qualified later.
+
+Predeclare small **inert** resource test budgets; final values only after
+host/image review. Candidate per transient service: CPUQuota=25% period
+100ms (cpu.max=25000 100000), MemoryMax=64 MiB, MemorySwapMax=0,
+TasksMax=8, hard whole-process success cap 10s, bounded emergency cleanup
+outside cap. Positive case below all limits; one separate finite CPU burst
+and observe cpu.stat throttle increment (not cumulative CPU limit);
+one bounded 96 MiB touched allocation inside 64 MiB service, require
+memory.events evidence and refusal even if worker catches OOM;
+at most 12 inert task creation attempts while others held briefly, require
+pids.events max increment and refusal; verify pre/post exact unit/counter
+identity and membership, no surviving descendants or relay. Counters
+read before service removal, no lost counters treated as success.
+Independently test capped tmpfs 64 KiB and 32 inodes in dedicated private
+mount, positive below ceiling, fixed small file writes below per-file cap
+and aggregate ENOSPC, separate empty-file inode exhaustion, no outside
+writes, unmount and absent stage. Reject unsupported noswap or ambiguous
+mount options rather than invent protection. These are proposed bounded
+test cases, not proof: actual synthetic test implementation and owner
+execution need review only after environment known. No full E14 or E11
+rehearsal absent material shared code change. Future study values derived
+from pinned task/image/dependency inventory and separately frozen; CPU
+quota is bandwidth, memory.max may temporarily exceed, task controller
+counts threads, no absolute kill instant or physical disk cap inferred.
+
+S3/S5 BLOCKED, S6/S7 HOLD. No native/provider access, reservations, live
+turn, historical replay, smoke/pilot, billing/auth or WSL changes, main
+merge. Next obtain owner-selected personal host capability receipt and
+review exact minimal provisioning step; continue source-only review
+independently. No tool execution beyond read-only inventory or code change
+in this evidence update.
