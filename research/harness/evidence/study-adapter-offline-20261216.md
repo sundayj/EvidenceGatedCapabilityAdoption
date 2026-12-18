@@ -1243,3 +1243,58 @@ bounded cost/provisioning approval pending. No cloud account access,
 resources, costs, billing, settings, native/client/model/provider access,
 replay, smoke/pilot or merge. S3/S5 BLOCKED, S6/S7 HOLD. E14/E19 scoped
 qualified results and E20 tmpfs failure preserved; only changed boundary delta.
+
+## E27 — Provider-neutral compute alternatives and Coder scope (2026-12-17)
+
+**ADAPT** prospective provider selection only; **DEFER** Coder as optional
+orchestration, **HOLD** equivalence/provisioning/live. Base `5d668d4e5b99430920135818d2d73528baee7be5`,
+#21 open with no intervening claim. Owner requested additional compute
+options and asked whether Coder compatibility is needed. Existing study
+controller/launcher, recorder, watchdog, immutable evidence and independent
+grade boundary do not depend on Coder. E24 optional orchestration step is
+not a study gate; no new Coder requirement or removal of a safeguard.
+A tested repeatable VM creation/destruction path suffices prospectively;
+choose provider-neutral manifest and only introduce workspace manager or
+Terraform when actual recurring lifecycle work justifies it.
+
+Public price/capability review, illustrative USD, no account access, quote,
+credit, taxes, region eligibility or provisioning. For comparisons use a
+fresh Linux VM around 8 GiB; public monthly caps are not always-on study
+needs. 40 active hours billed with deletion (not merely stop) where required;
+retaining disk/images, IPv4, egress, logs or snapshots can add cost.
+
+| Candidate | Reference offer | Approximate 40h cost / monthly cap or equivalent | Scope |
+| --- | --- | --- | --- |
+| GCE E2 standard-2 | 2 vCPU,8 GiB,50 GiB balanced PD | $2.68 compute + ~$0.27 disk time = ~$2.95 if deleted; $7.68 with disk retained month | E26 candidate, native VM expiry/delete, metadata/worker network qualification required |
+| DigitalOcean Basic | 4 shared vCPU,8 GiB,160 GiB SSD | $0.07143/h => $2.86 / $48 | [Pricing](https://www.digitalocean.com/pricing/droplets); [metadata](https://docs.digitalocean.com/products/droplets/how-to/access-metadata/) exists even private Droplets; exact lifecycle expiry and isolation unverified |
+| AWS Lightsail Linux IPv4 | 2 vCPU,8 GB,160 GB disk | ~$2.41 estimated 40h using $44/730h; $44 cap | [Bundles](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-bundles.html), [billing](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-frequently-asked-questions-faq-billing-and-account-management.html): charged until deleted; IPv6-only $40 may need access review |
+| Vultr Cloud Compute | 4 vCPU,8 GB | ~$2.19 estimated 40h from $40/730h; $40 cap | [Public reference](https://agent.vultr.com/); [stopped billing](https://docs.vultr.com/support/platform/billing/are-stopped-instances-still-billed-on-vultr); exact zone/hourly quote needed |
+| Hetzner CPX31 US | 4 shared vCPU,8 GB | $0.1178/h => $4.71 / $73.49 excl IPv4/tax | [2026 price change](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/), [billing](https://docs.hetzner.com/cloud/billing/faq/); no longer assume old US price, delete to stop |
+| OCI Always Free A1 | Arm, up to 2 OCPU/12 GB equivalent on current official page | eligible $0 within limits | [Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm); home capacity and idle reclaim, ARM cannot substitute established amd64 pins |
+
+Managed sandbox alternatives: [E2B pricing](https://e2b.dev/pricing) and
+[Daytona pricing](https://www.daytona.io/pricing) both quote 2 vCPU/8 GiB
+compute+memory ~$0.2304/h before storage/plan extras (~$9.22 at 40h),
+per-second/usage billing; [Modal pricing](https://frontend.modal.com/pricing)
+shows default burstable sandbox $0.0207/h, not comparable fixed 2/8 resources;
+[Modal network controls](https://modal.com/docs/guide/sandbox-networking)
+support blocking outbound but default outbound allowed. Potential later
+untrusted-code grader/synthetic workload candidates, not assumed to expose
+required cgroup delegation, no-swap tmpfs mount, independent observer or
+exact native runtime pins. Provider API/control plane and credentials must
+be isolated from worker; no sandbox signup or API use. Codespaces and
+hosted CI remain convenience environments, not evidence of full isolation.
+Personal Hyper-V optional review has no cloud spend but host installation/
+restart risk; work hardware excluded. No new compute fleet or workspace
+manager required for a single qualification.
+
+Decision: GCE E2 remains preferred candidate because E25/E26 reviewed
+price and VM expiry/delete controls; comparable VPS offers could be options
+if private account/cost and exact boundary reviewed. Do not choose solely on
+nominal hourly price or repeat qualified tests for another provider.
+No provider-specific code dependency: future optional Coder adapter can
+wrap a qualified independent lifecycle path without changing study harness.
+No account creation/access, billing changes, provision, model provider,
+company access, native, live, rerun, smoke/pilot, or main merge. S3/S5
+BLOCKED, S6/S7 HOLD. Owner decision needed on personal infrastructure option,
+then exact pre-reviewed priced manifest and separate authorization.
