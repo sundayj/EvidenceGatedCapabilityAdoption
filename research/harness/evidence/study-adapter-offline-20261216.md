@@ -1170,3 +1170,76 @@ VM/image/kernel/Firecracker pins, private teardown and owner authorization
 still missing. No account access, procurement, billing change, provisioning,
 model or company infrastructure, smoke/pilot, live, replay or merge. S3/S5
 BLOCKED, S6/S7 HOLD.
+
+## E26 — Direct E2 VM alternative to nested Firecracker (2026-12-17)
+
+**ADAPT** prospective design toward smaller direct VM; **HOLD** equivalence,
+provisioning and study. Base `008bdbcaba7650ba3011773ad7a364c1e77f8a2a`, #21 open with no intervening claim.
+Owner asked what E2 can host and whether Firecracker is necessary; reviewed
+[general-purpose E2 machines](https://docs.cloud.google.com/compute/docs/general-purpose-machines),
+[public shared-core and standard rates](https://cloud.google.com/products/compute/pricing/general-purpose),
+[systemd resource control](https://www.freedesktop.org/software/systemd/man/249/systemd.resource-control.html),
+[systemd private network](https://freedesktop.org/software/systemd/man/latest/systemd.exec.html),
+[GCE default NIC](https://docs.cloud.google.com/compute/docs/instances/create-instance-multiple-nics),
+[VPC firewall metadata exceptions](https://docs.cloud.google.com/firewall/docs/firewalls)
+and [GCE instance no-service-account options](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/create).
+E2 can run a normal Linux VM with systemd, Python, build tooling, Coder or
+Docker; no nested virtualization, GPU or local SSD; shared-core types are
+not two dedicated cores. Firecracker is not needed to obtain an independent
+guest kernel if each study worker has its own disposable cloud VM.
+
+Illustrative standard public USD compute rates, same E25 assumptions;
+50 GiB balanced disk $5 per full month if retained; no discounts/credits
+or unmodeled fees assumed:
+
+| Machine | vCPU / GiB | USD/hour | 40 active hours + retained disk | 80 active hours + retained disk |
+| --- | --- | ---: | ---: | ---: |
+| E2 micro (shared) | 2 / 1 | 0.008376428 | 5.34 | 5.67 |
+| E2 small (shared) | 2 / 2 | 0.016752855 | 5.67 | 6.34 |
+| E2 medium (shared) | 2 / 4 | 0.03350571 | 6.34 | 7.68 |
+| E2 standard-2 | 2 / 8 | 0.06701142 | 7.68 | 10.36 |
+| N2 standard-4 (E25) | 4 / 16 | 0.194236 | 12.77 | 20.54 |
+
+Prefer E2-standard-2 as first *inert qualification* VM candidate because of
+headroom, not established study sizing. Four-hour disposable baseline
+$0.26804568 compute + $0.0273972 disk + up to $0.02 IP = ~$0.32 before
+other charges, assuming verified deletion. E25 proposed $5 planning
+allowance unchanged, not hard cap or approval. Eligible free E2 micro
+could host small utilities, not presumed adequate qualification capacity.
+No account access or free-credit reliance. No always-on Coder initially.
+
+Prospective equivalence review (not a change to frozen guards): one dedicated
+fresh E2 Linux VM per worker; distinct independent grader VM for future
+untrusted product. Trusted systemd service manager and observer outside
+unprivileged worker; use existing watchdog, private mount namespace, bounded
+noswap tmpfs mounted by trusted controller (no Docker tmpfs parser), cgroup
+v2 CPUQuota/MemoryMax/MemorySwapMax/TasksMax, membership, actual counter
+readback, denial and independent whole-domain cleanup. Kernel supports
+noswap only if actual pinned image/kernel/mount qualifies; no setting
+privilege for worker. No host/share checkout/credential/grader mounts,
+no writable external paths; allowlisted artifacts only. Reuse the existing
+controller rather than a new launcher.
+
+Unlike E15 no-NIC guest, GCE outer VM normally has a NIC and VPC firewall
+rules cannot deny metadata server traffic; removing external public IP
+alone is insufficient. No attached service account or secret metadata;
+no trusted credential mounted in worker. Explicit default-deny VPC and
+separate acquisition, private worker network namespace loopback only,
+no capabilities/setns or inherited sockets, deny metadata IPv4/IPv6 and
+host-control interfaces; independently observe actual absence of routes,
+interfaces, access and FD leakage. Outer control plane/management retains
+separate trust, so do not claim whole VM disconnected. If threat model
+requires no NIC on entire worker guest or independent guest kernel from
+trusted in-VM supervisor/receipt, stop and retain N2/Firecracker no-NIC
+microVM path. Do not waive E15/E24 acceptance or relax historical live
+guards. This is a prospective design to review for equivalent functional
+isolation, not a pass or authorization. Coder optionally provisions one
+E2 per fresh workspace later, only after actual guest/worker/teardown
+qualification; no Firecracker/nested host unless evidence requires it.
+
+Next select direct E2 or N2 fallback after owner review; exact pinned
+personal project/region/quote/images, isolation, independent evidence and
+bounded cost/provisioning approval pending. No cloud account access,
+resources, costs, billing, settings, native/client/model/provider access,
+replay, smoke/pilot or merge. S3/S5 BLOCKED, S6/S7 HOLD. E14/E19 scoped
+qualified results and E20 tmpfs failure preserved; only changed boundary delta.
