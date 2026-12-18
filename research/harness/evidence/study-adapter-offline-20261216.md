@@ -1068,3 +1068,31 @@ because orchestration platform changes, but any changed material boundary
 requires affected containment proof. No cloud or Coder provisioning or
 implementation performed, no company access, no live/native/provider turns,
 smoke/pilot or merge. S3/S5 BLOCKED, S6/S7 HOLD.
+
+## E24 — Personal workspace vertical slice acceptance contract (2026-12-17)
+
+**ADAPT** prospective reusable personal infrastructure; **HOLD** provisioning
+and study. Base `d736e7371103bf7186305b2f030e76324e29d31a`, #21 open with no intervening claim. No
+external deployment receipt is credited to EGCA, and no external repository
+contents, organization-specific implementation, identifiers, policies,
+credentials, config, artifacts or code are incorporated. Contract below
+extends E15/E19/E20/E23 using existing EGCA lifecycle, no-replay and
+resource boundaries and public platform documentation referenced there.
+
+| Step | Minimal observation before advancing |
+| --- | --- |
+| 0 Personal host | Owner-selected personal local/remote host; actual KVM or hypervisor eligibility and delegated resources, pinned image/artifact provenance, fresh headroom, separate explicit acquisition/provisioning decision. Cloud requires independently reviewed cost cap/teardown and no work account. |
+| 1 Inert guest lifecycle | One disposable guest, immutable verified kernel/root/image and separate fresh scratch, no guest NIC, host-share, provider, credential or grader; inert finite init/boot serial metadata only. Trusted outer supervisor owns exact guest identity, whole-domain deadline and process membership. |
+| 2 Abnormal teardown | Terminate the supervising domain leader in a controlled synthetic case; outer observer checks guest process/descendants absent, service cgroup/runtime IPC gone, exact reservation retired and duplicate launch refused; no second guest launch for ambiguous result. Bounded emergency cleanup and private sanitized receipt, no native client. |
+| 3 Resource delta | Actual CPU/memory/PID cgroup membership/readback/denial at chosen boundary and byte/inode/noswap tmpfs enforcement; no extra privilege or host writes; reuse qualified prior source and test only materially changed environment aspects. A daemon-reported removal or configuration flag alone does not pass. |
+| 4 Optional orchestration | Only after 1–3: one Coder template version, pinned personal provisioner, deterministic inputs, lifecycle create/stop/destroy and idempotent rejection of duplicate/retired build; no cross-guest home, token, grader or privileged socket. Provisioner/agent authority separate from guest. If direct VM suffices, defer Coder until repetition justifies. |
+| 5 Study integration | Keep existing adapter/controller/watchdog and separate grader; delta review exact runtime/image/tool policy/context on chosen environment. Native telemetry, account route/headroom and live approval remain separate gates. Offline lifecycle success cannot prove provider admission or qualify prior attempts. |
+
+One vertical slice, no cluster, fleet, parallel runs or redundant launcher.
+Choose personal local dedicated VM (read-only Hyper-V status still possible)
+or explicitly authorized personal cloud KVM candidate (e.g. supported GCE
+nested virtualization) before implementation. Pricing, exact host type,
+regional availability, isolation and credential handling not verified.
+No personal cloud account access, compute/VM creation, billing, acquisition,
+installation, network settings, native/model/provider activity, smoke/pilot
+or main merge. S3/S5 BLOCKED, S6/S7 HOLD. No employer material reused.
