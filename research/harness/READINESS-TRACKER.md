@@ -122,6 +122,11 @@ S7 assess hard-outcome and joint decision precision in the existing pilot
 simulation and scope conclusions to the frozen D revision. Preserve the
 preregistration, existing gate states and execution HOLD.
 
+[Four-paper follow-up and R-005 reproduction](four-paper-review.md) at E32.
+S4/S7 check allowed state changes by readback as well as denied effects.
+A response-only variant passed 6/6 original tests. Readback rejected it
+and retained both references. R-005 stays calibration-only. No gate advanced.
+
 ## Invariants and update rule
 
 - Preregistration revision `3c14bd949e84116b1792d8ad08a15701fe0da1c6`;
