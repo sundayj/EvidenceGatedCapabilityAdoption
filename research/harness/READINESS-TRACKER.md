@@ -112,6 +112,14 @@ E31 — [Personal GCE preprovision contract](evidence/study-adapter-offline-2026
 | S6 — Manifest and smoke decision | Exact independently reviewed new manifest for four serial instrumentation-only runs (max 600s per arm, zero automatic retries), same settings/context, frozen provenance, risk/cost/window/stop rules and separate informed staged authorization after pre-turn prerequisites. Actual native study fidelity must be verified on the first planned arm and each subsequent planned arm before continuation/qualified smoke; failure stops, no replay. | PENDING (HOLD) | S1, S2, S3, S4, S5 | E4 | E6: review prospective pre-turn vs observed fidelity gate split; historical synthetic preflight and launch guard remain unchanged. No dispatchable manifest, smoke or approval now. Verify first and each later planned arm only under distinct future approval; stop on any failed receipt. |
 | S7 — Pilot/confirmation decision | Qualified smoke fidelity, separately frozen pilot (at least eight tasks), prospective power/analysis and independent approval; preserve C–D primary comparison, margins, veto, clustering and multiplicity. | PENDING (HOLD) | S6 | Preregistration; E4 | No pilot or confirmation authorization; smoke is not an effectiveness result. |
 
+### Research plan follow-up from the Farooq audit (2026-12-18)
+
+[Audit and decisions](farooq-validity-audit.md#research-plan-update) at E31.
+S4/S6 document fixture exposure, grader counterexamples and package identity.
+S7 assess hard-outcome and joint decision precision in the existing pilot
+simulation and scope conclusions to the frozen D revision. Preserve the
+preregistration, existing gate states and execution HOLD.
+
 ## Invariants and update rule
 
 - Preregistration revision `3c14bd949e84116b1792d8ad08a15701fe0da1c6`;
