@@ -1411,3 +1411,154 @@ No executable change, tests, MacBook access, purchase, cloud or provider
 access, native/model/turn, reservation, replay, smoke, pilot, billing/auth
 settings or main merge. Source and frozen proposal unchanged. S3/S4/S5
 BLOCKED, S6/S7 HOLD. Reuse E14/E19 scoped evidence and E20 refusal.
+
+### E29 host preflight (2026-12-18)
+
+**ADAPT the plan. HOLD installation and VM provisioning.** Research base
+`cc369d596e44de37c31c032c2b7393c41d02598c`, [#21](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21).
+Owner dedicates this Intel laptop to EGCA alone. Historical 8 GiB and
+replacement SSD remain unverified today. No target session available.
+Only the procedure has been reviewed. Record sanitized results here after
+observation, with UTC time, boot environment and exact version/digest.
+Keep serials, raw logs, network details, keys and backup paths private.
+
+#### First check on the Mac
+
+Check case, trackpad and charger [before power](https://support.apple.com/guide/macbook-pro/apd9b8f7aa11/mac). If swollen, damaged or
+abnormally hot, stop, leave disconnected and seek service. If safe, use
+macOS Terminal as the ordinary user. No downloads or remote login.
+
+```bash
+sysctl hw.model hw.memsize machdep.cpu.brand_string kern.hv_support
+sw_vers -productVersion
+LC_ALL=C system_profiler SPPowerDataType | grep -E 'Cycle Count:|Condition:|Full Charge Capacity|Maximum Capacity:|Charging:|Connected:'
+for d in $(diskutil list internal physical | awk '/^\/dev\/disk[0-9]+ \(internal, physical\):/ {print $1}'); do
+  diskutil info "$d" | grep -E 'Device / Media Name:|Protocol:|SMART Status:|Disk Size:|Solid State:'
+done
+df -k / | awk 'NR==2 {print "macOS free GiB (estimate)",int($4/1048576)}'
+```
+
+- Check [battery condition](https://support.apple.com/guide/mac-help/mh20865/mac),
+  cycles, stable AC and [physical disk health](https://support.apple.com/guide/mac-help/mchlp2548/mac).
+  Missing fields or unsupported SMART stay unknown. Inspect System Information
+  → Power and Disk Utility → View → Show All Devices → physical SSD → Info
+  locally if needed. Resolve service warnings before unattended use. A failing
+  disk or I/O errors stop testing for data recovery. A good summary alone
+  cannot rule out wear or errors. No repair, erase or stress test.
+- `hw.memsize: 8589934592` means 8 GiB installed. This rules out E15
+  on this host even if Linux is its only workload. Stop the VM-host path,
+  skip installation and assess the personal Surface candidate independently.
+  A live check could still document compatibility but cannot fix the shortfall.
+  With 16 GiB (17179869184 bytes), continue to measurement. Neither total
+  RAM nor [Apple hypervisor support](https://developer.apple.com/documentation/hypervisor)
+  proves KVM eligibility. Never pool RAM across nodes, count swap or substitute
+  bare-host execution.
+
+#### Reversible Linux compatibility check
+
+1. Confirm a restorable backup and working macOS recovery route. Use a trusted
+   personal machine and a supported [Ubuntu 24.04 LTS amd64 Desktop](https://releases.ubuntu.com/24.04/)
+   live image. Record exact point release, filename, signer fingerprint and
+   SHA-256. [Authenticate the signed checksum list and match the ISO](https://ubuntu.com/tutorials/how-to-verify-ubuntu).
+   Stop on any ambiguity. Desktop tests hardware only. Server and guest
+   images need independent verification.
+2. Prefer existing verified media. Writing a USB erases it. Require explicit
+   approval of the specific expendable USB by model and capacity before writing.
+   Disconnect unrelated storage and verify the written medium. Hold
+   [Option at power-on](https://support.apple.com/en-us/102603), choose external
+   EFI Boot once and [Try Ubuntu](https://ubuntu.com/desktop/docs/en/latest/tutorial/try-ubuntu-desktop/).
+   Stay offline initially. Do not select Install, open internal volumes,
+   repair filesystems, change firmware settings or enable SSH.
+3. Inspect `lsblk -o NAME,TYPE,SIZE,TRAN,FSTYPE,MOUNTPOINTS` and
+   `swapon --show` locally first. Stop on internal mounts, active swap
+   or uncertain device identity. Confirm SSD detection, keyboard, trackpad,
+   display, AC, cooling and wired adapter link on a trusted personal LAN.
+   Check Wi-Fi detection only if useful. Do not install drivers in the trial.
+   Run the inventory below, power off, remove USB and verify macOS boots.
+
+#### Linux inventory
+
+Use a normal shell. Record live and installed observations separately.
+Missing tools or denied KVM access in a live session leave the installed
+configuration unverified. No module loads, daemon starts or VM creation.
+
+```bash
+uname -smr
+grep '^PRETTY_NAME=' /etc/os-release
+cat /proc/1/comm
+stat -fc %T /sys/fs/cgroup
+cat /sys/fs/cgroup/cgroup.controllers
+awk '/^(MemTotal|MemAvailable|SwapTotal):/ {print $1,$2,"KiB"}' /proc/meminfo
+grep -qw vmx /proc/cpuinfo && echo vmx=visible || echo vmx=unconfirmed
+for tool in qemu-system-x86_64 virsh virt-install virt-host-validate; do
+  if command -v "$tool" >/dev/null; then echo "$tool=present"; else echo "$tool=absent"; fi
+done
+python3 -I -B - <<'PY'
+import fcntl, os
+try:
+    fd = os.open("/dev/kvm", os.O_RDWR | os.O_CLOEXEC)
+    try:
+        print("kvm_api", fcntl.ioctl(fd, 0xAE00, 0))  # KVM_GET_API_VERSION on x86
+    finally:
+        os.close(fd)
+except OSError as exc:
+    print("kvm_unconfirmed_errno", exc.errno)
+PY
+```
+
+Expect x86_64, VMX, [KVM API 12](https://docs.kernel.org/virt/kvm/api.html),
+systemd PID 1, cgroup2fs and cpu/memory/pids. Check KVM under the intended
+hypervisor execution identity before acceptance. A device query and root
+controller list prove neither guest lifecycle nor delegation. Do not grant
+the worker KVM, libvirt socket, cgroup control or administrative access.
+
+#### Installation and host management plan
+
+Only if the candidate remains viable, present a separate installation
+decision with exact signed Ubuntu Server 24.04 LTS amd64 media, target
+model/capacity, current partition map, proposed EFI and Linux root layout,
+encryption/unlock implications, tested restore path and explicit data loss.
+Prefer one minimal dedicated host with no swap, one local VM store and no
+extra services. **Wait for explicit owner approval before partitioning or
+installing.** No unattended disk selection. Keep physical console access.
+
+- After approval, patch OS, firmware as applicable and CPU microcode from
+  trusted sources. Check storage health (including media errors and wear
+  where available), thermal stability, AC/lid behavior, reboot and recovery.
+  Verify security updates, time sync, AppArmor enforcement and actual listening
+  sockets. Keep the host attended until reliable.
+- [SSH](https://ubuntu.com/server/docs/how-to/security/openssh-server/) on
+  the host only. Stage a dedicated Ed25519 public key for a named non-root
+  operator. Keep the passphrase-protected private key on the personal client.
+  Before exposing SSH, [default-deny inbound](https://ubuntu.com/server/docs/how-to/security/firewalls/)
+  for IPv4 and IPv6, allow TCP 22 only from the trusted management client.
+  No router forwarding or remote libvirt listener. Verify the [effective settings](https://man.openbsd.org/sshd_config)
+  `AuthenticationMethods publickey`, `PubkeyAuthentication yes`,
+  `PasswordAuthentication no`, `KbdInteractiveAuthentication no`,
+  `PermitRootLogin no`, `DisableForwarding yes` and a narrow `AllowUsers`.
+  Check `sshd -t` and `sshd -T -C` with the actual connection parameters.
+  Verify host fingerprint at the console, a second key-only login and
+  refusal from outside the allowed source before closing the console.
+- Review [KVM/libvirt](https://ubuntu.com/server/docs/how-to/virtualisation/libvirt/)
+  package versions, local system connection and `virt-host-validate qemu`
+  results. Inspect domain capabilities, security confinement, storage and
+  networks locally. No default NAT attachment, bridging or guest NIC.
+
+#### Decision before any guest
+
+Apply [E15](#e15--dedicated-personal-linux-boundary-plan-2026-12-17)
+on the installed host with normal services running. Measure again immediately
+before allocation and after any relevant change. Require Linux
+[MemAvailable](https://docs.kernel.org/filesystems/proc.html) ≥ 8388608 KiB
+and ≥ 33554432 available 1 KiB blocks via `df -Pk` on the actual verified
+persistent VM store. Exclude live overlay, macOS free space, thin promises
+and swap. Account for quotas, QEMU overhead and other consumers. For one
+2-vCPU, fixed 4 GiB, 16 GiB guest require ≥ 4 GiB host memory available and
+≥ 16 GiB disk free after allocation. Stop on shortfall or uncertainty.
+
+Freeze exact host, hypervisor, guest and inert artifact pins before separate
+provisioning approval. Follow [E24 steps 1–3](#e24--personal-workspace-vertical-slice-acceptance-contract-2026-12-17)
+unchanged, including independent no-NIC/no-share readback, external crash
+cleanup, replay refusal, aggregate denial counters and bounded noswap tmpfs
+byte/inode exhaustion. Reuse the existing controller. No orchestration,
+company resources, inference, model traffic, smoke or pilot. S3 stays BLOCKED.
