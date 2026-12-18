@@ -1562,3 +1562,36 @@ unchanged, including independent no-NIC/no-share readback, external crash
 cleanup, replay refusal, aggregate denial counters and bounded noswap tmpfs
 byte/inode exhaustion. Reuse the existing controller. No orchestration,
 company resources, inference, model traffic, smoke or pilot. S3 stays BLOCKED.
+
+### E29 MacBook inventory decision (2026-12-18)
+
+**REJECT this configuration as the E15 VM host.** Base
+`e47f426db107140515d837fd427b95313d61ce28`, #21. Owner supplied filtered macOS Terminal
+output for the dedicated personal Intel laptop. This is a transcription of
+observed fields, with no direct session or independent hardware inspection.
+Exact collection time unavailable. Treat power and space as point-in-time
+observations only. Revisit the capacity decision on changed hardware or
+contrary inventory evidence.
+
+- `sysctl hw.memsize` returned 8589934592 bytes, exactly 8388608 KiB
+  installed. [E15](#e15--dedicated-personal-linux-boundary-plan-2026-12-17)
+  requires that much **available** before allocating the 4 GiB guest with
+  4 GiB host reserve. [Linux memory accounting](https://docs.kernel.org/filesystems/proc.html)
+  excludes reserved and kernel memory from usable RAM. Even with exclusive
+  use the installed ceiling leaves no room for that overhead. This is a
+  capacity exclusion, not a measured Linux value or a failed KVM test.
+- `kern.hv_support=1` indicates macOS hypervisor support. The CPU brand
+  string was absent. KVM, libvirt and delegated resources remain untested.
+- `system_profiler SPPowerDataType` reported AC connected, charging and
+  [Service Recommended](https://support.apple.com/en-us/108376).
+  Physical condition unknown. Do not infer swelling from the status.
+- The initial disk filter failed to parse. Corrected `diskutil info`
+  output identified a PCI device named as an SSD but reported solid state
+  negative and SMART unsupported. Health remains unknown. `df -k /`
+  showed ample macOS space. No persistent Linux VM store was measured.
+
+Stop before media preparation, Linux installation, SSH changes or provisioning.
+Check the personal Surface Book 2 installed RAM first if available. Apply the
+same preflight and [E24](#e24--personal-workspace-vertical-slice-acceptance-contract-2026-12-17)
+independently. No bare-host substitution, smaller reserve, swap credit,
+purchase or cloud fallback. S3 remains BLOCKED and S6/S7 HOLD.
