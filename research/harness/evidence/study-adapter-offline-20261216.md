@@ -974,3 +974,50 @@ boundary, image/pins, isolation and resource test plan approved. Prior E19
 narrow Docker aggregate evidence remains; no repeat of Docker tmpfs or E14
 qualified rehearsal. S3/S5 BLOCKED, S6/S7 HOLD. No live/client/provider,
 account, replay, smoke/pilot, settings or main changes.
+
+## E22 — Personal-only boundary and hosted alternatives (2026-12-17)
+
+**REJECT** work Linux desktop and work Coder; **ADAPT** personal boundary
+planning; **HOLD** provisioning/live. Base `e2be5eed400f103cc3494f14f381d1da8ce43efe`, #21 open with no
+intervening claim. Owner clarified only Linux desktop is a work device and
+will not use it; no work resources, networks, credentials or account access.
+Owner asked about GitHub Codespaces and Coder. Documentation-only review:
+
+- [Codespaces security](https://docs.github.com/en/codespaces/reference/security-in-github-codespaces): separate VM and virtual network per codespace,
+  outbound internet allowed, GitHub token automatically scoped to repository
+  permissions, authenticated tunnels; authorized secrets can be injected.
+  Default codespace is not E15's no-NIC, no-credentials independent guest.
+  Nested inert qualification might be possible with separately verified
+  isolation, but existing E19/E14 evidence makes another generic fake run
+  low value. [Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)
+  meters compute/storage against quotas or billing. No quota/account access,
+  spending authorization or codespace creation. GitHub-hosted Actions
+  likewise not selected as substitute for independent disconnected runtime.
+- [Coder documentation](https://coder.com/docs): Terraform-backed workspace
+  provisioning targets existing Docker/Kubernetes/VM/cloud infrastructure;
+  security and resource enforcement depend on exact underlying workload
+  boundary and deployment configuration. Self-hosted Coder is a possible
+  future orchestration layer, not a substitute for a qualified guest. Docker
+  template on the same unqualified Docker boundary does not fix E20.
+  VM-backed Coder would require the same VM qualification plus control-plane,
+  workspace agent and credential/network review. Do not use work Coder or
+  introduce a Coder deployment merely for a single bounded study. No new
+  cloud provider, SaaS account, model, resources or cost authorized.
+- [Microsoft Hyper-V installation requirements](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v):
+  Hyper-V is an optional feature on supported Windows Pro/Enterprise editions,
+  requires suitable hardware and administrative enablement; restart may be
+  required. E15 registry reported Professional, E21 management commands and
+  service not visible; feature state unverified. Prefer owner read-only
+  administrator inventory `Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All | Select-Object FeatureName,State`.
+  This is a state query, not enablement. If available but disabled, present
+  exact impact/rollback and request distinct owner approval before any host
+  feature change or reboot; independently review coexistence with WSL/Docker,
+  personal workloads, fresh E15 disk/RAM floor and disconnected VM plan.
+
+Do not equate common cloud VM isolation with verified offline test boundary.
+A separately authorized personal cloud VM could be evaluated if local path
+fails, with independently enforced no egress/credential leakage and explicit
+cost cap, but no procurement or provisioning now. Existing E13/E14/E19/E20
+observations and negatives preserved. No host feature changes, downloads,
+new services, guests, live/client/provider access, reservations, smoke/pilot,
+billing/settings or main changes. S3/S5 BLOCKED, S6/S7 HOLD.
