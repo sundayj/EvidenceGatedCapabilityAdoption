@@ -1761,3 +1761,79 @@ S2/S3/S4/S5 BLOCKED, S6/S7 HOLD. Existing historical attempts, original D pin,
 frozen smoke proposal, E15/E24, launcher guards, and E30 home reserve
 experiment unchanged. No live turn, native client, model-provider access,
 auth/billing/settings change, reservation, smoke, pilot or main merge.
+
+## E32 — Personal cloud project and compute preflight (2026-12-18)
+
+**ADAPT; partial cloud prerequisites verified. HOLD provisioning and native
+execution.** Base `a054c691fda0628b274531b1a517efd13970e54f`, #21 open/unassigned.
+Reconciles the prior [unpublished cloud preflight receipt](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21#issuecomment-7854601097)
+and the owner's subsequent Compute Engine enablement. Prior doc-only
+candidate 2e87244870c1de2213c48025b98b27341c6ba117 was refused by the ref
+lease; retain concurrent Farooq research audit, do not overwrite it.
+Read-only owner-opened personal console; no account identifiers/raw
+receipts in repository.
+
+| Preflight observation | Decision |
+| --- | --- |
+| Project and billing | Personal account, direct linked trial billing, USD 300 remaining and 90 days (through March 19 2027), USD 0 reported at prior observation, charges can lag. No paid activation or change by reviewer. |
+| Ancestry/IAM | Project ancestry popup listed project alone (no organization/folder shown); console IAM visible rows: personal owner and default Compute Engine service account. No employer identity shown. Not a complete inherited/service-agent policy audit. Do not attach default service account. |
+| Service | Owner enabled compute.googleapis.com; service details explicitly Enabled. Earlier enabled-list had no IAP; no IAP enablement/credential creation by reviewer. |
+| N2 CPU quota | us-east1 N2 CPUs 200, used 0; us-east1-b zonal limit unlimited, used 0. Generic regional CPUs 200, used 0. Not capacity reservation or actual launch eligibility. |
+| Storage quota | us-east1 Persistent Disk SSD 250 GB, 0 used; standard disk 2048 GB, 0 used. [Allocation quotas](https://cloud.google.com/compute/resource-usage) group balanced PD with SSD. Network count 1/5 and firewall rules 3/100 on quota view. No IP/global CPU/final resource quota readback yet. |
+| Candidate form | Unsaved n2-standard-4, us-east1-b, 4 vCPU/16 GB and 64 GB balanced PD, Standard model, UI said currently available. Availability can change and no actual capacity allocated. Date-based lifetime and Delete action offered; no exact expiry entered on draft. |
+| Host image | Public Ubuntu 24.04 LTS x86/64 amd64 noble, free license, built 2026-12-17; equivalent code showed exact name `projects/ubuntu-os-cloud/global/images/ubuntu-2404-noble-amd64-v20261217`. Numeric image ID/status and package manifest not yet read back. |
+| Cost | Form estimated USD 119.51/month including USD 28.68 sustained-use discount. Do NOT assume that discount for four-hour use. Undiscounted compute 141.79/730 x 4 = 0.777, disk 6.40/730 x 4 = 0.035, E31 ephemeral IPv4 0.02; baseline ~0.83 before extras. $5 remains planning allowance, not approval/cap. |
+
+The equivalent-code draft is **not an executable candidate**: default VPC,
+default attached service account/scopes, migrate/restart defaults, OS
+configuration metadata and Ops Agent installation/policy, any reservation
+affinity and missing exact expiry are unacceptable. No generated command
+was copied or run. Draft discarded via Cancel. Use a reviewed explicit
+configuration, not console defaults. [Official nested enablement](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/enabling)
+documents the explicit gcloud flag and REST field; nested option not
+verified in UI and trial admission not observed. [Trial conditions](https://cloud.google.com/terms/free-trial)
+limit concurrent cores to eight and can exclude features: candidate four
+vCPUs fit that stated limit, but trial eligibility remains unverified.
+No upgrade or workaround.
+
+### Remaining preprovision checks (owner read-only)
+
+Use an already installed personal gcloud CLI, authenticated only to the
+owner's personal account; do not sign in with employer credentials or
+create Cloud Shell/VM as a substitute. First confirm active identity
+locally and explicit project, no raw outputs to repository. Commands are
+read-only, placeholders intentionally non-executable until owner sets the
+personal project variable. Stop on denied access, unrecognized identity
+or service enable/upgrade prompts. No project default mutation.
+
+```powershell
+# Set $P to the exact personal project ID in the owner's terminal.
+# Verify active account locally; do not share its email address.
+gcloud auth list --filter=status:ACTIVE --format='value(account)'
+gcloud projects describe $P --format='json(lifecycleState,parent)'
+gcloud compute machine-types describe n2-standard-4 --project=$P --zone=us-east1-b --format='json(name,guestCpus,memoryMb)'
+gcloud compute images describe ubuntu-2404-noble-amd64-v20261217 --project=ubuntu-os-cloud --format='json(name,id,status,architecture,creationTimestamp,deprecated)'
+gcloud compute regions describe us-east1 --project=$P --format='json(quotas)'
+gcloud compute project-info describe --project=$P --format='json(quotas)'
+gcloud services list --enabled --project=$P --filter='config.name=iap.googleapis.com' --format='value(config.name)'
+```
+
+Review only required quota values, image ID/name/status/architecture and
+parent absence as sanitized receipt. Do not rely on old quota snapshot
+at launch. [IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding)
+allows existing Owner role; no new broad IAM grant required. If IAP service
+enablement is needed, separate owner-only decision without paid activation.
+Use dedicated VPC/subnet and target-scoped TCP 22 only from
+35.235.240.0/20; no public ingress, default network, service account,
+agent installs, snapshots or reservation. Exact infrastructure changes
+(firewall/network, guest image acquisition and deletion, etc.) require
+separate concrete approval. Pin exact official L2 ISO/signature/digest,
+source-only inert inventory and hypervisor/package manifest strategy,
+absolute expiry and cleanup inventory before launch. Actual KVM API,
+headroom, no-NIC guest, no host shares, teardown and hard aggregate
+resource limits must then be measured under E15/E24, not inferred.
+
+No resource created, no cloud/model provider route exercised, no native
+client, smoke/pilot, billing/auth change or historical attempt replay.
+E15/E24, frozen proposal, D pin, historical guards and E30 capacity
+experiment retained. S2/S3/S4/S5 BLOCKED, S6/S7 HOLD.
