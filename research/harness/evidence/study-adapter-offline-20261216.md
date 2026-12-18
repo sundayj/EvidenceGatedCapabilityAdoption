@@ -1096,3 +1096,77 @@ regional availability, isolation and credential handling not verified.
 No personal cloud account access, compute/VM creation, billing, acquisition,
 installation, network settings, native/model/provider activity, smoke/pilot
 or main merge. S3/S5 BLOCKED, S6/S7 HOLD. No employer material reused.
+
+## E25 — Personal GCE cost and provisioning plan (2026-12-17)
+
+**ADAPT** cost-conscious personal cloud candidate; **HOLD** account access,
+provisioning and study. Base `7df24ee252bca39e5446d3bb1efabc2d9907a5c3`, #21 open with no intervening claim.
+Public documentation only, not a live quote/account check. [GCE nested
+virtualization](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/overview)
+supports eligible Linux VM configurations; E2 is excluded, so free-tier
+E2 micro is not a Firecracker host. N2 Intel candidates need exact zone,
+platform, nested-virtualization enablement, quota and KVM verification.
+[General-purpose VM public rates](https://cloud.google.com/products/compute/pricing/general-purpose?hl=en),
+[disk rates](https://cloud.google.com/compute/disks-image-pricing),
+[external IP rates](https://cloud.google.com/vpc/network-pricing),
+[free tier](https://docs.cloud.google.com/free/docs/free-cloud-features?hl=en)
+reviewed. US reference/default Iowa on-demand illustrative USD, no discounts,
+tax, trial credit or free quota assumed; verify exact chosen region
+(e.g. Iowa or South Carolina) and quote before creation. Rates can change.
+
+| Resource | Reference cost |
+| --- | ---: |
+| N2 standard-2, 2 vCPU/8 GiB | $0.097118/hour |
+| N2 standard-4, 4 vCPU/16 GiB | $0.194236/hour |
+| E2 standard-2, 2 vCPU/8 GiB, not nested-capable | $0.06701142/hour |
+| Balanced zonal PD 50 GiB | ~$5/month ($0.000136986/GiB-hour) |
+| Standard zonal PD 50 GiB | ~$2/month, ignore potential free tier |
+| External IPv4 on running standard VM | $0.005/hour (avoid persistent allocation) |
+
+Illustrative compute + 50 GiB balanced disk retained full 730-hour month,
+no IP/egress/logging/snapshots/managed services or tax:
+
+| Active hours/month | N2 standard-2 | N2 standard-4 |
+| ---: | ---: | ---: |
+| 20 | $6.94 | $8.88 |
+| 40 | $8.88 | $12.77 |
+| 80 | $12.77 | $20.54 |
+| 730 (always on) | $75.90 | $146.79 |
+
+First candidate N2-standard-4 for host headroom, one 4-hour absolute
+lifetime, one 50 GiB balanced boot disk, free Linux distro, no accelerators.
+4h compute $0.776944 + disk 50*4*0.000136986=$0.0273972 + worst-case
+4h public IP $0.02 = ~$0.82 baseline if disk deleted at end; N2-standard-2
+~$0.44 but less host headroom, no smaller actual study cap assumed.
+Propose $5 initial planning allowance for incidentals, no charge guarantee
+or approval. No sustained discount, Spot, commitment or trial credit
+assumed. Separate always-on Coder E2-standard-2 + 20 GiB balanced disk
+~$50.92/month before IP, worker and other fees; E2 is control plane only.
+[Coder evaluation sizing](https://coder.com/docs/install/server/requirements)
+2 cores/4 GiB, local PostgreSQL option for evaluation. Community software
+license itself no incremental fee; no external managed DB or public load
+balancer selected. Defer Coder until guest passes; later single on-demand
+host might co-locate control plane outside isolated worker after review.
+
+Cost containment: [GCE absolute VM runtime termination](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+choose delete at fixed time, boot disk auto-delete verified; not a spending
+cap; inspect absence of VM, disk, static IP, snapshot, NAT, logs/other paid
+resources after run through personal external control plane. Stopping VM
+still charges persistent storage/static IP where retained. [Budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets)
+not automatic hard cost cap; require explicit separate owner-approved priced
+manifest, exact resource inventory, lifetime, no auto-restart, independent
+cleanup and account isolation. Do not enable billing or change settings now.
+
+Network proposal: [IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding)
+for owner management of outer host without public ingress/IP where feasible;
+separately reviewed artifact acquisition route disabled for test, no bound
+service account or personal/work credentials in guest, no cloud metadata or
+NIC in inner inert guest. Outer host control-plane connection is not airgap;
+verify microVM no NIC/no shares independently and deny guest access to
+control plane/metadata. Logs/storage costs and cloud-specific controls need
+separate review. E24 one guest lifecycle/teardown then resource delta,
+no native/provider turns or Coder fleet. Exact project, pricing, zone,
+VM/image/kernel/Firecracker pins, private teardown and owner authorization
+still missing. No account access, procurement, billing change, provisioning,
+model or company infrastructure, smoke/pilot, live, replay or merge. S3/S5
+BLOCKED, S6/S7 HOLD.
