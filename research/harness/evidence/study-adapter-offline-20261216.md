@@ -1354,3 +1354,60 @@ cloud compute on cost alone; broader ongoing home use and privacy are main
 reasons to consider. E26 cloud candidate remains viable until owner chooses.
 No purchase, setup, account, provider, credentials, live, native, model run,
 smoke, pilot, billing or main changes. S3/S5 BLOCKED, S6/S7 HOLD.
+
+## E29 — Personal existing host and independent review material check (2026-12-18)
+
+**ADAPT** host selection and **HOLD** provisioning/live. Base `767462d1bddb2372f41d8012a7aa7482eea29f9d`,
+#21 open/unassigned; latest coordination E28 and no newer ownership claim.
+Owner selected the existing personal Intel MacBook Pro as first Linux
+host candidate and requested separate hardware setup coordination while
+study work continues independently. Historical owner information: 8 GiB
+RAM and upgraded SSD, actual CPU/storage/available RAM and virtualization
+unverified. No machine accessed or configured. Crucial correction:
+E15 requires >=8 GiB **available** RAM before 4 GiB guest allocation,
+with 4 GiB host reserve, >=32 GiB disk free; E28 proposed 16 GiB total
+minimum. An 8 GiB-total machine is not demonstrated eligible and will
+likely fail that planning precheck. Do not silently reduce the guest or
+host reserve, enable swap to pass, or run on the bare host in place of
+the disconnected guest. First inspect personal hardware/health without
+destructive changes, then reversible live-USB compatibility and actual
+Linux host inventory; separately review/approve any installation or
+provisioning. If insufficient, prefer existing personal Surface Book
+over purchase/cloud; PS4 experimental only, no new dependency. No Coder,
+cluster, inference, new account, or employer-system use required.
+
+Independent S4 source-only check at exact base above via GitHub connector:
+read preregistration and R-001 architectural envelope from immutable pins
+and compared exact LF text to the existing two review-materials excerpts
+using the same section delimiters as `test_reviewer_packet.py::ReviewerTests.test_excerpt_derivation`.
+Both matched (2/2); this was a static text comparison, not a local
+unittest execution or new reviewer qualification.
+
+| Existing reviewer material | Pinned source | Comparison |
+| --- | --- | --- |
+| `review-materials/rubric.md` | Protocol `3c14bd949e84116b1792d8ad08a15701fe0da1c6`, `research/egca-self-ablation-preregistration.md`, §12.1 through before §13 | Exact decoded LF excerpt, trailing newline: match |
+| `review-materials/envelope.md` | Ponytail `6b108eb92c12b4556c5d061483b149546b1ed409`, `research/task-envelopes/R-001-click-option-source.md`, architectural envelope through before hidden-test design targets | Exact decoded LF excerpt, trailing newline: match |
+
+Read existing `reviewer_packet.py` and its synthetic tests: pinned task,
+baseline, envelope, rubric; explicit inventory/hash classification and
+canary refusal; archive canonical metadata and opaque reviewer ID outside
+reviewer-facing content. Both intentionally report human blinding false.
+Reuse those mechanics, the existing R-001 neutrality correction and
+8/8 historical calibration. Do not rerun tests or invent training output.
+[Issue #9 milestone](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/9#issuecomment-5414603086)
+still reports no treatment run at fixture authoring; not private absence
+or cross-study identity evidence. R-001 is smoke-only; no output reuse
+or D substitution. S4 remains BLOCKED. Next independent action when owner
+available: confirm two independent humans and private prior-output
+absence; training using existing frozen rubric and neutral non-study
+practice material (not treatment output), independent raw six-dimension
+ratings and separate guesses; never expose arm mapping, audit, logs,
+credentials, hidden tests or reference solutions to reviewers, never
+erase genuine product docs. No recruitment or reviewer spending now.
+S2 prospective alias/recovery decision and S5 fresh actual account
+observations also still required; no stale/retired toy approval transfer.
+
+No executable change, tests, MacBook access, purchase, cloud or provider
+access, native/model/turn, reservation, replay, smoke, pilot, billing/auth
+settings or main merge. Source and frozen proposal unchanged. S3/S4/S5
+BLOCKED, S6/S7 HOLD. Reuse E14/E19 scoped evidence and E20 refusal.
