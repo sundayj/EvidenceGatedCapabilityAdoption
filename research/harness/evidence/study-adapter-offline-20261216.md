@@ -1021,3 +1021,50 @@ cost cap, but no procurement or provisioning now. Existing E13/E14/E19/E20
 observations and negatives preserved. No host feature changes, downloads,
 new services, guests, live/client/provider access, reservations, smoke/pilot,
 billing/settings or main changes. S3/S5 BLOCKED, S6/S7 HOLD.
+
+## E23 — Reusable personal workspace architecture candidate (2026-12-17)
+
+**ADAPT** prospective design based on expected recurring research workloads;
+**HOLD** provisioning and live/study. Base `2d8f38fe18a63c90b1d02f10e314cdc899b51e38`, #21 open with no
+intervening claim. Owner expects reuse beyond a single study, so E22's
+preference for only a direct VM is not a blanket rejection of orchestration.
+No employer architecture, repositories, credentials, hosts or code accessed
+or incorporated. Public documentation reviewed only:
+[Coder templates](https://coder.com/docs/templates),
+[Firecracker prerequisites and production boundary](https://github.com/firecracker-microvm/firecracker/blob/main/docs/getting-started.md),
+[Google Compute Engine nested virtualization](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/overview).
+Coder can manage repeatable Terraform workspace provisioning, Firecracker
+requires Linux KVM and a reviewed host/jailer configuration, and Google
+Compute Engine supports nested virtualization for eligible configurations.
+Exact installed versions, eligibility, location, account/project, permissions,
+network/control plane, cost, and host/kernel/images remain unverified.
+
+Prospective smallest architecture to review, not runnable or authorized:
+1. Personal-only provisioner/control plane outside experiment worker and
+   grader. Coder workspace template, if chosen, provisions/deprovisions a
+   pinned personal VM/host and carries no study secrets into worker. No
+   work Coder or employer template reuse. Do not add a second study launcher.
+2. Start with one fresh independent Linux guest; direct dedicated VM may
+   suffice. If recurring creation/teardown and disconnected network demand
+   justify it, a compatible KVM host (local or personal cloud) can launch a
+   pinned Firecracker microVM with no NIC for offline probes. Qualify exact
+   host/jailer/kernel/rootfs, no host mount or API/metadata/credential leak,
+   delegated CPU/memory/PID cgroups, noswap and bounded tmpfs, actual readback,
+   deadline and teardown. Nested VM support alone is not proof of any of this.
+3. Reuse the existing study adapter/controller/watchdog and evidence ledger;
+   Coder only manages infrastructure lifecycle. One worker per fresh arm,
+   separately isolated grader receives only allowlisted final product.
+   No model execution in infrastructure qualification; future native route
+   remains distinct, narrowly bound, independently and separately authorized.
+4. Review one pinned infrastructure vertical slice and a bounded teardown/
+   cleanup receipt before deciding whether automation repetition merits
+   a reusable template. No broad runner fleet, cluster or parallel arms;
+   no acquisition, cloud resource creation, account access, cost, secret,
+   role or network change without separate explicit review and approval.
+   Personal Windows Hyper-V status check remains a lower-complexity fallback.
+
+Existing E14/E19 scoped outcomes preserved; no repeated fake suite simply
+because orchestration platform changes, but any changed material boundary
+requires affected containment proof. No cloud or Coder provisioning or
+implementation performed, no company access, no live/native/provider turns,
+smoke/pilot or merge. S3/S5 BLOCKED, S6/S7 HOLD.
