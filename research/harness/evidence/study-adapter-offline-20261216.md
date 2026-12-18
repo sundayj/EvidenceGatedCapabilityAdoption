@@ -1676,3 +1676,88 @@ boundary independently meets the prospective equivalent requirements.
 No always-on instance, no provider account access or provision, no
 billing/auth/settings change. No model/provider turn, reservation, replay,
 smoke, pilot, or main merge. S2/S3/S4/S5 BLOCKED, S6/S7 HOLD.
+
+## E31 — Personal GCE preprovision contract (2026-12-18)
+
+**GO for planning only; HOLD resources and live execution.** Base
+`22e2cc6b479882be8df7cf47f8668771654778fd`, #21 open, no newer active ownership claim at review.
+Owner accepted E30's N2 recommendation and reports a personal Google account
+but no Cloud project. Project ownership, billing, Compute Engine API, quota,
+availability and actual quote are therefore **BLOCKED/unverified**.
+No project, account, billing or API changes made. The owner must establish
+a strictly personal project (no employer organization, billing, IAM or
+credentials) before further project-specific preflight. Stop at any
+billing/account decision for the owner; no free-trial assumption.
+
+| Proposed outer host (L1) | Pin or acceptance |
+| --- | --- |
+| Region/zone | Candidate us-east1-b (South Carolina), N2 eligible in public [zone inventory](https://cloud.google.com/compute/docs/regions-zones); actual availability/quota unverified. |
+| Machine | One non-Spot n2-standard-4, 4 vCPU/16 GiB; [nested virtualization enabled](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/enabling); confirm Intel VMX, KVM API 12 under hypervisor identity, systemd/cgroup2, no swap, E15 measured headroom. Do not rely on nominal size. |
+| Boot disk | 64 GiB balanced persistent disk, auto-delete, no extra persistent disks/snapshots. Verify actual available bytes and quota before/after guest allocation. |
+| Host image | Official free-license Ubuntu 24.04 LTS amd64, ubuntu-os-cloud project, exact immutable image name and ID selected after owner preflight; moving family or tag insufficient. Signed package provenance and exact installed KVM/QEMU/libvirt/kernel versions still unverified. |
+| Network | Dedicated personal VPC/subnet and scoped IAP TCP 22 ingress (35.235.240.0/20), no public SSH, no attached service account, no cloud credentials on host/guest. Candidate temporary ephemeral IPv4 for trusted L1 package/image acquisition only; remove before guest testing and verify IAP access and no internet route for guest. No NAT, static IP, LB or unrelated project changes. L1 metadata may be reachable; L2 must have no path to it. |
+| Lifecycle | Exact named resources and IDs, no automatic restart or live migration, absolute UTC termination time within four hours of approved start and DELETE action, auto-delete disk. No extensions or restart-to-reset. Read back effective conditions before testing; abort if unsupported. |
+
+Public [N2 price](https://cloud.google.com/products/compute/pricing/general-purpose)
+reference USD 0.194236/h x 4 = 0.776944; illustrative balanced disk rate
+0.10/GiB-month x 64 x 4/730 = 0.0351
+([disk pricing](https://cloud.google.com/compute/disks-image-pricing));
+[ephemeral IPv4](https://cloud.google.com/vpc/network-pricing) 0.005/h x 4
+= 0.02. Baseline approximately USD 0.83 before network/logging/tax/other
+charges; verify region and actual quote in personal project. No credits
+assumed. USD 5 is a proposed planning allowance, not an approved spend or
+hard cap; [budget alerts](https://cloud.google.com/billing/docs/how-to/budgets)
+do not cap usage. The [absolute VM lifetime control](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+does not prove cleanup; owner must verify deletion separately. No recurring
+host, Coder, Firecracker, reservations or on-demand capacity purchase yet.
+
+### Owner preflight and staged acceptance
+
+1. Owner creates only the dedicated personal project when ready using
+   [project management](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects).
+   Confirm personal account, no employer organization, personal billing
+   eligibility and Compute Engine API status; owner alone decides any
+   billing/API enablement. Do not create a VM. Keep account/project
+   identifiers, keys and raw console receipts private. Return sanitized
+   booleans, actual zone/type/quota/price and exact official image identity.
+   If access is unavailable or ownership ambiguous, stop. No company fallback.
+2. Before separate provisioning decision, freeze exact VM/network/disk
+   configuration, price and absolute expiry, acquisition route, deletion
+   inventory and owner operator identity. Verify official
+   [IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding)
+   access plan; no broad IAM grants. Exact guest Ubuntu 24.04 LTS Server
+   amd64 release, trusted signature fingerprint and SHA-256, installed
+   package/hypervisor manifest, inert source inventory and test commands
+   remain blockers. Pin source revision and LF hashes, do not copy repo,
+   credentials, grader, real task material or native client.
+3. Only after separate exact approval, provision one L1, verify configured
+   expiry/ownership/limits and E15 >=8 GiB MemAvailable and >=32 GiB
+   available actual VM store before allocation; >=4 GiB and >=16 GiB after.
+   If health, management, image or capacity fails, stop and delete. One
+   fixed 2-vCPU/4-GiB/16-GiB L2 guest, no NIC, no host disk/share/agent or
+   credential channel, read-only allowlisted inert ISO, bounded serial
+   metadata only. Independent domain/config and host observations before
+   any inert workload. Preserve E24 lifecycle/crash/external whole-domain
+   teardown and duplicate-launch refusal; E15 aggregate CPU/memory/PID,
+   noswap tmpfs bytes/inodes and under-limit positive must be independently
+   proven on this boundary. Use existing recorder/watchdog/controller and
+   existing fake probes where applicable. No repeat of unrelated qualified
+   E14 mechanics or E19 Docker positive cases on the same old boundary.
+   Scope any new passes to exact host/guest and enforcement mechanism.
+4. Independent host deadline and cleanup outside the guest; existing
+   whole-process watchdog within its scoped controller path. Stop on any
+   lost monitoring, unexpected egress/mount/access, missing pins, failed
+   check, ambiguity, exceeded cost/time or cleanup failure. Never replay
+   an ambiguous launch. Remove guest and staging, confirm no processes or
+   relay; then delete designated L1 and its disk plus only the dedicated
+   network resources created for this scope, verify absence/no retained
+   addresses/disks/snapshots or other billable artifacts. Record sanitized
+   IDs/hashes, negative receipts, exit statuses and observed cost (billing
+   can lag); no success from expiry alone. No deletion of unrelated
+   resources. Unverified cleanup is a blocker.
+
+E31 is a paper plan, not an executable command or infrastructure pass.
+S2/S3/S4/S5 BLOCKED, S6/S7 HOLD. Existing historical attempts, original D pin,
+frozen smoke proposal, E15/E24, launcher guards, and E30 home reserve
+experiment unchanged. No live turn, native client, model-provider access,
+auth/billing/settings change, reservation, smoke, pilot or main merge.
