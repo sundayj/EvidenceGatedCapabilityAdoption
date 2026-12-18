@@ -1595,3 +1595,84 @@ Check the personal Surface Book 2 installed RAM first if available. Apply the
 same preflight and [E24](#e24--personal-workspace-vertical-slice-acceptance-contract-2026-12-17)
 independently. No bare-host substitution, smaller reserve, swap credit,
 purchase or cloud fallback. S3 remains BLOCKED and S6/S7 HOLD.
+
+## E30 — Dedicated-host capacity experiment deferred; cloud-first (2026-12-18)
+
+**ADAPT planning; HOLD execution.** Base `ff019e8915e09c44944159076636725a64060edd`, #21 open, no
+newer active ownership claim. Owner requested recording a prospective
+dedicated-host memory reserve qualification, then returning to cloud-hosted
+options for the immediate study. E29 MacBook rejection under the current E15
+planning floor stands: confirmed 8 GiB installed, battery service recommended,
+SSD health unknown. No new Linux/KVM evidence. No hardware installation,
+reserve amendment, guest provisioning or cloud account activity authorized.
+
+### Prospective home-host capacity experiment (deferred)
+
+The E15 4 GiB host reserve is a planning safety floor, not measured minimum.
+A dedicated host may have less unrelated load, but usable memory is not
+total installed RAM. Keep E15 unchanged for qualification; a separately
+reviewed/authorized exploratory experiment would need its own bounded launch
+precheck and emergency cutoff before testing below that floor. It is not
+a way to silently pass E15 or bypass E24.
+
+- After hardware health, stable installed host, actual KVM eligibility and
+  pinned software/media checks, measure 30 minutes of idle baseline using
+  [MemAvailable](https://docs.kernel.org/filesystems/proc.html),
+  [PSI](https://docs.kernel.org/accounting/psi.html), swap I/O, CPU and
+  management responsiveness. Record baseline variability and peak usage.
+- Prospectively evaluate 1, 2, 3, 4 GiB guest allocations sequentially,
+  one disposable no-NIC/no-share guest only, finite inert physically touched
+  memory, no overcommit/swap credit or model/client. Do not advance after a
+  refused stage; no guest launch unless measured available memory covers
+  its complete budget, hypervisor overhead and reviewed safety margin.
+  Independent outside watchdog with conservative preemptive abort threshold
+  above the experimental floor and bounded cleanup; abort on lost monitoring.
+- Candidate exploratory floor 1.5 GiB available host RAM, partial memory
+  pressure below 1% sustained (define window and baseline before run),
+  no sustained full stalls, zero host/unexpected guest OOM, no increase in
+  swap activity, agreed management response tolerance, actual resource
+  enforcement, no survivors and return within idle variability. Define
+  precise sampling, windows, tolerance and cutoff prospectively; these
+  values are proposals, not qualified minima or executable approval.
+  Distinguish intentional bounded guest cgroup OOM negative test from host
+  capacity failure. Never intentionally exhaust host memory.
+- For a passing largest allocation, repeat across three cold boots and
+  one 60-minute sustained inert rehearsal with worst declared synthetic
+  load, bounded fault/cleanup, byte/inode/no-swap checks and independent
+  receipts. Derive reserve from measured minima plus explicit margin,
+  not a target chosen to make an 8 GiB machine pass; any amendment must
+  be reviewed separately before use. Scope to exact host/configuration,
+  workload, versions and concurrency; no study/native/provider qualification.
+- Adopt only after predeclared criteria pass and review; adapt only if a
+  smaller guest is independently sufficient without weakening boundaries;
+  reject on failure/unsafe pressure, repeat only for material new evidence.
+  This work is deferred; no repeat of already qualified fake tests.
+
+### Cloud-first next candidate
+
+Rechecked public Google documentation: [nested virtualization](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/overview)
+supports Linux KVM on eligible VMs, excludes E2; [general-purpose pricing](https://cloud.google.com/products/compute/pricing/general-purpose)
+still lists E2-standard-2 USD 0.06701142/h, N2-standard-4 USD 0.194236/h
+in reference tariff (region/actual quote unverified);
+[VM lifetime limit](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+documents stop/delete options. Four-hour compute only: ~$0.27 E2 or
+~$0.78 N2. Prior E25/E26 disk/IP estimates ~$0.32/$0.82 total respectively
+before unverified extras. Not a quote or guaranteed hard spend cap.
+
+Recommend E25 N2-standard-4 (4 vCPU/16 GiB) as next **candidate** for one
+disposable personal L1 host, ordinary KVM/libvirt (no Firecracker or Coder),
+one fixed 2 vCPU/4 GiB/16 GiB no-NIC L2 guest, actual E15 headroom and E24
+acceptance. ~$0.51 greater four-hour compute estimate than E2 is a small
+trade for retaining existing no-NIC guest design rather than qualifying a
+different trust boundary first. Cloud metadata exposure/OS login, host
+credentials, project access and teardown are separate outer-host concerns;
+no attached L1 service account for the proposed qualification, no host paths/metadata/credentials
+or grader accessible to disconnected L2. Verify actual eligibility/zone,
+image/provenance, ownership, limits, network/device inventory and expiry,
+deletion of instance and storage, no retained billable resources; exact
+cost/account/provisioning proposal and separate owner authorization pending.
+E26 direct E2 remains a possible cheaper path if its different worker
+boundary independently meets the prospective equivalent requirements.
+No always-on instance, no provider account access or provision, no
+billing/auth/settings change. No model/provider turn, reservation, replay,
+smoke, pilot, or main merge. S2/S3/S4/S5 BLOCKED, S6/S7 HOLD.
