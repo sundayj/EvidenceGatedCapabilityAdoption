@@ -948,3 +948,29 @@ and bounded tmpfs; reuse existing E11/E14 evidence, no whole-suite repeat.
 Docker remains narrow historical evidence, not qualified native/worker/grader
 or independent host boundary. No historical guard changes, no provider,
 account, smoke, pilot or main merge. S3/S5 BLOCKED, S6/S7 HOLD.
+
+## E21 — Owner Windows virtualization inventory (2026-12-17)
+
+**ADAPT** host selection; **HOLD** provisioning and live/study. Base
+`dfe963751c048b0684eb5b58c32a6eee4b9963e3`, #21 open with no intervening claim. Owner normal PowerShell
+read-only inventory returned no rows for either:
+
+```powershell
+Get-Command Get-VM, New-VM, Get-VMHost -ErrorAction SilentlyContinue | Select-Object Name, Source
+Get-Service vmms -ErrorAction SilentlyContinue | Select-Object Name, Status
+```
+
+This corroborates restricted agent E15/E16 observations and establishes no
+affirmative availability of an already operational Hyper-V management path;
+not proof of disabled optional feature, absent hardware virtualization or
+all possible hypervisors. No administrative cmdlet, service start, feature
+enablement, download, installation, disk move or settings change. E16 storage
+and E20 point-in-time RAM are not sufficient to qualify a VM boundary.
+Choose existing personal Linux desktop as next candidate; run exact E15
+read-only owner inventory (architecture, QEMU/libvirt CLIs, KVM access,
+MemAvailable, free home filesystem). No sudo, service starts, installation,
+network or guest launch. Stop before provisioning until exact available
+boundary, image/pins, isolation and resource test plan approved. Prior E19
+narrow Docker aggregate evidence remains; no repeat of Docker tmpfs or E14
+qualified rehearsal. S3/S5 BLOCKED, S6/S7 HOLD. No live/client/provider,
+account, replay, smoke/pilot, settings or main changes.
