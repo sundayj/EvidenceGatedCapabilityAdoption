@@ -1298,3 +1298,59 @@ No account creation/access, billing changes, provision, model provider,
 company access, native, live, rerun, smoke/pilot, or main merge. S3/S5
 BLOCKED, S6/S7 HOLD. Owner decision needed on personal infrastructure option,
 then exact pre-reviewed priced manifest and separate authorization.
+
+## E28 — Personal headless host and future expansion (2026-12-17)
+
+**ADAPT** prospective personal infrastructure alternatives; **HOLD** purchase,
+setup, qualification and live/study. Base `f77d5539754761ff2c39202315bd0c60f0a65fc5`, #21 open with no
+intervening claim. Owner asked about buying a headless personal Linux server
+reachable by SSH, and expressed future interest in local inference. No
+hardware purchased, no seller/account or company systems accessed. Public
+hardware and software documentation and public retail examples only.
+
+A personal x86-64 host (minimum 16 GiB, preferably 32 GiB+, 512 GiB–1 TiB SSD,
+wired Ethernet, virtualization extensions/BIOS enabled) with Ubuntu Server
+and [KVM/libvirt](https://ubuntu.com/server/docs/virtualization-libvirt/)
+or [Proxmox VE](https://www.proxmox.com/en/products/proxmox-virtual-environment/overview)
+can provision independent no-NIC Linux test guests. Trusted host-only
+management via SSH on LAN, optional personal VPN for remote access, never
+expose unreviewed SSH or hypervisor admin publicly or install VPN in worker.
+Default libvirt NAT is not acceptance: omit guest NIC, no host shares,
+credentials, grader or checkout; exact image/artifacts and actual resource
+limits/teardown E15/E24 still require qualification. Remote access host
+not a guest network route. Dedicated home machine avoids cloud metadata
+and compute billing dependencies but requires upfront spend, patching,
+power, physical security, backups and uptime management; no automatic
+availability or isolation claim. No company equipment.
+
+Mini PC tradeoff: Intel N150 officially max 16 GB per [Intel specs](https://www.intel.com/content/www/us/en/products/sku/241636/intel-processor-n150-6m-cache-up-to-3-60-ghz/specifications.html);
+refurbished business six-core micro or Ryzen 8-core mini with replaceable
+RAM preferable for virtualization headroom. Compact machines usually lack
+standard full-size GPU slots; future GPU inference favors conventional
+ATX/mATX tower or verified expandable workstation, full-length PCIe x16,
+room/airflow, PSU/cables matched to future card and replaceable where
+possible. 32 GiB initial, 64 GiB expansion and 1 TiB SSD planning target;
+no GPU needed for EGCA. Vendor/workstation PSU variants differ; inspect
+specific listing, BIOS, PSU connectors/physical fit before purchase; do not
+assume generic OEM supply supports a large GPU. [NVIDIA RTX 4060 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/) has 8/16 GB versions;
+[RTX 3090](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/)
+24 GB is a higher power/cooling class. Local inference future exploration
+with [llama.cpp](https://github.com/ggml-org/llama.cpp/wiki/Feature-matrix)
+can start with CPU and quantization; GPU memory/model/context needs and
+throughput unqualified, no model run or alternative study provider. Local
+inference is a separate future project; frozen four-arm treatment/route
+unchanged and no live execution authorized.
+
+Indicative one-off hardware planning targets, not quote or purchase request:
+$150–250 low-power mini, $250–350 refurbished/new higher RAM mini,
+$300–500 expandable tower (used or parts depending exact configuration).
+Public listing availability varies and cheap sellers unverified; buy only
+from trusted seller after specific hardware/return review. Example energy
+cost, not measured/utility tariff: at $0.15/kWh, 730h/month, 10/20/40 W
+average=$1.10/$2.19/$4.38 per month; inference/load changes usage. Independent
+[example mini power measurement](https://www.servethehome.com/dell-optiplex-7060-micro-tinyminimicro-at-65w-tdp-cpu-overview/3/)
+shows variation by CPU/config. Upfront hardware may not beat short-lived E26
+cloud compute on cost alone; broader ongoing home use and privacy are main
+reasons to consider. E26 cloud candidate remains viable until owner chooses.
+No purchase, setup, account, provider, credentials, live, native, model run,
+smoke, pilot, billing or main changes. S3/S5 BLOCKED, S6/S7 HOLD.
