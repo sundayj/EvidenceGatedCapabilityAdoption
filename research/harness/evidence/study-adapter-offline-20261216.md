@@ -1837,3 +1837,45 @@ No resource created, no cloud/model provider route exercised, no native
 client, smoke/pilot, billing/auth change or historical attempt replay.
 E15/E24, frozen proposal, D pin, historical guards and E30 capacity
 experiment retained. S2/S3/S4/S5 BLOCKED, S6/S7 HOLD.
+
+## E33 — Owner CLI cloud preflight (2026-12-18)
+
+Reviewed research base `305ace8e76cccd2c15fd4cb3bc73a3b26101a7e9`, #21 open/unassigned, no newer active
+ownership claim; retained the concurrent four-paper/R-005 review. Owner
+installed and authenticated personal gcloud CLI and supplied the output of
+E32 read-only queries. The CLI uses the owner's default configuration;
+dedicated credential-store isolation is not verified. No agent access to
+credentials, raw account output, or company systems. The supplied transcript
+contains successful JSON responses and no shown errors, not independently
+observed exit codes; retain only the following allowlisted facts.
+
+| E32 check | E33 owner receipt |
+| --- | --- |
+| Project | ACTIVE; parent field absent in response, corroborates E32 project-only ancestry. |
+| Machine | us-east1-b n2-standard-4, guestCpus 4, memoryMb 16384. |
+| Official host image | ubuntu-os-cloud / `ubuntu-2404-noble-amd64-v20261217`; numeric ID `5745123394057043663`, READY, X86_64, created 2026-12-17T02:57:38.123-08:00; no deprecated field returned. Name and ID pin, not a byte digest or boot receipt. |
+| Regional quotas (limit/used) | CPUS 200/0, N2_CPUS 200/0, SSD_TOTAL_GB 250/0, DISKS_TOTAL_GB 2048/0, IN_USE_ADDRESSES 8/0, STATIC_ADDRESSES 8/0, INTERNAL_ADDRESSES 200/0, INSTANCES 24/0, PREEMPTIBLE_CPUS 0/0 (not using Spot). |
+| Global quotas (limit/used) | CPUS_ALL_REGIONS 12/0, IN_USE_ADDRESSES 8/0, NETWORKS 5/1, FIREWALLS 100/4, SUBNETWORKS 100/0, ROUTES 200/0. Firewall count differs from E32's 3; do not infer ownership or modify any existing rules. Inspect dedicated scope before creation. |
+| IAP | Enabled-service filter returned no rows/no visible errors. Treat as not confirmed enabled; corroborates E32. |
+
+Displayed quota is sufficient for the single proposed four-vCPU non-Spot
+host and 64 GiB balanced disk, subject to fresh readback and trial
+eligibility. Trial eight concurrent core limit is distinct from displayed
+quota. No reservation, actual zone admission, nested virtualization or
+resource enforcement demonstrated. E32 cost estimate unchanged (about
+USD 0.83 baseline for four hours; USD 5 planning allowance not a cap or
+authorization).
+
+**Next owner-only step:** enable `iap.googleapis.com` in the exact personal
+project using `gcloud services enable iap.googleapis.com --project=$P`, then
+repeat E32 enabled-service query and confirm exit code 0 and exact service
+name. Stop on denial, billing/upgrade/terms or broader IAM prompts. No
+credential grants or default network changes. IAP service enabled would
+not establish actual SSH access. Before any separate provisioning approval,
+retain E31/E15/E24: exact guest ISO and independently checked signed SHA-256,
+package/hypervisor provenance strategy, inert source revision and LF hashes,
+dedicated scoped network, no service account, no-NIC L2, exact UTC expiry
+and deletion inventory. Recheck quotas and cost. No provisioning, native
+client, model/provider route, reservation, billing/auth change, live turn,
+retry, smoke or pilot. E15/E24, frozen proposal, D pin and consumed attempts
+unchanged. S2/S3/S4/S5 BLOCKED; S6/S7 HOLD.
