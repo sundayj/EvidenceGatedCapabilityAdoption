@@ -855,3 +855,51 @@ isolation remain unqualified. No claim of hard bounded host capture from
 trusted inert short receipts; E11 actual study watchdog remains unchanged.
 Do not treat candidate or parser success as kernel enforcement. No E14 or
 E11 rerun. S3/S5 BLOCKED, S6/S7 HOLD. Owner-run results pending.
+
+## E19 — Owner Docker aggregate resource receipt (2026-12-17)
+
+**ADOPT** scoped inert aggregate CPU/memory/PID enforcement on exact
+E18 Docker boundary; **ADAPT** storage diagnosis; **HOLD** full qualification
+and live/study. Base `b9d2bd4399e6fd163667f295c66d7bcf5ff44781`, #21 open with no intervening claim.
+Owner ran `EGCA-Docker-Resource-Rehearsal.ps1`; rehashed local wrapper after
+receipt SHA-256 `7710692baccc5d7d5a48cd5591d31e1b81476004763c5aa85494e234fef863ae`
+matching E18. Exact image SHA-256
+`e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d`;
+precheck passed at 7.35 GiB available host RAM, 31% CPU. This does not
+meet E15's separate 8 GiB new-VM threshold or prove persistent headroom.
+
+| Case | Elapsed ms | Result / receipt |
+| --- | ---: | --- |
+| under | 2395 | pass; positive |
+| CPU | 3688 | pass; nr_throttled delta 15 |
+| memory | 2360 | pass; OOM-kill delta 1, child refused |
+| pids | 1930 | pass; max delta 1, seven children reaped |
+| tmpfs bytes | 1258 | refusal; container_exit_mismatch, receipt null |
+| tmpfs inodes | 1286 | refusal; container_exit_mismatch, receipt null |
+
+All six report container_absent=true via labelled daemon inventory;
+all available case/precheck receipts provider_route_used=false, runnable=false.
+Summary 4 passed / 2 failed, qualified=false (wrapper specifies exit 1;
+owner did not separately print shell exit code). Exact cgroup readback,
+non-root/privilege checks, network/mount checks and 10s success bound
+passed in four cases. CPU bandwidth throttle, not cumulative CPU cap;
+PID task count includes worker; OOM event observed. No host-independent
+process inventory, all-writable-path/storage or daemon egress claim.
+Tmpfs startup/exit-state mismatch precedes receipt parsing, so cannot
+infer cause, whether worker started, actual flags or bytes/inodes enforcement.
+Neither failed case counts as a storage pass. Kernel [tmpfs docs](https://docs.kernel.org/next/filesystems/tmpfs.html)
+confirm noswap and inode limits are distinct mount options; that does not
+prove support through this Docker runtime.
+
+Prepared `EGCA-Docker-Tmpfs-Diagnostic.ps1`, derived from exact E18
+wrapper with same image, flags, code, prechecks, deadlines and labelled cleanup;
+only selects tmpfs cases, stops after first refusal, emits sanitized CLI exit,
+container exit/state, started/PID/OOM booleans, output/error byte counts and
+allowlisted error categories before original mismatch assertion. No raw
+stderr or state error. SHA-256
+`c2ed50821c2963ae89b38270a9c56db59eccd2e2ad781a7dba6e297a64d7a09f`;
+PowerShell AST zero errors, not executed by agent. If runtime rejects
+noswap or other required flag, do not remove it to pass; revisit separate
+boundary or review equivalent enforceable contract independently. No four
+passing case replay, Linux history replay, source guard or WSL settings
+change. S3/S5 BLOCKED, S6/S7 HOLD, provider admission unobservable.
