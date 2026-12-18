@@ -1879,3 +1879,106 @@ and deletion inventory. Recheck quotas and cost. No provisioning, native
 client, model/provider route, reservation, billing/auth change, live turn,
 retry, smoke or pilot. E15/E24, frozen proposal, D pin and consumed attempts
 unchanged. S2/S3/S4/S5 BLOCKED; S6/S7 HOLD.
+
+## E34 — IAP and guest image reference pin (2026-12-18)
+
+Base `c8f6bff23312c24a8d0de2f83de7df47dd832744`; #21 open/unassigned, checked latest comments, no
+intervening active ownership claim. Owner reports IAP enabled and verified
+after E33 owner-only enablement/readback request. Accept service enablement
+as an owner report, not independent output, IAM audit, or actual SSH/tunnel
+receipt. No account or cloud resources accessed by reviewer.
+
+### Public references and exact expected image
+
+[Canonical release directory](https://releases.ubuntu.com/24.04.5/) and
+[checksum manifest](https://releases.ubuntu.com/24.04.5/SHA256SUMS) list the
+proposed L2 Ubuntu Server image `ubuntu-24.04.5-live-server-amd64.iso`,
+SHA-256 `97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8`.
+[Canonical image-verification guidance](https://documentation.ubuntu.com/security/software-integrity/image-verification/)
+publishes CD Image Automatic Signing Key fingerprint
+`843938DF228D22F7B3742BC0D94AA3F0EFE21092`. This is an expected
+reference pin, **not** acquired/verified media. No ISO download performed.
+At separately approved acquisition, use exact release URL and filename,
+retrieve matching SHA256SUMS and detached SHA256SUMS.gpg, obtain the
+official archive keyring in a private stage, compare the full fingerprint
+to Canonical's published value, isolate only that trusted signing key,
+require successful signature validation by that key and exactly one
+matching digest row, then compare actual ISO bytes to both the signed row
+and the recorded expected digest. Fail on mismatch, ambiguous signer,
+unsupported tooling or missing file; no fallback release or ignored
+signature. Package install and exact dpkg/kernel/QEMU/libvirt inventory
+must be captured before any E24 test. Only signed official packages,
+minimal installed components; no native client, credentials, repo or grader.
+Acquisition may occur on approved L1; no additional guest NIC for install,
+use offline installer/media and explicitly verify dependencies before tests.
+
+[Google nested-virtualization policy guidance](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/managing-constraint)
+requires both managed and legacy effective constraints checked. An explicit
+unenforced rule or documented NOT_FOUND due to project having no organization
+can establish that particular policy is not enforced; a generic denial,
+disabled API or ambiguous result does not. [Supported nested VM restrictions](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/overview)
+exclude E2; N2/Linux KVM remains the candidate, not a trial admission receipt.
+No restriction change, API enablement or upgrade to make a check pass.
+
+### Next read-only preflight (owner's personal CLI)
+
+Use exact personal project variable from E32. Do not run through a work
+account, accept API enablement prompts, print raw metadata values, or change
+organization policy. Return only policy result classification/exit code and
+metadata key names (not their contents), and counts of colliding names.
+Stop on denial or unexpected result.
+
+```powershell
+gcloud org-policies describe compute.managed.disableNestedVirtualization --effective --project=$P --format='json(spec.rules)'
+gcloud org-policies describe compute.disableNestedVirtualization --effective --project=$P --format='json(spec.rules)'
+gcloud compute project-info describe --project=$P --flatten='commonInstanceMetadata.items[]' --format='value(commonInstanceMetadata.items.key)'
+```
+
+For policy replies, inspect conditional rules locally; do not treat a mixed
+or conditional result as unconditional permission. Project metadata may
+contain startup scripts, SSH keys, OS Login or management overrides; inspect
+locally before selecting the per-instance settings. Never share credential
+or script values. No clearing/changing project-wide metadata. Use a fresh
+dedicated network/resource namespace; verify proposed exact names absent
+before separate approval and immediately before creating. Existing project
+resources are out of scope.
+
+### Provisioning draft refinements (non-executable)
+
+- E31 N2 4/16, 64 GiB balanced boot disk, exact E33 host image name+ID,
+  us-east1-b, one standard instance only. [CLI reference](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/create)
+  confirms explicit nested-virtualization, no-service-account/no-scopes,
+  no-reservation affinity, TERMINATE maintenance and no-restart settings.
+  No default network or template. Exact names, new scoped firewall,
+  no project SSH keys and owner-only management path must be reviewed
+  after metadata preflight; use a dedicated instance-only SSH identity,
+  no project-wide key registration. No provisioning request issued.
+- Explicit [absolute lifetime](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+  termination-time and DELETE action, not relative duration reset at restart.
+  Absolute expiry is removed from effective schedule while stopped/suspended;
+  do not stop/suspend/restart to pause, delete and independently verify
+  disk/network inventory. Reject unsupported schedule/identity/metadata.
+- L1 acquisition-only temporary IPv4; no public ingress, project-wide
+  SSH keys, attached service account, agent identity or credential copied
+  onto L1; disable IP before L2 boot and prove IAP management remains
+  functional. Fresh no-NIC L2 with no shares, virtual disk and verified
+  read-only media only. No study source transferred in initial host/boot
+  capability probe. Subsequent resource/lifecycle probe sources must be
+  reviewed and exact LF hashes pinned before transfer, not guessed or
+  copied from earlier Linux inventory. E11/E14 source/test results retained
+  and not repeated on unchanged path; reuse applicable watchdog and
+  existing fake evidence, no second launcher. Scope new tests only to E24
+  guest lifecycle and E15 aggregate cgroups/tmpfs, independent teardown.
+- Before resource creation separately review exact config including
+  resource names, trigger/time window, owner identity, observed cost,
+  package provenance/acquisition, negative cases and deletion inventory.
+  One non-Spot attempt with absolute <=4 h deadline, E32 ~$0.83 baseline
+  ($5 planning allowance not cap or authorization); no replay or extension.
+  Actual nested KVM, headroom, signed guest bytes and guest isolation
+  cannot be qualified by docs or API metadata. No live router or account
+  connectivity test; no model/provider, smoke, pilot, billing/auth change.
+
+S3 remains BLOCKED: IAP enablement owner-confirmed, image reference pin
+complete, not actual resource enforcement, guest verification or approval.
+S2/S4/S5 BLOCKED, S6/S7 HOLD. E15/E24, original D, frozen proposal, both
+consumed attempts and historical guards unchanged.
