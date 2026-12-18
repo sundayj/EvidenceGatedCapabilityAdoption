@@ -801,3 +801,57 @@ or disallowed, use the dedicated personal Linux host inventory path. No
 container start, pull, settings change, test, additional resource claim,
 source changes or provider activity in this step. Prior qualified test
 results unchanged. S3/S5 BLOCKED, S6/S7 HOLD.
+
+## E18 — Pinned image acquisition and resource candidate (2026-12-17)
+
+**ADOPT** acquired image pin for the narrow inert candidate; **HOLD**
+resource enforcement and live/study. Base `04e8acfaff4ba5b10584575594ede773f7efbf1b`, #21 open with no
+intervening claim. Owner explicitly approved one official Python image only.
+[Docker official Python tags](https://hub.docker.com/_/python/tags?name=3.13-slim-trixie)
+listed amd64 manifest prefix matching receipt. [Docker digest pull](https://docs.docker.com/reference/cli/docker/image/pull/)
+and [official-image source](https://github.com/docker-library/official-images/blob/master/library/python)
+reviewed; digest identity, not signature verification or general image trust.
+Owner first ran manifest resolution and attempted pull; failed invalid
+reference before download. Root cause reproduced locally using inert string
+fixture: PowerShell automatic `$Matches` overwrote case-insensitive
+`$matches` with a Hashtable during regex match, producing
+`docker.io/library/python@`. Renamed platform array, validated digest and
+used explicit braced interpolation. Owner then resolved official
+`python:3.13-slim-trixie` linux/amd64 manifest and pulled by digest:
+
+```powershell
+docker --context desktop-linux manifest inspect docker.io/library/python:3.13-slim-trixie
+docker --context desktop-linux pull --platform linux/amd64 docker.io/library/python@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d
+docker --context desktop-linux image inspect docker.io/library/python@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d --format 'ID={{.Id}} OS={{.Os}} Architecture={{.Architecture}} Size={{.Size}} RepoDigests={{json .RepoDigests}}'
+```
+
+Four layers reported Pull complete; reported pull digest and RepoDigests
+match full platform digest, local image ID reported same SHA-256, OS linux,
+architecture amd64, size 176143134 bytes. This is the reported local image
+identity, not a separately verified config-digest or signed-provenance claim.
+No image execution, no study bytes sent, no settings, provider, or account
+changes. Image acquisition intentionally online and separate from tests.
+
+Prepared owner-run `EGCA-Docker-Resource-Rehearsal.ps1`, wrapper SHA-256
+`7710692baccc5d7d5a48cd5591d31e1b81476004763c5aa85494e234fef863ae`. PowerShell AST syntax check zero errors; no local Python
+execution or Docker test from restricted agent. Candidate uses exact local
+image and `--pull never`, explicit personal named pipe context, fresh host
+RAM >=5 GiB and CPU <80% (prospective conservative narrow-test checks, not
+E15 VM thresholds). Six disposable uniquely labelled containers: under,
+cpu throttle, OOM child, task exhaustion, tmpfs byte and inode exhaustion.
+CPU 25%/100ms, memory 64 MiB/no swap, 8 tasks; exact engine and in-container
+cgroup membership/limits, non-root, no effective capabilities, no new
+privileges, read-only root/cgroup, loopback-only, no added host mounts,
+no daemon socket; bounded 64 KiB shm, no persisted log driver. For scratch
+cases require 64 KiB/32 inodes and actual noswap/nosuid/nodev/noexec flags;
+unknown unsupported options refuse, never weaken to pass. Ten-second
+whole-case success cutoff including cleanup, bounded emergency CLI
+containment outside it; host starts only exact inert candidate containers,
+no study launcher or provider. Inspect exit and remove only same unique
+label/name/ID; require no remaining container with label. This is daemon
+inventory, not independent host PID proof; Docker backend egress, generic
+writable mounts, complete output capture enforcement, private native/grader
+isolation remain unqualified. No claim of hard bounded host capture from
+trusted inert short receipts; E11 actual study watchdog remains unchanged.
+Do not treat candidate or parser success as kernel enforcement. No E14 or
+E11 rerun. S3/S5 BLOCKED, S6/S7 HOLD. Owner-run results pending.
