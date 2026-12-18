@@ -903,3 +903,48 @@ noswap or other required flag, do not remove it to pass; revisit separate
 boundary or review equivalent enforceable contract independently. No four
 passing case replay, Linux history replay, source guard or WSL settings
 change. S3/S5 BLOCKED, S6/S7 HOLD, provider admission unobservable.
+
+## E20 — Tmpfs diagnostic and boundary decision (2026-12-17)
+
+**REJECT** current Docker route as complete study boundary; retain E19 scoped
+aggregate evidence; **ADAPT** to independent personal VM/host plan E15;
+**HOLD** live/study. Base `3597cb4143956ff35efc9cb5287f21ebb3b844d0`, #21 open with no intervening claim.
+Owner ran prepared `EGCA-Docker-Tmpfs-Diagnostic.ps1` (E19 wrapper SHA-256
+`c2ed50821c2963ae89b38270a9c56db59eccd2e2ad781a7dba6e297a64d7a09f`).
+First invocation refused host_ram_below_5_gib before container creation;
+separate RAM snapshot 5.01 GiB. Later precheck passed at 10.42 GiB host RAM,
+12% CPU, same pinned E18 image. tmpfs_bytes startup probe: daemon status
+created, PID zero, state exit 128, CLI exit 1, started=true (unreliable,
+see below), OOM false, stdout zero, state error 29 bytes and stderr 58 bytes,
+both categories other. Exit mismatch, receipt null, elapsed 1247 ms,
+container_absent=true. Diagnostic stopped after first refusal, 0 pass / 1
+fail, tmpfs_qualified=false; inode case not repeated. No provider route or
+runnable result. No installed-engine raw error retained.
+
+Source review: pinned upstream Moby [merge admission](https://github.com/moby/moby/blob/59a515842645d7546279d05acf8351d84f21d56d/vendor/github.com/moby/sys/mount/flags_unix.go#L49-L104)
+allows nr_inodes and a limited flag/key set, not noswap; [OCI mount path](https://github.com/moby/moby/blob/59a515842645d7546279d05acf8351d84f21d56d/daemon/oci_linux.go#L492)
+calls the merge. Reproduced local inert string lengths for the upstream
+invalid-option format with noswap: state error 29 UTF-8 bytes; standard
+Docker error prefix + newline 58 bytes, exactly matching owner. Strong
+source-and-receipt-consistent explanation, not proof of exact engine build
+or raw error. No need to repeat startup merely to strengthen a diagnostic
+when complete boundary already blocked. Independently reproduced diagnostic
+bug: ConvertFrom-Json converts zero ISO timestamp to DateTime; cast to
+string gives 01/01/0001 00:00:00 and string prefix test incorrectly reports
+started=true. Do not rely on that field to claim worker started or did not
+start. State created, PID zero, no stdout/receipt and exit mismatch suffice
+for fail-closed decision. Original wrappers/hashes preserved. No claim
+of actual mount flags or storage enforcement, no removal of noswap and no
+privileged mount workaround.
+
+Next: already available dedicated personal VM manager on Windows (E16
+alternate volume disk headroom, latest RAM meets E15 8 GiB planning floor
+at instant only) or dedicated Linux desktop/KVM. Owner read-only inventory
+if available, no enable/install/start/service/setting changes: Windows
+Get-Command Get-VM,New-VM,Get-VMHost, Get-Service vmms, optionally Get-VMHost
+read-only if cmdlet/service available; Linux E15 exact inventory (no sudo).
+Then pre-reviewed disconnected guest with independently managed cgroup v2
+and bounded tmpfs; reuse existing E11/E14 evidence, no whole-suite repeat.
+Docker remains narrow historical evidence, not qualified native/worker/grader
+or independent host boundary. No historical guard changes, no provider,
+account, smoke, pilot or main merge. S3/S5 BLOCKED, S6/S7 HOLD.
