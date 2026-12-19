@@ -1982,3 +1982,40 @@ S3 remains BLOCKED: IAP enablement owner-confirmed, image reference pin
 complete, not actual resource enforcement, guest verification or approval.
 S2/S4/S5 BLOCKED, S6/S7 HOLD. E15/E24, original D, frozen proposal, both
 consumed attempts and historical guards unchanged.
+
+## E35 — Owner policy and metadata preflight (2026-12-18)
+
+Base `33c0d1ea5569775f6017de3314570963e0bccd36`; #21 open/unassigned; latest concurrent
+research handoffs reviewed. The cumulative two-study plan is retained:
+continue only decision-changing offline checks; no added readiness gates.
+Owner relayed results from Codex running on the personal Windows machine
+for the E34 commands, not independent agent-observed CLI output.
+
+- Both managed and legacy effective nested virtualization policy queries
+  failed with Organization Policy API disabled (`orgpolicy.googleapis.com`).
+  Enforcement remains unknown; this is **not** the documented NOT_FOUND
+  because the project has no organization, and does not establish a deny.
+- Project metadata key query succeeded and returned no keys. No inherited
+  project-wide metadata keys observed; not an IAM, instance metadata or
+  future-state guarantee. No policy, API or cloud configuration changed.
+- Managed shell separately found personal Google Cloud SDK 596.0.1 at its
+  installed path; version returned 0, credential-store permission denied
+  (WinError 5, authenticated metadata query exit 1). Stopped, no attempt to
+  relocate/copy credentials, weaken sandbox or use employer resources.
+  Owner-run existing CLI path works. Do not build a new execution capability
+  merely for the remaining preflight.
+
+**Next owner-only decision:** enable the Organization Policy API solely to
+read the two effective policies. This is a scoped service enablement, not
+a policy edit or an attempt to override enforcement. The E34 stop on
+unapproved prompt remains in force. [Google service reference](https://docs.cloud.google.com/organization-policy/reference/rest)
+identifies the API; [nested policy check](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/managing-constraint)
+defines acceptable policy results. After explicit owner enablement, confirm
+enabled service and repeat only the two previously blocked queries from E34
+with exit codes; no repeat metadata check until freshness requires it.
+Reject ambiguous/conditional enforcement, unrelated denials or upgrade/
+permission prompts. Do not set or delete policy, change IAM, enable paid
+billing, provision or retry a VM. No inference from API enablement to
+nested KVM admission. S3 remains BLOCKED, S2/S4/S5 BLOCKED, S6/S7 HOLD.
+E15/E24, D pin, frozen proposal, both consumed attempts and historical
+guards unchanged. No native client, provider/model call, smoke or pilot.
