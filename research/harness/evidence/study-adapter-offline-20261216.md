@@ -2367,3 +2367,48 @@ S2–S5 remain BLOCKED and S6/S7 remain HOLD. The preregistration, frozen
 treatments, original D, proposed smoke manifest, both historical consumed
 attempts and launch guards are preserved. This milestone records a
 design decision and performs no new runtime qualification.
+
+## E42 — Pinned native schema translation review (2026-12-19)
+
+**ADAPT the translation design; S3 remains BLOCKED. HOLD live.** Reviewed
+EGCA `b2f1343bc5734b6d4d712cc89db491c737b104df` against
+[Codex rust-v0.154.0](https://github.com/openai/codex/tree/6b9826e3aa83b1a5947db50f4332cb9c65f1b340).
+The annotated tag peeled to `6b9826e3aa83b1a5947db50f4332cb9c65f1b340`
+via `git ls-remote`. Acquired public source and schema files by that
+commit and matched their exact Git blob hashes to its tree. Key pins:
+`thread_processor.rs` `9e28aef7b22ab9e1caf650c64d8910bd2c0caec8`,
+`bespoke_event_handling.rs` `2d3ff975f3069962544e343ff82771bd1548362d`,
+`ThreadStartResponse.json` `0a9cc8b2aba949e38402a197cb8d5b8d9c4d7c98`,
+`ThreadTurnsListResponse.json` `c8d1dd03548cad35ad9abbca850c87198615e621`,
+`ItemCompletedNotification.json` `f3caf84e969836edf66925346fadca3cd3754e03`,
+and `ThreadTokenUsageUpdatedNotification.json`
+`ff2cac5899a37af1ea2a2c1b5b2c798d922fd50b`.
+
+| Surface | Pinned source versus existing synthetic seam | Translation disposition |
+| --- | --- | --- |
+| Initialize and thread start | Native initialize includes home and platform fields. Native thread-start reply contains thread, effective model/provider/cwd, approval, reviewer, sandbox and additional fields. Source sends a separate correlated thread/started notification after the response. Rust marks explicit historyMode experimental and the standard generated request schema omits it. | Validate runtime metadata and exact effective settings before projecting the minimal snapshot. Review experimental negotiation in the pinned binding; explicitly request non-ephemeral paginated history and require the returned mode and empty turn array. Bind one expected thread/started to that startup; an unrecognized notification or server request is not ignored. A reported empty array is not independent proof of a fresh private store. |
+| Acknowledgment and terminal | Native turn structures have itemsView, error, and optional nullable timing. The fake acknowledgment and started paths require only id/items/status. Terminal sources can supply summary or notLoaded; neither is independent inventory. | Separately validate types, identity, status, timing and view on native frames. Project correlation fields only after validation and retain summary/timing for cross-check. Keep failed/interrupted or ambiguous outcomes in their appropriate refusal or failure classes. Never synthesize acknowledgments or successful exits. |
+| Items and notifications | Item lifecycle notifications require startedAtMs or completedAtMs. Native messages carry phase and other optional metadata; userMessage and reasoning are recognized item variants. Paginated source stores canonical completed items, not just counted tools. Diff/plan and reasoning-delta notifications also exist; the schema does not establish that every variant is emitted by the proposed profile. | Validate known envelopes and retain item timestamps separately from item payloads. Use the same explicit, loss-aware normalization on stream and stored items. Compare the complete validated item inventories before calculating metrics. Preserve ID/type and canonical digest for supported non-tool items, bind the user item to the declared input, and keep payloads private. Unreviewed item types, requests and unexpected events refuse; do not silently filter them out to obtain an inventory match. |
+| Token usage and zero-tool turns | Native tokenUsage includes nullable modelContextWindow alongside last and total. Existing parser insists on exactly last/total. Existing finish also rejects a completed turn with zero tools despite a correlated message and usage. | Validate context-window metadata separately before projecting counters. Preserve native counters and explicit missingness, without deriving provider acceptance or counts. Settle zero-tool outcome handling prospectively under the preregistration and verify it before smoke. Do not force a tool call or silently exclude a completed arm. |
+| One full-history readback | Existing request fits the pinned schema: thread/turns/list, limit 2, ascending, full, no cursor. The server hydrates item pages internally. Local projection upserts duplicate item IDs, so history alone cannot establish exactly-once events. | Reuse E12/E14: one matching RPC response, exactly one matching completed full turn, no forward continuation, and independent whole-inventory/digest reconciliation with the strict stream collector. Retain duplicate detection in the observed stream, existing time/byte/frame limits, and independent teardown. A schema or source inspection cannot establish store readiness, flush visibility after terminal, or one-read completeness on the installed runtime. Refuse without polling, fallback, repair, or replay. |
+
+Targeted source-field comparisons and seven schema-delta witnesses against
+existing pure seams ran once with `<existing-python> -B schema-witness-e42.py`,
+exit 0. Local audit script SHA-256
+`8f0a8381fb178baaefe22fe506d83b56621947c91f34a6c3e736b26bd726c6b7`. Expected refusals: both item timestamp
+envelopes, native message phase after envelope projection, user item,
+reasoning item, usage context window, and a completed zero-tool case.
+The positive check verified the one-read request fields and the fresh
+paginated snapshot projection. These are source comparisons and
+synthetic delta witnesses, not full JSON Schema conformance tests or
+native receipts. E12/E14 suites were not repeated, and no implementation
+or launch guard changed.
+
+Continue with the smallest strict translation seam around the existing
+adapter, tested with source-derived offline fixtures and reviewed
+against the frozen failure handling. Actual runtime identity,
+worker/store/context/grader isolation, resource configuration and
+independent cleanup remain open. Actual native turn fidelity belongs
+only to the proposed instrumentation smoke under separate authorization.
+No native launch, cloud provisioning, model access, or provider call.
+S2–S5 remain BLOCKED; S6/S7 stay HOLD.
