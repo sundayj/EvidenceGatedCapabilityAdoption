@@ -2181,3 +2181,88 @@ refusal. No restart was needed to correct that observer. The independent
 observer and abnormal teardown exited 0. Scope is E24 inert guest
 lifecycle only. Aggregate E15 limits and cloud deletion are separate
 pending observations. S2–S5 BLOCKED; S6/S7 HOLD.
+
+## E39 — Aggregate limits and complete temporary cleanup (2026-12-18)
+
+**QUALIFIED** the E15/E24 offline infrastructure slice on the exact E37–E38
+host/guest and input revisions. Tested harness source commit
+`1ab594d375d073e32c9e9ab1c2a6af389a7c6696`. Inert host source Git blob
+SHA-256 pins:
+
+```text
+7c9056e4a5e6a3d36963d3510a61386c180a4e5dc0b1f58309fced949cdd7f09 phase_journal.py
+c238985e5dc2cec22f20a2c30d8cc3cc0f4d105b6ff0cc2c37f1f2a1c819af63 preflight.py
+aee47f5a77d6110881b0f820e0e9dbc8865a6d9bc40b6b2f38f7b519dcd5bb30 runner.py
+5c390e2f2a0ae3445eb7dcbdf35305ca835f06850290df04bad9a39a339b70cd toy_controller.py
+```
+
+The first separate resource reservation proved read-only media and the
+installed guest boot checks, then failed before its positive payload:
+`systemd-run` used `./worker.py` with the manager's root working directory;
+guest unit exit 2. The error handler tried to unmount its own working
+directory and exited 32. ACPI shutdown exited 0, read-only journal
+inspection confirmed the failures, and the original outer observer
+exited 1 because the guest was already down. Independent cleanup and
+duplicate refusal were recorded before the new reservation. Resolved
+the pinned script path to an absolute directory, left that directory
+before unmounting, collected actual `systemd-run --wait` exit status,
+and observed mount absence with `findmnt --mountpoint` instead of
+requiring the empty mountpoint directory to be absent. No safeguard
+or limit changed. The E38 lifecycle reservation was not repeated.
+
+The corrected source bytes: worker
+`161d1a0631c5c99efba6c5eb701541e0ed0b0ffe8f2ba902485918405ec646b3`,
+controller
+`15f82fcccceaa35c31e20dbdb968a3156b363cf18a8b68528ad8d8ba3e2ddf81`,
+read-only resource ISO
+`230c33d97a183f6ead477ace01193934498033b6f6ddbaefc379abb7c43eb778`.
+Guest resource media was inspected read-only and hash-verified both
+outside and inside L2. Exact transcripts and source copies stay private.
+
+For each case, the trusted observer verified service cgroup membership
+and `cpu.max=25000 100000`, `memory.max=67108864`,
+`memory.swap.max=0` and `pids.max=8` before reading outcomes. Commands
+used `systemd-run --wait --service-type=exec` with an unprivileged
+worker, 10-second RuntimeMaxSec, KillMode=control-group, no delegation,
+no capabilities, NoNewPrivileges, protected/read-only base and private
+tmpfs mounted with `size=64K,nr_inodes=32,noswap`. Guest swap list was
+empty. The observer verified the live mount, the worker independently
+read its byte/inode limits, and attempts to write outside its scratch
+path were denied. Each worker returned 0 and its PID/cgroup and mount
+were absent afterward.
+
+| Probe | Observed result |
+| --- | --- |
+| Under-limit | Small memory and file writes completed. |
+| CPU | `cpu.stat nr_throttled` increased from 1 to 16. Bandwidth limit observed. |
+| Memory | Touched 96 MiB request; child received SIGKILL and `memory.events oom_kill` increased from 0 to 1. |
+| PID | Bounded fork attempts received EAGAIN; `pids.events max` increased from 0 to 5. |
+| Bytes | Fixed 8 KiB writes reached ENOSPC with no free blocks and free inodes remaining. |
+| Inodes | Empty-file creation reached ENOSPC with no free inodes and free blocks remaining. |
+
+Resource phase including its independent guest process/cgroup teardown
+exited 0. Guest cleanup first exited 5 on an already-disarmed transient
+timer. Verified it inactive, undefined the exact guest, verified its
+process, runtime sockets absent, and removed the
+temporary guest disk and read-only media; cleanup exited 0.
+
+From the personal Windows CLI, `gcloud compute instances delete`,
+`firewall-rules delete`, `networks subnets delete` and `networks delete`
+each exited 0 against the exact recorded identities. The boot disk was
+independently absent via auto-delete. Separate fresh `gcloud compute
+<collection> list --format='json(name,id,network,sourceDisk,users)'`
+commands each exited 0, with zero matching instances, disks, addresses,
+snapshots, firewall rules, networks, routes, subnets and routers.
+The IAP listener and local ephemeral SSH key files were absent. Cleanup
+was verified directly, before the automatic deadline. The entire cloud
+window through independent inventory was under 31 minutes. At E32
+undiscounted rates, 31 minutes of compute, disk and IPv4 is about USD 0.11
+before incidentals; actual metered cost was unavailable at handoff.
+
+No infrastructure objective remains open within this E15/E24 slice.
+Do not generalize these limits to study workload sizing or infer model
+provider admission. S3 still requires its separate common authenticated
+runtime, context isolation and grading evidence; S2, S4 and S5 remain
+blocked and S6/S7 remain on HOLD. No native client, experimental turn,
+smoke, pilot, or historical attempt replay. Frozen preregistration,
+proposal, original D pin and launch guards were preserved.
