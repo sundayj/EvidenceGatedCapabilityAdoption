@@ -2129,3 +2129,55 @@ public access config or attached service account, and new SSH over IAP
 exited 0. L2 boot, actual KVM backend, aggregate limits, teardown and
 cloud deletion still pending at this milestone. S2–S5 BLOCKED; S6/S7
 HOLD. No experimental execution.
+
+## E38 — Disconnected installed guest and abnormal teardown (2026-12-18)
+
+Existing E36 source commit `1ab594d375d073e32c9e9ab1c2a6af389a7c6696`
+was used for the allowlisted `runner.py`, `preflight.py`,
+`toy_controller.py` and `phase_journal.py`; each exact Git blob matched the
+private approved LF hash inventory. Only inert probes were staged. On
+the E37 L1, `qemu-img create -f qcow2 -o preallocation=full ... 16G`
+and the offline `virt-install --print-xml` device precheck exited 0.
+The verified ISO copy matched E37. `virt-install --wait 0` under the
+existing bounded process helper exited 0, with one consumed installation
+reservation. Installation ended in an independently observed
+`shut off (shutdown)`. Actual QMP `query-kvm` returned
+`{"enabled":true,"present":true}`. A separate IAP observer found no
+virtual interfaces. The same guest domain/disk was used for all phases.
+
+Two first-boot findings were preserved and retired conclusively. The
+disconnected guest waited on network-online and cloud-init; it missed
+the observer window, and the original supervisor reached its unchanged
+deadline and destroyed the guest. Its reservation rejected a duplicate.
+Offline masking of the wait-online helper and disabling cloud-init after
+installation corrected the disconnected boot path, with no change to
+network access. The next first-boot report exited 3: read-only inspection
+after confirmed shutdown found two empty authorized-key files and
+guest-generated SSH host keys despite openssh-server being absent. No
+key material was read or copied. Removed only those artifacts from the
+same powered-off disk and verified absence. Retired the failing
+reservation and verified duplicate refusal. Neither failed run was
+replayed; fresh reservations were bound to materially corrected inputs.
+
+The corrected installed guest boot report verified loopback only, no
+routes, no host shares, no worker credentials or agent, systemd PID 1,
+cgroup v2 and no swap. Guest kernel `6.8.0-139-generic`, systemd
+`255.4-1ubuntu8.17`, 475 package inventory rows, SHA-256
+`6d17381b193932a23eb593f6c23db62c3ca36f1fbd517154a85e9e49cc6f3aec`
+matched the independent read-only installed disk inventory. QMP confirmed
+4 GiB base RAM and zero plugged RAM; libvirt observed two active vCPUs,
+no NIC, share, passthrough, guest agent channel or graphics.
+Host remaining memory 14,819,468 KiB and guest store free
+37,139,771,392 bytes exceeded E15 post-allocation floors.
+
+The first process-membership observer exited 2 because the libvirt
+emulator cgroup is threaded. Checked the live original reservation in
+`cgroup.threads` while retaining the supervisor's `cgroup.procs` check.
+The independent observer then killed the systemd supervising leader
+with SIGKILL. It recorded signal 9, exact guest destroyed, QEMU and
+supervisor PIDs absent, both cgroups and QEMU scope absent, no PID file
+or inventoried runtime sockets, retired reservation and duplicate
+refusal. No restart was needed to correct that observer. The independent
+observer and abnormal teardown exited 0. Scope is E24 inert guest
+lifecycle only. Aggregate E15 limits and cloud deletion are separate
+pending observations. S2–S5 BLOCKED; S6/S7 HOLD.
