@@ -1,5 +1,7 @@
 # When does added process earn its cost?
 
+> **Priority update · 18 December 2026.** The [two-study research plan](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/blob/33c0d1ea5569775f6017de3314570963e0bccd36/research/README.md) governs follow-up work. Use this review to improve measurement of engineering value and to test whether further investigation changes a decision. Defer the novelty, cross-model and automated retirement proposals below. Retain their evidence for reference. The registered Phase I design and live execution hold remain unchanged.
+
 Research plan addendum • 2026-12-18 • [#21](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/issues/21) • reviewed at E34 (`d26b1833`)
 
 **Decision: ADAPT the follow-up research plan. HOLD execution.** Keep the [preregistration](../egca-self-ablation-preregistration.md), [pins](FOUR-ARM-READINESS.md) and [readiness gates](READINESS-TRACKER.md) unchanged. This extends the [validity audit](farooq-validity-audit.md) and [earlier review](four-paper-review.md). The proposed cross-model comparison needs its own design review and preregistration. No new Phase I endpoint, arm, task, telemetry requirement, spend or approval is implied.
