@@ -21,6 +21,12 @@ The spawn task labels, subsecond start times and explicit parent and fork metada
 
 Parent and both explicit child rollout coverage is complete for the initial observed dispatches. The readable local diagnostic log checkpoint begins in September. No provider receipt independently identifies the serving configuration or verifies the effort supplied to inference. Structured usage establishes recorded activity and gives counts, including reasoning tokens. It cannot determine the provider's applied effort label.
 
+### Launch and provider receipt follow-up
+
+The coordinator's native launch record identifies `codex-tui`, Codex CLI 0.151.0 and the `openai` provider label. It binds the 13:49:07 UTC session start to the policy revision and the two original Terra / High turn contexts. Both Luna / Low child launch records bind to their explicit dispatch requests and matching client settings-application events. The native launch record supplies no coordinator command line or requested selector. The linked input history contains no model-setting command, and the four retained Codex shell invocations have neither timestamps nor a matching session identifier.
+
+No provider receipt could be joined to any of the 12 original turn contexts, including eight guardian reviews. Searches used the exact session and turn identifiers in the rollouts, 174 projected turn items, and the source-host diagnostics. A read-only view of the diagnostic database including its write-ahead log covered September 22–30 UTC, with zero August-window rows or matching identifiers. The retained editor logs, shell snapshot and operating-system journal yielded no linked launch or provider record for the window. These checks establish client launch and configuration evidence. Provider-side model and effort, startup flags and any unretained records remain unresolved.
+
 ## Reconciliation with Git and validation
 
 | UTC | Recorded action and matching Git evidence |
