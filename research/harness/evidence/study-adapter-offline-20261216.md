@@ -2329,3 +2329,41 @@ cannot be demonstrated. If ephemeral-only storage is required, defer
 until a compatible full-history mechanism is independently shown.
 This is an owner decision on the proposed evidence and retention
 contract. It authorizes no native launch or cloud provisioning.
+
+## E41 — Owner adopts private disposable paginated history (2026-12-19)
+
+**ADOPT for prospective S3 design. HOLD live execution.** The owner
+accepted the E12/E14 alternative at base
+`728ab80e8776e257210efd4c5baf0950de3a8c31`. This supersedes only E6's
+ephemeral-thread assumption. E6's scientific and isolation requirements
+remain in force. E10's ephemeral full-history refusal remains a negative
+finding. This decision grants no provisioning, runtime launch, native
+client or provider access, smoke, pilot or execution authorization.
+
+Use one fresh private native store, one non-ephemeral paginated thread
+and one turn per arm, with the same instrumentation across A–D. After
+the matching acknowledgment and correlated terminal event, use the
+existing reconciliation adapter for one bounded full-history readback.
+Independently reconcile the one complete stored turn and item inventory
+against correlated local telemetry. A missing, partial, conflicting,
+oversized, late, or otherwise ambiguous receipt fails closed. No
+cross-arm reuse, external database, custom hook, second launcher,
+polling, fallback, repair, or replay. A fresh local store does not
+establish provider admission. Independently verify destruction of each
+store and its worker boundary.
+
+Carry forward E12/E14's exact synthetic reconciliation and supervisor
+results, E39's offline infrastructure bounds and cleanup, and E40's
+static context readback, each within its demonstrated scope. Repeat a
+qualified check only if a material change invalidates its evidence.
+Remaining S3 qualification is source-pinned native schema translation,
+actual worker/store/context/grader isolation, runtime identity and
+resource configuration, and independent cleanup. Actual native turn
+fidelity is observed only within the existing proposed instrumentation
+smoke, under separate authorization. No additional diagnostic model
+turn.
+
+S2–S5 remain BLOCKED and S6/S7 remain HOLD. The preregistration, frozen
+treatments, original D, proposed smoke manifest, both historical consumed
+attempts and launch guards are preserved. This milestone records a
+design decision and performs no new runtime qualification.
