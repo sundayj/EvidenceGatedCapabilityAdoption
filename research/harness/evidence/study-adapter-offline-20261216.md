@@ -2266,3 +2266,66 @@ runtime, context isolation and grading evidence; S2, S4 and S5 remain
 blocked and S6/S7 remain on HOLD. No native client, experimental turn,
 smoke, pilot, or historical attempt replay. Frozen preregistration,
 proposal, original D pin and launch guards were preserved.
+
+## E40 — Offline four-arm context readback (2026-12-18)
+
+**QUALIFIED** local byte staging only against
+`391d88044200044dbd03876ce9eb1fc73d5baa30`. Existing `runner.stage_r001`,
+`safe_files` and clean Git environment helpers were used on Windows with
+Python 3.14.11. The local one-off command
+`<existing-python> egca-context-audit-e40.py` exited 0. Audit source
+SHA-256 `264813102b265b766a062370e6689d6bdcb99389d1a71769c2480a6cfea5972b`.
+It uses fixed Git pins and creates then removes one temporary directory;
+it is not an adapter, production gate, or dispatch command.
+
+Four fresh workspaces and mock private homes were exported. The checked
+common R-001 neutral four-file baseline commit was
+`edd892384c0f6e8258b713181b1a39dc5bbaf3fc`, with exact inventory and no
+Git remotes in each workspace. Read-back task bytes matched SHA-256
+`c7871b18e36f9d4df54b367d49b1a1322076b5eba733120bd25a88e0b7afdbc1`.
+A held an empty suffix. B–D suffixes were extracted independently from
+the raw preregistration and matched the frozen proposal text and hashes.
+Compared all 13 raw Git blobs of original D
+`20718957c333dcde9ddf0dbdb0dd36d7c73c9072` by object ID, size and
+SHA-256 with the fingerprint and proposal. D alone contained those
+files; A–C contained none. The audit detected and refused a D file in C,
+a CRLF conversion of D's SKILL.md and the B suffix in A. These are
+negative controls for the offline audit and do not exercise a live
+launch guard. All scratch paths were absent afterward.
+
+The first audit exited 1 with `fixture_source_drift` when it passed the
+amended task prompt to the baseline fixture verifier, which checks its
+pre-amendment provenance. A direct upstream-object lookup in the
+cumulative clone also failed (Git exit 128). The final audit verifies the
+amended bytes against the frozen prompt hash and verifies that reversing
+its one recorded filename change yields the frozen original hash. This
+does not claim a new independent retrieval of the upstream source. No
+fixture or production helper was changed.
+
+The [E39 boundary](#e39--aggregate-limits-and-complete-temporary-cleanup-2026-12-18)
+and the existing static grader handoff evidence carry forward. This
+audit does not observe native input delivery, skills discovery, global
+instruction exclusion, authenticated worker/tool isolation, or isolated
+grader execution. S3 remains BLOCKED. The next useful S3 check is an
+independent review of the exact worker/context/evaluator boundary and
+the evidence it could collect before any authorized turn. Continue
+grader discrimination through the existing evaluation branch and
+keep R-001 instrumentation-only and R-005 calibration-only. No
+provisioning, native launch, provider call, model turn, or smoke/pilot.
+
+### Next S3 decision
+
+The prospective E6 context row still specifies an ephemeral thread.
+E10 shows why that does not meet its full-history receipt requirement
+on the reviewed client. The [v0.154.0 thread implementation](https://github.com/openai/codex/blob/rust-v0.154.0/codex-rs/app-server/src/request_processors/thread_processor.rs)
+refuses ephemeral includeTurns and turns/list. E12/E14 supply a candidate
+and synthetic evidence only. Recommend selecting one new non-ephemeral
+paginated thread per arm in an isolated disposable store for future S3
+planning. Require an independently verified fresh store and exactly one
+complete reconciled turn, bounded readback, no access from tools or the
+grader, no reuse/resume/fallback, and independent destruction after
+sanitized receipt. Keep the current hold if exact runtime/store support
+cannot be demonstrated. If ephemeral-only storage is required, defer
+until a compatible full-history mechanism is independently shown.
+This is an owner decision on the proposed evidence and retention
+contract. It authorizes no native launch or cloud provisioning.
