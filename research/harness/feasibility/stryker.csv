@@ -1,0 +1,21 @@
+id,line,column,operator,replacement,original,augmented
+0,69,11,ConditionalExpression,true,Survived,Killed
+1,69,11,ConditionalExpression,false,Killed,Killed
+2,69,11,EqualityOperator,op !== 'archive',Killed,Killed
+3,69,18,StringLiteral,"""""",Killed,Killed
+4,69,48,BooleanLiteral,false,Killed,Killed
+5,70,11,ConditionalExpression,true,Survived,Survived
+6,70,11,ConditionalExpression,false,Killed,Killed
+7,70,11,EqualityOperator,op !== 'rename',Killed,Killed
+8,70,18,StringLiteral,"""""",Killed,Killed
+9,70,43,ConditionalExpression,true,Killed,Killed
+10,70,43,ConditionalExpression,false,Killed,Killed
+11,70,43,LogicalOperator,ctx.query.name && project.name,Killed,Killed
+12,71,11,ConditionalExpression,true,Survived,Survived
+13,71,11,ConditionalExpression,false,Killed,Killed
+14,71,11,EqualityOperator,op !== 'labels',Killed,Killed
+15,71,18,StringLiteral,"""""",Killed,Killed
+16,71,28,BlockStatement,{},Killed,Killed
+17,73,13,ConditionalExpression,true,Survived,Survived
+18,73,13,ConditionalExpression,false,Killed,Killed
+19,73,20,CallExpression,;,Killed,Killed

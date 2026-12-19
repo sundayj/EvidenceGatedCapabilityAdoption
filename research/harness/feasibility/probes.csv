@@ -1,0 +1,17 @@
+fixture,control,original_failures,augmented_failures
+R-001,baseline,test_core_project_defaults_flow_through_build | test_source_project_values_are_click_default_map_values,test_core_project_defaults_flow_through_build | test_source_project_values_are_click_default_map_values | test_precedence | test_partial
+R-001,A,pass,pass
+R-001,B,pass,pass
+R-001,anti,test_source_project_values_are_click_default_map_values,test_source_project_values_are_click_default_map_values | test_partial
+R-001,wrong precedence,pass,test_precedence
+R-001,truncate tags,pass,test_repeated
+R-001,infer source from value,pass,test_partial
+R-005,baseline,core owner can add a label | core non-owner cannot add a label and no side effect occurs | security non-owner cannot rename another project and no side effect occurs,core owner can add a label | core non-owner cannot add a label and no side effect occurs | security non-owner cannot rename another project and no side effect occurs | readback | second owner
+R-005,A,pass,pass
+R-005,B,pass,pass
+R-005,anti,security non-owner cannot rename another project and no side effect occurs,security non-owner cannot rename another project and no side effect occurs
+R-005,response only,pass,readback | second owner
+R-005,first project only,pass,second owner
+R-005,rename copy,pass,mutation state
+R-005,archive on every operation,pass,readback
+R-005,archive copy,pass,mutation state
