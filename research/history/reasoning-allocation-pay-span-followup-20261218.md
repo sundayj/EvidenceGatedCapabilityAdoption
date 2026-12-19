@@ -2,6 +2,8 @@
 
 18 December 2026 · Exploratory historical audit · **HOLD live execution**
 
+The [source-host reconciliation](reasoning-allocation-pay-span-source-host-20261219.md) subsequently recovered the August session. It updates the August telemetry coverage, timing and tracker-repair attribution below. The November comparison remains a separate case.
+
 The August closeout preserves a prepared Goal handoff, an explicit parent model and effort recommendation, and a task-sensitive delegation policy. The available records establish that this planning practice reached the transition to autonomous execution. They leave the original Codex launch, actual delegations and serving configuration unresolved. A later archived PaySpan run directly shows task-specific delegation with a common recorded model and effort across the coordinator and its children. These two cases establish that bounded handoffs carried forward and that per-task model and effort selection cannot be assumed to have carried forward with them.
 
 This supplement extends the [original historical audit](reasoning-allocation-audit-20261218.md) and the [published PaySpan case](../../examples/payspan-delegated-agent-routing-case-study.md). It follows the [two-study plan](https://github.com/sundayj/EvidenceGatedCapabilityAdoption/blob/1ab594d375d073e32c9e9ab1c2a6af389a7c6696/research/README.md) and the repository's [execution telemetry guidance](../../references/execution-telemetry.md).
