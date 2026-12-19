@@ -2079,3 +2079,53 @@ is approximately USD 0.83 plus incidentals; proposed USD 5 envelope is not
 a metered hard cap. Names and raw receipts remain private. Next decision
 is owner approval of that one exact infrastructure plan and spend envelope.
 API enablement was the only cloud mutation. S2–S5 BLOCKED and S6/S7 HOLD.
+
+## E37 — Approved L1 preflight and offline acquisition (2026-12-18)
+
+Owner approved the E36 private one-attempt plan and USD 5 operational
+envelope. Tested source base `1ab594d375d073e32c9e9ab1c2a6af389a7c6696`.
+Read-only scoped inventories were empty and the pinned image and eligible
+zone readback succeeded; billing link was present. No account, policy,
+IAM or billing changes were made. Network, subnet, IAP-only firewall and
+single Standard instance create commands each exited 0. Exact resource
+IDs and receipts retained privately. Instance readback verified the exact
+image ID, auto-delete 64 GiB balanced boot disk, VM type, no service
+account, no reservation, no automatic restart, TERMINATE on maintenance,
+and definitive configured and effective UTC expiry with DELETE inside
+four hours of the first mutation. The first validation exited 1 because
+it looked for the effective time under `scheduling`. Corrected the
+read-only field path to `resourceStatus.scheduling.terminationTimestamp`;
+the full readback exited 0. Actual GCE VM admission observed once.
+
+IAP forwarded SSH and the Git OpenSSH ED25519 scan matched the
+authenticated VM serial fingerprint. The Windows scanner first exited 2
+with a KEX compatibility error; the successful scan deduplicated only
+matching ED25519 records and used strict host-key checking. SSH health
+probe exited 0. Host kernel `7.0.0-1021-gcp`, x86_64, VMX and
+`/dev/kvm` observed. This verifies GCE host admission, never experimental
+model provider admission.
+
+APT used the Ubuntu Noble, Noble Updates and Noble Security signed
+repositories over HTTPS without redirects or additional sources. Plan,
+download-only, package hash checks and install with `--no-download
+--no-install-recommends` exited 0. The 68 downloaded packages, versions
+and signed index receipts were inventoried. Installed host inventory
+SHA-256 `69177c38792149d701c65b49ac058181379f4bfc4106f32b94e0b6ef406d660e`;
+cached .deb hash manifest SHA-256
+`41c96fb958e3041ee5de68b7556fb5d9f47667e5eab4699589397158c257d8cc`.
+QEMU `1:8.2.2+ds-0ubuntu1.20`, libvirt `10.0.0-2ubuntu8.20`, virtinst
+`1:4.1.0-3ubuntu0.1`, xorriso `1:1.5.6-1.1ubuntu3`. Actual
+`KVM_GET_API_VERSION` ioctl `0xae00` as the libvirt QEMU user returned
+12. After acquisition, `MemAvailable` was 15,508,276 KiB and the actual
+guest store had 58,404,933,632 bytes available. No swap, systemd PID 1 and
+cgroup v2 verified; no active libvirt networks.
+
+Canonical's downloaded detached signature verified as the pinned sole
+CD key. `sha256sum -c` returned 0 for the downloaded L2 ISO; measured
+`97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8`,
+matching the verified E36 manifest. Acquisition complete. Removing the
+ephemeral external address exited 0, independent VM readback found no
+public access config or attached service account, and new SSH over IAP
+exited 0. L2 boot, actual KVM backend, aggregate limits, teardown and
+cloud deletion still pending at this milestone. S2–S5 BLOCKED; S6/S7
+HOLD. No experimental execution.
