@@ -2019,3 +2019,63 @@ billing, provision or retry a VM. No inference from API enablement to
 nested KVM admission. S3 remains BLOCKED, S2/S4/S5 BLOCKED, S6/S7 HOLD.
 E15/E24, D pin, frozen proposal, both consumed attempts and historical
 guards unchanged. No native client, provider/model call, smoke or pilot.
+
+## E36 — Effective nested policy and signed guest manifest (2026-12-18)
+
+**ADAPT** the one-host E31–E35 plan for approval; **HOLD** provisioning
+and live execution. Checked cumulative base
+`7e94130333e050d2f1df2223da2650a508227c3a` and issue #21. The issue was open
+and unassigned, with adjacent evaluation, literature and history work left
+in place. Operator explicitly authorized enabling the Organization Policy
+API for these reads. Direct observations from the existing personal
+Windows CLI, with identifiers and raw logs omitted.
+
+| Command or check | Exit and sanitized result |
+| --- | --- |
+| `gcloud services enable orgpolicy.googleapis.com --project=$P --quiet` | 0; operation finished successfully. |
+| `gcloud services list --enabled --project=$P --filter=config.name=orgpolicy.googleapis.com --format='value(config.name)' --quiet` | 0; `orgpolicy.googleapis.com`. |
+| `gcloud org-policies describe compute.managed.disableNestedVirtualization --effective --project=$P --format='json(spec.rules)' --quiet` | First read 1, `SERVICE_DISABLED` shortly after enablement. Retry 0, `{"spec":{"rules":[{"enforce":false}]}}`. |
+| `gcloud org-policies describe compute.disableNestedVirtualization --effective --project=$P --format='json(spec.rules)' --quiet` | First read 1, `SERVICE_DISABLED`. Retry 0, `{"spec":{"rules":[{"enforce":false}]}}`. |
+| `gcloud compute images describe ubuntu-2404-noble-amd64-v20261217 --project=ubuntu-os-cloud --format='json(name,id,status,architecture)' --quiet` | 0; exact name, ID `5745123394057043663`, `READY`, `X86_64`. |
+| Enabled service list as above, filtering for `iap.googleapis.com` | 0; `iap.googleapis.com`. Actual IAP tunnel untested. |
+| `gcloud compute <collection> list --project=$P --filter='name~^<private-scope-prefix>' --format='value(name)' --quiet` | 0 for each of instances, disks, addresses, networks, firewall-rules, routes and networks subnets. No matching resources returned. Empty collections may emit a missing-filter-key warning. Recheck scope before provisioning. |
+
+Both effective rules are unconditional and explicitly unenforced, satisfying
+the [Google policy check](https://docs.cloud.google.com/compute/docs/instances/nested-virtualization/managing-constraint).
+Trial/zone admission, KVM and resource enforcement remain unobserved. E35
+metadata evidence was carried forward without repeating the query.
+
+Downloaded Canonical's public [manifest](https://releases.ubuntu.com/24.04.5/SHA256SUMS),
+[detached signature](https://releases.ubuntu.com/24.04.5/SHA256SUMS.gpg) and
+[official keyring](https://archive.ubuntu.com/ubuntu/project/ubuntu-archive-keyring.gpg)
+with HTTPS curl, each exit 0. Actual SHA-256 of the downloaded manifest:
+`728064ecf411f4ab702d9c3ca0a938ce672771424c028a1b52b2449f7eb5a068`;
+signature: `f9be4b4a527b63f14dde0387edcb7a02ba3ac43d537b1674a5aeae19c6f23827`.
+GnuPG 2.4.8 keyring inventory (`--with-colons --fingerprint`, exit 0)
+contained exactly the sole [pinned CD image signer](https://documentation.ubuntu.com/security/software-integrity/image-verification/),
+`843938DF228D22F7B3742BC0D94AA3F0EFE21092`. In that isolated home,
+`gpg --no-autostart --batch --status-fd 1 --verify SHA256SUMS.gpg SHA256SUMS`
+exited 0 with `VALIDSIG` matching the full fingerprint. Earlier Git GnuPG
+startup in the sandbox failed with `-1073741502`; two `gpgv` keyring path
+attempts exited 2. The public-key import wrote the selected key with exit 2
+and an agent diagnostic; separate inventory and signature verification
+succeeded without relying on the import status or a private key.
+
+The verified manifest has exactly one row for
+`ubuntu-24.04.5-live-server-amd64.iso`, with expected SHA-256
+`97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8`.
+The ISO has not been downloaded or hashed. Verify actual bytes during
+approved acquisition before use. Package and installed-runtime inventories
+must be recorded before any qualification.
+
+Prepared one private owner-review plan for the exact resource scope,
+commands, package/source provenance, isolated acquisition, acceptance and
+independent cleanup. It requests one Standard N2 L1 in us-east1-b with one
+64 GiB auto-delete balanced boot disk, dedicated VPC/subnet/IAP-only TCP 22,
+no attached identity, acquisition-only ephemeral IPv4 and an absolute UTC
+DELETE deadline within four hours. One disconnected L2, E15/E24 limits and
+existing recorder/watchdog/controller, with no replay. The E32 price basis
+is approximately USD 0.83 plus incidentals; proposed USD 5 envelope is not
+a metered hard cap. Names and raw receipts remain private. Next decision
+is owner approval of that one exact infrastructure plan and spend envelope.
+API enablement was the only cloud mutation. S2–S5 BLOCKED and S6/S7 HOLD.
